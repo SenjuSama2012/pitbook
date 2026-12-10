@@ -87,7 +87,14 @@
         <span class="door-name">Update</span>
         <span class="door-line">Get the latest release.</span>
       </button>
-      <p id="update-status" role="status"></p>
+      <p id="update-status" role="status">Checking for an update…</p>
+      <p id="update-report" hidden>update check failed <a id="update-report-link" target="_blank" rel="noopener">report issue</a></p>
+      <details id="update-details">
+        <summary>Details</summary>
+        <p id="update-code"></p>
+        <p id="update-endpoint"></p>
+        <p id="update-reason"></p>
+      </details>
     </section>
 
     <div class="stage">
@@ -268,6 +275,6 @@
   <script src="text.js?v=2"></script>
   <script src="store.js?v=1"></script>
   <script src="app.js?v=55"></script>
-  <script src="update.js?v=1"></script>
+  <script src="update.js?v=4"></script>
 </body>
 </html>

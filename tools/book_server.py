@@ -142,26 +142,50 @@ def same_version(local: str, tag: str) -> bool:
     return local.strip().lstrip("v") == tag.strip().lstrip("v") and bool(local.strip())
 
 
-def release_info(kind: str, cfg: dict, origins: set[tuple[str, str, int]]) -> tuple[str, str] | None:
-    headers = None
+def release_endpoint(kind: str, cfg: dict) -> tuple[str, str, dict | None]:
     if kind == "forgejo":
         url = f"{cfg['base']}/api/v1/repos/{cfg['owner']}/{cfg['repo']}/releases/latest"
         token = forgejo_token(cfg["base"])
-        if token:
-            headers = {"Authorization": "token " + token}
-    else:
-        url = f"https://api.github.com/repos/{cfg['owner']}/{cfg['repo']}/releases/latest"
+        headers = {"Authorization": "token " + token} if token else None
+        auth = "forgejo-token" if token else "none"
+        return url, auth, headers
+    url = f"https://api.github.com/repos/{cfg['owner']}/{cfg['repo']}/releases/latest"
+    return url, "none", None
+
+
+def excerpt(raw: bytes) -> str:
+    text = raw[:240].decode("utf-8", errors="replace")
+    return text.replace("\n", " ").strip()
+
+
+def probe_release(kind: str, cfg: dict, origins: set[tuple[str, str, int]]) -> dict:
+    url, auth, headers = release_endpoint(kind, cfg)
+    result = {
+        "endpoint": url,
+        "auth": auth,
+        "upstream_status": 0,
+        "excerpt": "",
+        "tag": "",
+        "tarball": "",
+    }
     try:
-        payload = json.loads(fetch(url, origins, headers))
+        raw = fetch(url, origins, headers)
     except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return None
-        raise
-    tag = str(payload.get("tag_name") or "")
-    tarball = str(payload.get("tarball_url") or "")
-    if not tag or not tarball:
-        return None
-    return tag, tarball
+        result["upstream_status"] = exc.code
+        result["excerpt"] = excerpt(exc.read())
+        return result
+    except Exception as exc:
+        result["excerpt"] = str(exc)[:240]
+        return result
+    result["upstream_status"] = 200
+    result["excerpt"] = excerpt(raw)
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return result
+    result["tag"] = str(payload.get("tag_name") or "")
+    result["tarball"] = str(payload.get("tarball_url") or "")
+    return result
 
 
 def safe_relative(name: str) -> Path | None:
@@ -237,55 +261,92 @@ class BookHandler(SimpleHTTPRequestHandler):
 
     def handle_status(self):
         book = self.server.book  # type: ignore[attr-defined]
-        kind = "github"
+        found = self.lookup(book)
+        found.pop("origins", None)
+        found.pop("tarball", None)
+        self.send_json(200, found)
+
+    def lookup(self, book) -> dict:
+        version = local_version(book.root)
         try:
             kind, cfg, origins = choose_remote(book.root)
-            info = release_info(kind, cfg, origins)
-        except Exception:
-            self.send_json(200, {
-                "version": local_version(book.root),
-                "remote": kind,
+            probe = probe_release(kind, cfg, origins)
+        except Exception as exc:
+            return {
+                "version": version,
+                "remote": "github",
                 "latest": None,
                 "same": False,
+                "error": True,
                 "token": book.token,
                 "detail": "Could not reach the release.",
-            })
-            return
-        latest = info[0] if info else None
-        version = local_version(book.root)
-        self.send_json(200, {
+                "endpoint": "",
+                "auth": "none",
+                "upstream_status": 0,
+                "excerpt": str(exc)[:240],
+            }
+        tag = probe["tag"]
+        status = probe["upstream_status"]
+        same = bool(tag) and same_version(version, tag)
+        error = status == 0 or (status >= 400 and status != 404)
+        if status == 404:
+            detail = "No release published yet."
+        elif error:
+            detail = "Could not reach the release."
+        elif same:
+            detail = "You're on the latest."
+        elif tag:
+            detail = "Update available."
+        else:
+            detail = "Could not reach the release."
+            error = True
+        return {
             "version": version,
             "remote": kind,
-            "latest": latest,
-            "same": bool(latest) and same_version(version, latest),
+            "latest": tag or None,
+            "same": same,
+            "error": error,
             "token": book.token,
-            "detail": None if latest else "No release published yet.",
-        })
+            "detail": detail,
+            "endpoint": probe["endpoint"],
+            "auth": probe["auth"],
+            "upstream_status": probe["upstream_status"],
+            "excerpt": probe["excerpt"],
+            "tarball": probe["tarball"],
+            "origins": origins,
+        }
 
     def handle_update(self):
         book = self.server.book  # type: ignore[attr-defined]
         if not self.same_origin() or not self.token_ok(book.token):
-            self.send_json(403, {"ok": False, "detail": "Update refused."})
+            self.send_json(403, {"ok": False, "detail": "Update refused.", "upstream_status": 403, "excerpt": "Missing or wrong update token, or the page origin did not match."})
+            return
+        found = self.lookup(book)
+        public = {k: found[k] for k in ("endpoint", "auth", "upstream_status", "excerpt", "detail", "latest", "error") if k in found}
+        if found.get("error"):
+            public.update({"ok": False, "changed": False, "detail": found.get("detail") or "Could not reach the release."})
+            self.send_json(200, public)
+            return
+        if not found.get("latest") or not found.get("tarball"):
+            public.update({"ok": True, "changed": False, "detail": found.get("detail") or "No release published yet."})
+            self.send_json(200, public)
+            return
+        if found.get("same"):
+            public.update({"ok": True, "changed": False, "detail": "You're on the latest."})
+            self.send_json(200, public)
             return
         try:
-            kind, cfg, origins = choose_remote(book.root)
-            info = release_info(kind, cfg, origins)
-            if not info:
-                self.send_json(200, {"ok": True, "changed": False, "detail": "No release published yet."})
-                return
-            tag, tarball = info
-            version = local_version(book.root)
-            if same_version(version, tag):
-                self.send_json(200, {"ok": True, "changed": False, "detail": "Already the latest."})
-                return
-            blob = fetch(tarball, origins)
+            origins = found["origins"]
+            blob = fetch(found["tarball"], origins)
             with tempfile.TemporaryDirectory() as tmp:
                 archive = Path(tmp) / "release.tar.gz"
                 archive.write_bytes(blob)
                 apply_archive(archive, book.root)
-            self.send_json(200, {"ok": True, "changed": True, "version": tag.lstrip("v")})
-        except Exception:
-            self.send_json(200, {"ok": False, "detail": "Update failed."})
+            public.update({"ok": True, "changed": True, "detail": "Success.", "version": str(found["latest"]).lstrip("v")})
+            self.send_json(200, public)
+        except Exception as exc:
+            public.update({"ok": False, "changed": False, "detail": "Installing failed.", "excerpt": str(exc)[:240]})
+            self.send_json(200, public)
 
     def same_origin(self) -> bool:
         book = self.server.book  # type: ignore[attr-defined]
@@ -314,10 +375,10 @@ class BookServer(ThreadingHTTPServer):
         self.book = self
         self.root = root
         self.token = token
-        host, port = address
+        super().__init__(address, lambda *args, **kwargs: BookHandler(*args, directory=str(root), **kwargs))
+        host, port = self.server_address
         self.host = f"{host}:{port}"
         self.origin = f"http://{self.host}"
-        super().__init__(address, lambda *args, **kwargs: BookHandler(*args, directory=str(root), **kwargs))
 
 
 def serve(root: Path, port: int, url_file: Path | None) -> None:

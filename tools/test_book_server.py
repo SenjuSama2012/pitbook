@@ -91,6 +91,8 @@ def test_server():
 
     status, body = call("GET", {})
     check("status", status == 200 and body.get("token") == "test-token" and body.get("version") == "1.5")
+    check("endpoint", isinstance(body.get("endpoint"), str) and body.get("endpoint", "").startswith("http"))
+    check("upstream", "upstream_status" in body and "excerpt" in body)
     status, body = call("POST", {})
     check("refuse bare post", status == 403)
     status, body = call("POST", {

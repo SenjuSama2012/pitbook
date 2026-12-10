@@ -992,6 +992,23 @@ kbd {
   text-align: center;
   color: #f7b57f;
 }
+#update-report {
+  margin: 0;
+  color: #c9a8a0;
+  font-size: 0.85rem;
+}
+#update-report a { color: #f7b57f; }
+#update-details {
+  max-width: 36rem;
+  color: #c9a8a0;
+  font-size: 0.85rem;
+  text-align: left;
+}
+#update-details summary { cursor: pointer; }
+#update-code, #update-endpoint, #update-reason {
+  margin: 8px 0;
+  word-break: break-word;
+}
 
 .pane-body {
   min-height: 0;
