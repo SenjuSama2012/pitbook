@@ -41,7 +41,7 @@ body {
 .is-home .count,
 .is-settings .count,
 .is-cast .filters { display: none; }
-.count { font-family: Silkscreen, monospace; }
+.count { margin-left: auto; color: var(--brass-dim); font-family: Silkscreen, monospace; font-variant-numeric: tabular-nums; }
 .door {
   display: flex;
   flex-direction: column;

@@ -85,5 +85,6 @@ The roster count stays visible at 31. Ball Pit shows 114. Home keeps the count h
 Dropping Bleed on Burn focuses Fuse. Escape closes the dialog and leaves both balls in their slots.
 The pit list scrolls inside the page. The pick pane is 408 pixels tall and still contains Zombie. The tray starts where the columns end.
 Ball Pit and the roster scroll inside the page too. Each list is 459 pixels tall and ends where the tray starts. Zombie and Wallbreaker are still in those lists.
+The count sits in Silkscreen at the dim brass color, with Help after it. The roster still reads 31 and Ball Pit still reads 114.
 
 The update host URL and the minisign public key are still missing.
