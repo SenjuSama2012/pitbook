@@ -34,7 +34,7 @@ Beast's recipes. What it is made from, and what it makes.
 
 ## Releases
 
-Current version is in `VERSION` (1.5 on the home page).
+Current version is in `VERSION` (1.6 on the home page).
 
 Say the version out loud, or in chat, and push the branch. The next step is a tag `v` plus that version, pushed to Forgejo, then the same tag pushed to GitHub.
 
