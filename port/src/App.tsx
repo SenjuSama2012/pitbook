@@ -235,7 +235,10 @@ function Page() {
               type="search"
               placeholder={view === "cast" ? "Type a character" : "Type a ball"}
               value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
+              onChange={(event) => {
+                setQuery(event.currentTarget.value);
+                setSelectedId(null);
+              }}
             />
           </label>
         </form>

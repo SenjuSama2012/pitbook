@@ -92,7 +92,7 @@ export function Roster() {
     <div className="font-['Atkinson']">
       <label>
         Find a character
-        <input value={query} placeholder="Type a character" onChange={(event) => setQuery(event.currentTarget.value)} />
+        <input value={query} placeholder="Type a character" onChange={(event) => { setQuery(event.currentTarget.value); setSelectedId(null); }} />
       </label>
       <p>{rows.length}</p>
       <div className="roster-columns">
