@@ -28,7 +28,7 @@ function readyNames(held: string[], recipes: Recipe[]): string[] {
 
 export function PitView() {
   const { held, toggleHeld, clearHeld, loadout, setLoadout } = useBookState();
-  const balls = catalog.items.filter((item) => item.kind === "ball");
+  const balls = catalog.items.filter((item) => item.kind === "ball" || item.kind === "passive");
   const names = held.map((id) => catalog.items.find((item) => item.id === id)?.name ?? id);
   const ready = readyNames(held, catalog.recipes);
 

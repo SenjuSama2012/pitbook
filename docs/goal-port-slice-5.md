@@ -70,4 +70,5 @@ No further goal file is queued. Stop after the report.
 - When a step is blocked, ask the user. Do not guess a rank rule, a help sentence, an update host, or a test failure.
 - Change only `port/src/` and this slice's spec and report. Leave the Stage 1 page in place.
 - Local commits of this slice are allowed. Do not `git push`. Do not open a pull request.
-- Stop after the report. List what the new controls filter, and every verification gap.
+- Finish the report first. List what the new controls filter, and every verification gap.
+- Then keep going. Do not wait for the user to paste another prompt. Open `docs/goal-port-slice-6.md` and execute it as the next goal: its own short spec, its own Goldfish gate, then its phases. A blocked question is the only reason to stop between the two.

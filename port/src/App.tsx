@@ -48,6 +48,12 @@ function Page() {
           <button type="button" onClick={checkForUpdate}>
             Update
           </button>
+          <p>Status</p>
+          <p>Update channel is not configured.</p>
+          <p>Endpoint</p>
+          <p>No update host on record.</p>
+          <p>Reason</p>
+          <p>Missing the update host URL and the minisign public key.</p>
         </>
       ) : null}
       <HelpDialog />

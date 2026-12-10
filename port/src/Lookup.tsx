@@ -1,6 +1,33 @@
 import { catalog } from "./data";
+import type { Ingredient, Recipe } from "./data";
 import { depthOf } from "./depth";
 import { useBookState } from "./bookState";
+
+function ingredientIds(token: Ingredient): string[] {
+  return typeof token === "string" ? [token] : token.any;
+}
+
+function tokenLabel(token: Ingredient): string {
+  if (typeof token !== "string") return "Laser";
+  return catalog.items.find((item) => item.id === token)?.name ?? token;
+}
+
+function resultName(id: string): string {
+  return catalog.items.find((item) => item.id === id)?.name ?? id;
+}
+
+function RecipeList({ recipes }: { recipes: Recipe[] }) {
+  if (recipes.length === 0) return <p></p>;
+  return (
+    <ul>
+      {recipes.map((recipe) => (
+        <li key={recipe.id}>
+          {recipe.ingredients.map(tokenLabel).join(" + ")} → {resultName(recipe.result)}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
   if (value === "base" || value === "evolved" || value === "deep") return value;
@@ -83,6 +110,14 @@ export function Lookup() {
             <p>{selected.kind}</p>
             <p>{selected.tier}</p>
             <p>{selected.description}</p>
+            <h3>Made from</h3>
+            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} />
+            <h3>Used in</h3>
+            <RecipeList
+              recipes={catalog.recipes.filter((recipe) =>
+                recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id)),
+              )}
+            />
           </>
         ) : null}
       </div>

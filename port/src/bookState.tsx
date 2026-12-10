@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { catalog } from "./data";
+import { slotCap } from "./core";
 
 export type ShelfSort = "game" | "az";
 export type BookView = "home" | "lookup" | "run" | "cast" | "settings";
@@ -65,7 +67,14 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   }
 
   function toggleHeld(id: string) {
-    setHeld((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+    setHeld((current) => {
+      if (current.includes(id)) return current.filter((item) => item !== id);
+      const item = catalog.items.find((entry) => entry.id === id);
+      if (!item) return current;
+      const count = current.filter((heldId) => catalog.items.find((entry) => entry.id === heldId)?.kind === item.kind).length;
+      if (count >= slotCap(loadout, item.kind)) return current;
+      return [...current, id];
+    });
   }
 
   function clearHeld() {

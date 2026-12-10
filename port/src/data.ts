@@ -31,6 +31,7 @@ export type Character = {
   flavor: string;
   ability: string;
   ball: string;
+  unlock?: string;
   set: string;
   neverPartner?: boolean;
   partnerOnlyByVote?: boolean;
@@ -40,6 +41,7 @@ export type Character = {
 
 export type CharacterBook = {
   characters: Character[];
+  guides: string[][];
 };
 
 function assigned(source: string, prefix: string): unknown {
@@ -53,7 +55,7 @@ function isCatalog(value: unknown): value is Catalog {
 }
 
 function isCharacterBook(value: unknown): value is CharacterBook {
-  return typeof value === "object" && value !== null && "characters" in value;
+  return typeof value === "object" && value !== null && "characters" in value && "guides" in value;
 }
 
 const catalogValue = assigned(catalogSource, "window.CATALOG = ");
@@ -65,3 +67,4 @@ if (!isCatalog(catalogValue) || !isCharacterBook(characterValue)) {
 
 export const catalog = catalogValue;
 export const characters = characterValue.characters;
+export const guides = characterValue.guides;
