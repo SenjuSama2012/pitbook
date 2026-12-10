@@ -265,6 +265,9 @@ export function Lookup() {
             {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
             <p>{selected.description.trim() ? effectLine(selected.description) : "The source pages list what this becomes, not what it does on its own."}</p>
             <p>Level each piece to 3, then take it at a Fusion Reactor.</p>
+            {depthOf(selected.id) >= 2 || catalog.recipes.some((recipe) => recipe.result === selected.id) || catalog.recipes.some((recipe) => recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id))) ? (
+              <p>Green is in this run. Rose is not. This is the ball above.</p>
+            ) : null}
             {depthOf(selected.id) >= 2 ? (
               <ol>
                 {stepNames(selected.id, new Set()).map((name, index) => (
@@ -272,15 +275,25 @@ export function Lookup() {
                 ))}
               </ol>
             ) : null}
-            <h3>Made from</h3>
-            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} />
-            <h3>Used in</h3>
-            <RecipeList
-              recipes={catalog.recipes.filter((recipe) =>
-                recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id)),
-              )}
-              onPick={openItem}
-            />
+            {catalog.recipes.some((recipe) => recipe.result === selected.id) && depthOf(selected.id) < 2 ? (
+              <>
+                <h3>These make this</h3>
+                <p>The two on the left make the ball above.</p>
+                <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} />
+              </>
+            ) : null}
+            {catalog.recipes.some((recipe) => recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id))) ? (
+              <>
+                <h3>This plus that</h3>
+                <p>The ball above, plus the middle one, makes the one on the right.</p>
+                <RecipeList
+                  recipes={catalog.recipes.filter((recipe) =>
+                    recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id)),
+                  )}
+                  onPick={openItem}
+                />
+              </>
+            ) : null}
           </>
         ) : null}
       </div>
