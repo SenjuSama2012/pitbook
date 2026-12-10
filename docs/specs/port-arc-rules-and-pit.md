@@ -118,5 +118,6 @@ The Warrior's line, A wandering warrior, is Atkinson at 15 pixels. The sheet is 
 The starter ball Bleed is Silkscreen at 11 pixels in brass.
 Under 1100 pixels the roster gutter lies across the page. It is 10 pixels tall, the cursor is a row resize, and the line borders sit on the top and bottom.
 Folding Mark What You Have makes a 56 pixel strip. The title reads downward, and the button says Open. Opening it restores the pane.
+With balls held and nothing open, the bench says nothing is ready yet in dim brass. One Away is Silkscreen at 13 pixels.
 
 The update host URL and the minisign public key are still missing.

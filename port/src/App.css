@@ -127,6 +127,9 @@ body {
 .bench-actions { display: flex; justify-content: center; margin-bottom: 22px; }
 .add-run { font-family: Silkscreen, monospace; font-size: calc(12px * var(--ts)); line-height: 1; border: 2px solid var(--ok); background: #10261a; color: #e8ffe8; padding: 12px 18px; cursor: pointer; }
 .group-label { font-family: Silkscreen, monospace; font-size: calc(13px * var(--ts)); font-weight: 400; letter-spacing: 0; margin: 1.1rem 0 0.55rem; }
+.empty-bench { font-family: Besley, serif; font-size: 1.7rem; letter-spacing: -0.03em; color: var(--brass); margin: 0; max-width: 16ch; }
+.forecast { width: 100%; }
+.pick-group { margin: 0 0 18px; }
 .wiki-eq, .steps { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0 0 18px; }
 .recipe-label { display: block; color: var(--brass); margin-bottom: 8px; font-family: Silkscreen, monospace; }
 .eq-key, .eq-caption { margin: 0 0 10px; font-size: 14px; line-height: 1.4; color: var(--brass-dim); text-align: center; }

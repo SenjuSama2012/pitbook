@@ -306,10 +306,10 @@ export function Lookup() {
       <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize lookup" tabIndex={0} onPointerDown={resize} onKeyDown={nudgeShelf} />
       <div className={selected ? "bench open font-['Atkinson']" : "bench font-['Atkinson']"} data-bench>
         <button type="button" className="narrow-close" onClick={() => setSelectedId(null)}>Close</button>
-        {!selected && held.length === 0 ? <p>Click the balls you have. What you can make, and what you are one piece from, shows up here.</p> : null}
+        {!selected && held.length === 0 ? <p className="empty-bench">Click the balls you have. What you can make, and what you are one piece from, shows up here.</p> : null}
         {!selected && held.length > 0 ? (
-          <div>
-            {catalog.recipes.some((recipe) => isReady(recipe.ingredients, held)) ? <h2>Ready Now</h2> : <p>Nothing is ready yet. The next picks are below.</p>}
+          <div className="forecast">
+            {catalog.recipes.some((recipe) => isReady(recipe.ingredients, held)) ? <h2 className="group-label">Ready Now</h2> : <p className="bench-desc quiet">Nothing is ready yet. The next picks are below.</p>}
             {catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => {
               const src = picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "");
               return (
@@ -319,13 +319,13 @@ export function Lookup() {
                 </button>
               );
             })}
-            {oneAway(held).length > 0 ? <h2>One Away</h2> : null}
+            {oneAway(held).length > 0 ? <h2 className="group-label">One Away</h2> : null}
             {oneAway(held).map((group) => {
               const id = typeof group.token === "string" ? group.token : group.token.any[0] ?? "";
               const src = typeof group.token === "string" ? picture(catalog.items.find((item) => item.id === id)?.image ?? "") : "";
               return (
-                <div key={tokenLabel(group.token)}>
-                  <p>If You Pick</p>
+                <div className="pick-group" key={tokenLabel(group.token)}>
+                  <span className="recipe-label">If You Pick</span>
                   <button type="button" onClick={() => openItem(id)}>
                     {src ? <img className="forecast-pic" src={src} alt="" /> : null}
                     {tokenLabel(group.token)}
@@ -338,7 +338,7 @@ export function Lookup() {
                 </div>
               );
             })}
-            {twoAway(held).length > 0 ? <h2>Two Away</h2> : null}
+            {twoAway(held).length > 0 ? <h2 className="group-label">Two Away</h2> : null}
             {twoAway(held).map(({ recipe, missing }) => (
               <p key={recipe.id}>
                 <button type="button" onClick={() => openItem(recipe.result)}>{displayName(recipe.result)}</button>
