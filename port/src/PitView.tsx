@@ -541,8 +541,8 @@ export function PitView() {
               Character
               <select value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
                 <option value="standard">Standard</option>
-                <option value="ballbearer">Ballbearer</option>
-                <option value="hoary">Hoary</option>
+                <option value="ballbearer">Ball Bearer</option>
+                <option value="hoary">Hoary Hoarder</option>
               </select>
             </label>
             <p>{loadoutLine(loadout)}</p>
