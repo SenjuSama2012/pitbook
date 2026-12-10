@@ -1109,6 +1109,7 @@
     app.classList.toggle("is-home", state.view === "home");
     app.classList.toggle("is-run", state.view === "run");
     app.classList.toggle("is-cast", state.view === "cast");
+    app.classList.toggle("is-settings", state.view === "settings");
     document.getElementById("pit").hidden = state.view !== "run";
     document.getElementById("cast").hidden = state.view !== "cast";
     q.placeholder = state.view === "cast" ? "Type a character" : "Type a ball";
@@ -1134,7 +1135,7 @@
     }
     if (state.view === "run") renderPit();
     else if (state.view === "cast") renderCast();
-    else if (state.view !== "home") {
+    else if (state.view !== "home" && state.view !== "settings") {
       renderShelf();
       renderBench();
       renderTray();

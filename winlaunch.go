@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-//go:embed index.html app.css app.js catalog.js characters.js text.js store.js pitbook.svg
+//go:embed index.html app.css app.js catalog.js characters.js text.js store.js update.js pitbook.svg
 //go:embed images fonts characters
 var site embed.FS
 

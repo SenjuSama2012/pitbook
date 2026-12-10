@@ -755,7 +755,7 @@ span.step-name { cursor: default; }
 
 .modes {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -953,7 +953,7 @@ kbd {
 }
 .app.is-run .count { color: #c9a8a0; font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); }
 
-#pit, #cast {
+#pit, #cast, #settings {
   display: none;
   min-height: 0;
   min-width: 0;
@@ -966,6 +966,31 @@ kbd {
 .app.is-cast #cast {
   display: flex;
   padding: 4px 0 8px;
+}
+
+#settings {
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px;
+}
+
+.app.is-settings #settings { display: flex; }
+.app.is-settings .controls,
+.app.is-settings #search-form,
+.app.is-settings .stage,
+.app.is-settings #pit,
+.app.is-settings #cast,
+.app.is-settings #tray { display: none; }
+#settings #update-now { width: min(360px, 100%); }
+#update-status {
+  margin: 0;
+  max-width: 36rem;
+  text-align: center;
+  color: #f7b57f;
 }
 
 .pane-body {
@@ -2158,9 +2183,9 @@ html[data-text-size="large"] { --ts: 1.32; }
 
 .doors {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-  width: min(980px, 100%);
+  width: min(1100px, 100%);
 }
 
 .door {

@@ -12,3 +12,4 @@ id_rsa
 *.db
 *.sqlite
 *.sqlite3
+update.local.json

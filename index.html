@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pit X Book</title>
   <link rel="icon" href="pitbook.svg">
-  <link rel="stylesheet" href="app.css?v=54">
+  <link rel="stylesheet" href="app.css?v=55">
 </head>
 <body>
   <div class="app is-home">
@@ -15,6 +15,7 @@
         <button type="button" class="filter mode" data-view="lookup" aria-pressed="false">Ball Pit</button>
         <button type="button" class="filter mode" data-view="run" aria-pressed="false">In the Pit</button>
         <button type="button" class="filter mode" data-view="cast" aria-pressed="false">Roster</button>
+        <button type="button" class="filter mode" data-view="settings" aria-pressed="false">Settings</button>
       </div>
       <form id="search-form" role="search">
         <label class="sr" for="q">Find a ball or passive</label>
@@ -73,7 +74,20 @@
           <span class="door-name">Roster</span>
           <span class="door-line">Who they are, and who they can run with.</span>
         </button>
+        <button type="button" class="door" data-view="settings">
+          <span class="door-name">Settings</span>
+          <span class="door-line">Update this book.</span>
+        </button>
       </div>
+    </section>
+
+    <section id="settings">
+      <p class="home-ver" id="update-version">Pit X Book</p>
+      <button type="button" id="update-now" class="door">
+        <span class="door-name">Update</span>
+        <span class="door-line">Get the latest release.</span>
+      </button>
+      <p id="update-status" role="status"></p>
     </section>
 
     <div class="stage">
@@ -253,6 +267,7 @@
   <script src="characters.js?v=13"></script>
   <script src="text.js?v=2"></script>
   <script src="store.js?v=1"></script>
-  <script src="app.js?v=54"></script>
+  <script src="app.js?v=55"></script>
+  <script src="update.js?v=1"></script>
 </body>
 </html>

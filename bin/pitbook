@@ -3,9 +3,28 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-URL="file://$ROOT/index.html"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/pitbook/chrome"
 mkdir -p "$DATA"
+URL_FILE="$DATA/book.url"
+rm -f "$URL_FILE"
+
+python3 "$ROOT/tools/book_server.py" --root "$ROOT" --url-file "$URL_FILE" &
+SERVER=$!
+cleanup() {
+  kill "$SERVER" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
+
+i=0
+while [ ! -s "$URL_FILE" ]; do
+  i=$((i + 1))
+  if [ "$i" -gt 50 ]; then
+    echo "Pitbook server did not start" >&2
+    exit 1
+  fi
+  sleep 0.1
+done
+URL=$(sed -n '1p' "$URL_FILE")
 
 set -- chromium \
   --class=pitxbook \
@@ -15,6 +34,7 @@ set -- chromium \
   --window-size=1440,900
 
 if command -v uwsm-app >/dev/null 2>&1; then
-  exec setsid uwsm-app -- "$@"
+  setsid uwsm-app -- "$@"
+else
+  "$@"
 fi
-exec "$@"
