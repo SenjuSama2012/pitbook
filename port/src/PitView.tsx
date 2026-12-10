@@ -238,13 +238,17 @@ export function PitView() {
                 <button
                   key={fuse.id}
                   type="button"
-                  className="slot-frame"
+                  className="slot-frame fuse-slot"
                   data-slot-id={fuse.id}
                   data-slot-kind="ball"
                   onClick={() => { if (ateDrag()) return; onSlot(fuse.id, "ball"); }}
                   onDoubleClick={() => splitFusion(fuse.id)}
                 >
-                  {displayName(fuse.a)} + {displayName(fuse.b)}
+                  <span className="fuse-arts">
+                    {picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "")} alt="" /> : null}
+                    {picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "")} alt="" /> : null}
+                  </span>
+                  <span className="slot-name">{displayName(fuse.a)} + {displayName(fuse.b)}</span>
                 </button>
               ))
             : null}
