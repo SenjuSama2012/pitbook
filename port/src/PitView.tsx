@@ -137,8 +137,7 @@ export function PitView() {
     const depth = depthOf(item.id);
     if (pitRank === "base" && depth !== 0) return false;
     if (pitRank === "evolved" && depth !== 1) return false;
-    if (pitRank === "deep" && depth >= 2) return true;
-    if (pitRank === "deep") return false;
+    if (pitRank === "deep" && depth < 2) return false;
     if (!needle) return true;
     if (norm(item.name).includes(needle) || norm(item.description).includes(needle)) return true;
     return catalog.recipes.some((recipe) => recipe.result === item.id && recipe.ingredients.some((token) => norm(tokenLabel(token)).includes(needle)));
