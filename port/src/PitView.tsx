@@ -372,13 +372,13 @@ export function PitView() {
           : readyRecipes.length === 0 && away.length === 0 && further.length === 0
             ? "Nothing is one piece away yet."
             : (kind === "ball" ? "No ball pairs yet." : "No passive pairs yet.")}</p> : null}
-        {readyHere.length > 0 ? <h3>Ready</h3> : null}
+        {readyHere.length > 0 ? <h3 className="make-band">Ready</h3> : null}
         {readyHere.length > 0 ? <div className="upgrade-grid">{cards(readyHere, true, kind)}</div> : null}
-        {awayHere.length > 0 ? <h3>One Piece Away</h3> : null}
+        {awayHere.length > 0 ? <h3 className="make-band">One Piece Away</h3> : null}
         {awayHere.length > 0 ? <div className="upgrade-grid">{cards(awayHere, false, kind)}</div> : null}
         {deepHere.length > 0 ? (
           <div>
-            <h3>Top line</h3>
+            <h3 className="make-band top-line">Top line</h3>
             <p>More than one fusion. Click one. The steps open in the blue box.</p>
             <div className="upgrade-grid">
             {deepHere.map((entry) => {
@@ -402,7 +402,7 @@ export function PitView() {
             </div>
           </div>
         ) : null}
-        {kind === "ball" ? <div><h3>Fuse</h3>{fuseList()}</div> : null}
+        {kind === "ball" ? <div><h3 className="make-band">Fuse</h3>{fuseList()}</div> : null}
       </div>
     );
   }
@@ -554,7 +554,7 @@ export function PitView() {
             {band("passive", "Passives")}
             {parked.length > 0 ? (
               <div>
-                <h3>Doesn't fit</h3>
+                <h3 className="make-band">Doesn't fit</h3>
                 <p>This character has no room. Switch back and they return if a slot is open.</p>
                 {parked.map((id) => {
                   const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");

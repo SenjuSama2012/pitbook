@@ -137,6 +137,8 @@ body {
 .pit-kicker { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); color: var(--brass-dim); margin: 14px 0 8px; }
 .pit-kicker.pane-kind { font-size: calc(13px * var(--ts)); color: var(--ink); margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--line); }
 .slot-kicker { font-family: Silkscreen, monospace; font-size: calc(16px * var(--ts)); color: var(--ink); margin: 0 0 14px; }
+.make-band { font-size: calc(22px * var(--ts)); font-weight: 400; color: var(--ink); margin: 18px 0 10px; letter-spacing: 0.03em; }
+.make-band.top-line { color: #ffe08a; }
 .pick-title { box-shadow: inset 0 -3px 0 var(--brass); }
 .hand-title { box-shadow: inset 0 -3px 0 var(--ok); }
 .make-title { box-shadow: inset 0 -3px 0 #7eb6ff; }
