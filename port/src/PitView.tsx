@@ -11,6 +11,7 @@ import {
   analyze,
   canFreeFuse,
   displayName,
+  effectLine,
   furtherTargets,
   itemById,
   kindCount,
@@ -19,7 +20,6 @@ import {
   oneAway,
   pairedHeld,
   reachLine,
-  sentence,
   shortestMissing,
   stepPieces,
   tokenLabel,
@@ -66,9 +66,9 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
         <p>Keeps both effects. A fused ball cannot fuse again. The open slot can take another ball, and that one can still evolve.</p>
         <p>In the fuse</p>
         <p>{displayName(fuse.a)}</p>
-        <p>{sentence(catalog.items.find((item) => item.id === fuse.a)?.description ?? "")}</p>
+        <p>{effectLine(catalog.items.find((item) => item.id === fuse.a)?.description ?? "")}</p>
         <p>{displayName(fuse.b)}</p>
-        <p>{sentence(catalog.items.find((item) => item.id === fuse.b)?.description ?? "")}</p>
+        <p>{effectLine(catalog.items.find((item) => item.id === fuse.b)?.description ?? "")}</p>
       </div>
     );
   }
@@ -79,7 +79,7 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
   return (
     <div>
       <p>{displayName(item.id)}</p>
-      <p>{sentence(item.description)}</p>
+      <p>{effectLine(item.description)}</p>
       {depthOf(item.id) >= 2 ? (
         <ol>
           {stepPieces(item.id).map((piece, index) => (
@@ -99,7 +99,7 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
               <button key={`${recipe.id}-${index}`} type="button" data-step={pieceId} onClick={() => { if (pieceId) onPick(pieceId); }}>
                 {src ? <img src={src} alt="" /> : null}
                 {tokenLabel(token)} {haveWord(token, held)}
-                <span>{sentence(piece?.description ?? "")}</span>
+                <span>{effectLine(piece?.description ?? "")}</span>
               </button>
             );
           })}

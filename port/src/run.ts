@@ -26,6 +26,10 @@ export function sentence(text: string): string {
   return /[.!?]$/.test(capped) ? capped : `${capped}.`;
 }
 
+export function effectLine(text: string): string {
+  return sentence(text) || "The pages list the recipe, not a separate effect.";
+}
+
 export function norm(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }

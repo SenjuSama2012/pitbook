@@ -29,5 +29,6 @@ Typing in the search clears the open ball. Enter on vamp selects Vampire.
 With Bleed held, the Reaper card shows pictures, and the first one is the Ghost image. Dropping Archer's Effigy on Artificial Heart swaps those two passive slots.
 An empty run says Mark what you are holding. and Passives show up here.
 Ballbearer replaces the passive column with This character has no passive slots.
+Force has no written effect, so the bench and the plaque say The pages list the recipe, not a separate effect.
 
 The update host URL and the minisign public key are still missing.

@@ -6,7 +6,7 @@ import { depthOf } from "./depth";
 import { isReady } from "./core";
 import { useBookState } from "./bookState";
 import { picture } from "./picture";
-import { displayName, norm, oneAway, sentence, twoAway, visibleShelf } from "./run";
+import { displayName, effectLine, norm, oneAway, twoAway, visibleShelf } from "./run";
 
 function ingredientIds(token: Ingredient): string[] {
   return typeof token === "string" ? [token] : token.any;
@@ -252,7 +252,7 @@ export function Lookup() {
             {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
             <p>{selected.kind}</p>
             <p>{selected.tier}</p>
-            <p>{sentence(selected.description)}</p>
+            <p>{effectLine(selected.description)}</p>
             {depthOf(selected.id) >= 2 ? (
               <ol>
                 {stepNames(selected.id, new Set()).map((name, index) => (
