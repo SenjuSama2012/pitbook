@@ -80,7 +80,7 @@ function stepNames(id: string, seen: Set<string>): string[] {
 }
 
 export function Lookup() {
-  const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld } = useBookState();
+  const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld, setFilter } = useBookState();
   const [shelfPx, setShelfPx] = useState(480);
   const items = visibleShelf(query, filter, rank, hideRisen, shelfSort);
   const needle = norm(query.trim());
@@ -99,6 +99,13 @@ export function Lookup() {
         return group.length ? [{ label: band.label, group }] : [];
       });
   const selected = catalog.items.find((item) => item.id === selectedId) ?? null;
+
+  function openItem(id: string) {
+    const item = catalog.items.find((entry) => entry.id === id);
+    if (item && filter === "balls" && item.kind === "passive") setFilter("passives");
+    if (item && filter === "passives" && item.kind === "ball") setFilter("balls");
+    setSelectedId(id);
+  }
 
   useEffect(() => {
     if (!selectedId) return;
@@ -204,7 +211,7 @@ export function Lookup() {
             {catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => {
               const src = picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "");
               return (
-                <button key={recipe.id} type="button" onClick={() => setSelectedId(recipe.result)}>
+                <button key={recipe.id} type="button" onClick={() => openItem(recipe.result)}>
                   {src ? <img className="forecast-pic" src={src} alt="" /> : null}
                   {displayName(recipe.result)}
                 </button>
@@ -217,7 +224,7 @@ export function Lookup() {
               return (
                 <div key={tokenLabel(group.token)}>
                   <p>If You Pick</p>
-                  <button type="button" onClick={() => setSelectedId(id)}>
+                  <button type="button" onClick={() => openItem(id)}>
                     {src ? <img className="forecast-pic" src={src} alt="" /> : null}
                     {tokenLabel(group.token)}
                   </button>
@@ -227,7 +234,7 @@ export function Lookup() {
             {twoAway(held).length > 0 ? <h2>Two Away</h2> : null}
             {twoAway(held).map(({ recipe, missing }) => (
               <p key={recipe.id}>
-                <button type="button" onClick={() => setSelectedId(recipe.result)}>{displayName(recipe.result)}</button>
+                <button type="button" onClick={() => openItem(recipe.result)}>{displayName(recipe.result)}</button>
                 Needs {missing.map((token, index) => {
                   const id = typeof token === "string" ? token : "";
                   const src = id ? picture(catalog.items.find((item) => item.id === id)?.image ?? "") : "";
@@ -261,13 +268,13 @@ export function Lookup() {
               </ol>
             ) : null}
             <h3>Made from</h3>
-            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={setSelectedId} />
+            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} />
             <h3>Used in</h3>
             <RecipeList
               recipes={catalog.recipes.filter((recipe) =>
                 recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id)),
               )}
-              onPick={setSelectedId}
+              onPick={openItem}
             />
           </>
         ) : null}
