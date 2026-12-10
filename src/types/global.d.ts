@@ -26,3 +26,55 @@ type Catalog = {
   recipes: Recipe[];
   dropped: string[];
 };
+
+type CharacterSet = "base" | "risen";
+
+type Character = {
+  id: string;
+  name: string;
+  flavor: string;
+  ability: string;
+  ball: string;
+  unlock: string;
+  set: CharacterSet;
+  portrait: string;
+  allowsAllExcept?: string[];
+  bans?: string[];
+  neverPartner?: boolean;
+  partnerOnlyByVote?: boolean;
+};
+
+type CharacterBook = {
+  note: string;
+  characters: Character[];
+  guides: string[][];
+};
+
+interface Window {
+  CATALOG: Catalog;
+  CHARACTERS: CharacterBook;
+}
+
+type PitTextApi = {
+  escapeHTML: (value: unknown) => string;
+  safeSrc: (src: unknown) => string;
+};
+
+type PitStoreApi = {
+  readJSON: (storage: { getItem: (key: string) => string | null }, key: string, fallback: unknown) => unknown;
+  idList: (storage: { getItem: (key: string) => string | null }, key: string) => string[];
+  rows: (storage: { getItem: (key: string) => string | null }, key: string) => unknown[];
+};
+
+type UpdateLines = {
+  status: string;
+  endpoint: string;
+  reason: string;
+};
+
+declare var PitText: PitTextApi;
+declare var PitStore: PitStoreApi;
+declare function pitbookStatusText(code: unknown): string;
+declare function pitbookUpdateReason(excerpt: unknown, detail?: unknown): string;
+declare function pitbookDetailLines(statusCode: unknown, endpoint: unknown, excerpt: unknown, detail?: unknown): UpdateLines;
+declare function pitbookReportIssueUrl(statusCode: unknown, endpoint: unknown, bodyExcerpt: unknown): string;
