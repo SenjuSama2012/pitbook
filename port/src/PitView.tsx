@@ -441,6 +441,7 @@ export function PitView() {
     return (
       <button
         type="button"
+        className="pane-fold chip"
         aria-expanded={open}
         onClick={() => setFolded((current) => ({ ...current, [which]: !current[which] }))}
       >
@@ -494,12 +495,12 @@ export function PitView() {
         {folded.pick ? null : (
           <div className="pane-body">
             <div className="chip-row" role="group" aria-label="Sort">
-              <span>Sort</span>
-              <button type="button" aria-pressed={pitSort === "game"} onClick={() => setPitSort("game")}>Game</button>
-              <button type="button" aria-pressed={pitSort === "az"} onClick={() => setPitSort("az")}>A to Z</button>
-              <label>
+              <span className="chip-label">Sort</span>
+              <button type="button" className="chip" aria-pressed={pitSort === "game"} onClick={() => setPitSort("game")}>Game</button>
+              <button type="button" className="chip" aria-pressed={pitSort === "az"} onClick={() => setPitSort("az")}>A to Z</button>
+              <label className="chip-label">
                 Rank
-                <select value={pitRank} onChange={(event) => setPitRank(rankOf(event.currentTarget.value))}>
+                <select className="chip" value={pitRank} onChange={(event) => setPitRank(rankOf(event.currentTarget.value))}>
                   <option value="all">All ranks</option>
                   <option value="base">Base</option>
                   <option value="evolved">Evolved</option>
@@ -621,15 +622,15 @@ export function PitView() {
           <div className="pane-body">
             <p>Green is ready. Drop one ball on another to fuse them.</p>
             <div className="chip-row" role="group" aria-label="View">
-              <span>View</span>
-              <button type="button" aria-pressed={makeView === "split"} onClick={() => setMakeView("split")}>Split</button>
-              <button type="button" aria-pressed={makeView === "one"} onClick={() => setMakeView("one")}>One</button>
+              <span className="chip-label">View</span>
+              <button type="button" className="chip view-chip" aria-pressed={makeView === "split"} onClick={() => setMakeView("split")}>Split</button>
+              <button type="button" className="chip view-chip" aria-pressed={makeView === "one"} onClick={() => setMakeView("one")}>One</button>
             </div>
             {makeView === "one" ? (
-              <div className="chip-row" role="group" aria-label="Show">
-                <span>Show</span>
-                <button type="button" aria-pressed={makeKind === "ball"} onClick={() => setMakeKind("ball")}>Balls</button>
-                <button type="button" aria-pressed={makeKind === "passive"} onClick={() => setMakeKind("passive")}>Passives</button>
+              <div className="chip-row kind-set" role="group" aria-label="Show">
+                <span className="chip-label">Show</span>
+                <button type="button" className="chip kind-chip" aria-pressed={makeKind === "ball"} onClick={() => setMakeKind("ball")}>Balls</button>
+                <button type="button" className="chip kind-chip" aria-pressed={makeKind === "passive"} onClick={() => setMakeKind("passive")}>Passives</button>
               </div>
             ) : null}
             <div className={makeView === "split" ? "make-split" : "make-split is-one"}>
