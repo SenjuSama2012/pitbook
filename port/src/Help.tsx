@@ -87,16 +87,16 @@ export function HelpDialog() {
         </>
       ) : null}
       {helpTab === "keys" ? (
-        <ul>
-          <li>Find</li>
-          <li>Move</li>
-          <li>Open</li>
-          <li>Add to this run</li>
-          <li>Add, or set the second character</li>
-          <li>Drop the open ball, if the search is empty</li>
-          <li>Clear the search, then close</li>
-          <li>All Balls Passives</li>
-          <li>This help</li>
+        <ul className="keys">
+          <li><kbd>/</kbd> Find</li>
+          <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move</li>
+          <li><kbd>Enter</kbd> Open</li>
+          <li><kbd>H</kbd> or <kbd>Space</kbd> Add to this run</li>
+          <li><kbd>Shift</kbd> click Add, or set the second character</li>
+          <li><kbd>Backspace</kbd> Drop the open ball, if the search is empty</li>
+          <li><kbd>Esc</kbd> Clear the search, then close</li>
+          <li><kbd>1</kbd> All <kbd>2</kbd> Balls <kbd>3</kbd> Passives</li>
+          <li><kbd>?</kbd> This help</li>
         </ul>
       ) : null}
       <button ref={closeRef} className="help-close" type="button" onClick={() => setHelpOpen(false)}>

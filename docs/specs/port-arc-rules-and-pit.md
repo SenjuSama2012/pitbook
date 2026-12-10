@@ -68,5 +68,6 @@ Holding Vampire turns that card green, and the reach line is green. Clicking it 
 Bleed's picture has a blood inset and a brass ring while it is held. With Vampire held too, that ring turns green. Vampire was dropped again.
 The Bleed slot gets the same green ring while Vampire is held, and loses it when Vampire is dropped.
 Dragging Bleed toward the Burn slot turns that slot green, and letting go off the slot clears the ring without asking to fuse.
+The Keys tab names slash, the arrows, Enter, H, Space, Shift, Backspace, Esc, 1, 2, 3, and question mark. Those names are brass.
 
 The update host URL and the minisign public key are still missing.
