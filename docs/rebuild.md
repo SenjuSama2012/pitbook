@@ -1,5 +1,3 @@
 # Rebuild
 
-This branch is not a rewrite.
-
-The next tech-stack decision is TBD and will be discussed separately. Do not start a React, Tailwind, bundler, or other stack change from this note.
+The chosen stack for the Pitbook port is Rust, Tauri, Bun, Vite, React, and Tailwind. This branch exists to explore that port. It is not a rewrite of the Stage 1 book, and no application code from that work is meant to be replaced here until the port is discussed on its own.
