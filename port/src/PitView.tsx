@@ -301,6 +301,32 @@ export function PitView() {
     );
   }
 
+  function dragPit(event: ReactPointerEvent<HTMLDivElement>, startPx: number, setPx: (value: number) => void) {
+    if (!(event.currentTarget instanceof HTMLDivElement)) return;
+    const narrow = window.matchMedia("(max-width: 1100px)").matches;
+    const start = narrow ? event.clientY : event.clientX;
+    const handle = event.currentTarget;
+    const pane = handle.parentElement;
+    if (!pane) return;
+    const stage = pane;
+    try {
+      handle.setPointerCapture(event.pointerId);
+    } catch {
+      /* A synthetic pointer has no capture. */
+    }
+    function move(ev: PointerEvent) {
+      const delta = (narrow ? ev.clientY : ev.clientX) - start;
+      const room = (narrow ? stage.clientHeight : stage.clientWidth) - 12 - 200;
+      setPx(Math.max(140, Math.min(room, startPx + delta)));
+    }
+    function up() {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+    }
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+  }
+
   function nudgePit(event: ReactKeyboardEvent<HTMLDivElement>, setPx: (update: (value: number) => number) => void) {
     const narrow = window.matchMedia("(max-width: 1100px)").matches;
     const delta = narrow
@@ -380,7 +406,7 @@ export function PitView() {
           </div>
         )}
       </section>
-      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onKeyDown={(event) => nudgePit(event, setPickPx)} />
+      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onPointerDown={(event) => dragPit(event, pickPx, setPickPx)} onKeyDown={(event) => nudgePit(event, setPickPx)} />
       <section style={{ flex: `0 0 ${handPx}px` }}>
         <h2>In the Pit</h2>
         {fold("hand")}
@@ -420,7 +446,7 @@ export function PitView() {
           </div>
         )}
       </section>
-      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onKeyDown={(event) => nudgePit(event, setHandPx)} />
+      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onPointerDown={(event) => dragPit(event, handPx, setHandPx)} onKeyDown={(event) => nudgePit(event, setHandPx)} />
       <section>
         <h2>You Can Make</h2>
         {fold("make")}
