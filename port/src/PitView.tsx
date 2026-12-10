@@ -285,7 +285,7 @@ export function PitView() {
         <button
           key={recipe.id}
           type="button"
-          className="make-card"
+          className={`make-card${ready ? " ready" : ""}${runFocus === recipe.result ? " on" : ""}`}
           onClick={() => { if (ateDrag()) return; setRunFocus(runFocus === recipe.result ? null : recipe.result); }}
           onPointerDown={(event) => beginDrag(event, recipe.result)}
           onMouseDown={(event) => beginDrag(event, recipe.result)}
@@ -305,7 +305,7 @@ export function PitView() {
               </span>
             );
           })}
-          {` ${reachLine(ready, plan)}`}
+          <span className="reach">{reachLine(ready, plan)}</span>
         </button>
       );
     });
@@ -370,7 +370,7 @@ export function PitView() {
               const missing = [...new Set(shortestMissing(entry.item.id, held))];
               const count = !entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`;
               return (
-                <button key={entry.item.id} type="button" className="make-card" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
+                <button key={entry.item.id} type="button" className={`make-card${runFocus === entry.item.id ? " on" : ""}`} onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
                   {displayName(entry.item.id)} {count}
                   {missing.map((id) => {
                     const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");

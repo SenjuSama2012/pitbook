@@ -112,6 +112,9 @@ body {
 .fuse-arts { display: flex; gap: 2px; }
 .fuse-arts img { width: 48px; height: 48px; }
 .make-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--felt); border: 1px solid var(--line); padding: 8px; min-height: 0; }
+.make-card.ready { background: #10261a; outline: 2px solid var(--ok); }
+.make-card.ready .reach { color: var(--ok); }
+.make-card.on { box-shadow: inset 0 0 0 2px var(--brass); }
 .upgrade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .make-split { display: flex; gap: 12px; align-items: flex-start; }
 .make-split.is-one { display: block; }
