@@ -58,5 +58,6 @@ The roster has one search. Its placeholder is Type a character. Typing tact open
 From Home, the Bleed + Burn tray button opens In the Pit and the plaque says it keeps both effects. Split puts both balls back.
 Virus lists its other recipes with or. Nosferatu says to do the steps in order, and the Bleed step opens Bleed with Drop pressed.
 Nosferatu's nine steps are recipes, and the last one says Nosferatu This. On Bleed, Bleed This and Vampire Lord Makes are brass.
+Radiation Beam's Either piece shows the horizontal laser. Its This mark shows Radiation Beam. Bleed's Makes mark shows Vampire Lord.
 
 The update host URL and the minisign public key are still missing.

@@ -45,15 +45,18 @@ function RecipeList({
     <ul>
       {recipes.map((recipe, recipeIndex) => {
         const resultHeld = held?.includes(recipe.result) ?? false;
-        const resultClass = resultRole === "this" ? "piece-this" : resultRole === "makes" ? "piece-makes" : resultRole === "check" ? (resultHeld ? "have" : "miss") : "";
+        const resultMark = resultRole === "this" ? "piece-this" : resultRole === "makes" ? "piece-makes" : resultRole === "check" ? (resultHeld ? "have" : "miss") : "";
+        const resultClass = `ingredient ${resultMark}`;
         const resultWord = resultRole === "this" ? " This" : resultRole === "makes" ? " Makes" : resultRole === "check" ? (resultHeld ? " Have" : " Need") : "";
-        const resultBody = <>{resultName(recipe.result)}{resultWord}</>;
+        const resultSrc = picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "");
+        const resultBody = <>{resultSrc ? <img src={resultSrc} alt="" /> : null}{resultName(recipe.result)}{resultWord}</>;
         return (
           <li key={recipe.id}>
             {orBetween && recipeIndex > 0 ? "or " : null}
             {recipe.ingredients.map((token, index) => {
               const label = tokenLabel(token);
-              const src = typeof token === "string" ? picture(catalog.items.find((item) => item.id === token)?.image ?? "") : "";
+              const pieceId = typeof token === "string" ? token : token.any[0] ?? "";
+              const src = picture(catalog.items.find((item) => item.id === pieceId)?.image ?? "");
               const prefix = index > 0 ? " + " : "";
               if (!held) return <span key={`${recipe.id}-${index}`}>{prefix}{label}</span>;
               const isThis = thisId !== undefined && ingredientIds(token).includes(thisId);
