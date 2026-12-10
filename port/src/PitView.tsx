@@ -333,7 +333,11 @@ export function PitView() {
     return (
       <div className="make-col" key={kind}>
         <h3>{title}</h3>
-        {empty ? <p>{kind === "ball" ? "No ball pairs yet." : "No passive pairs yet."}</p> : null}
+        {empty ? <p>{held.length === 0 && fusions.length === 0
+          ? (kind === "ball" ? "Mark what you are holding." : "Passives show up here.")
+          : readyRecipes.length === 0 && away.length === 0 && further.length === 0
+            ? "Nothing is one piece away yet."
+            : (kind === "ball" ? "No ball pairs yet." : "No passive pairs yet.")}</p> : null}
         {readyHere.length > 0 ? <h3>Ready</h3> : null}
         {readyHere.length > 0 ? <div>{cards(readyHere, true, kind)}</div> : null}
         {awayHere.length > 0 ? <h3>One Piece Away</h3> : null}

@@ -27,5 +27,6 @@ Home and Settings hide the search and the filters. Help and the tray stay, and B
 The roster hides the ball filters, keeps the search and the tray, and shows the partner sentence without the raw status word.
 Typing in the search clears the open ball. Enter on vamp selects Vampire.
 With Bleed held, the Reaper card shows pictures, and the first one is the Ghost image. Dropping Archer's Effigy on Artificial Heart swaps those two passive slots.
+An empty run says Mark what you are holding. and Passives show up here.
 
 The update host URL and the minisign public key are still missing.
