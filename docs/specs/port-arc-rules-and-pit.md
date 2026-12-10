@@ -66,5 +66,6 @@ Vampire Lord's plaque marks Bleed Have in green and Vampire Need in rose.
 The Vampire Lord card shows a 32 pixel Bleed picture in green and a 32 pixel Vampire picture in rose.
 Holding Vampire turns that card green, and the reach line is green. Clicking it adds a brass inset. Vampire was dropped again.
 Bleed's picture has a blood inset and a brass ring while it is held. With Vampire held too, that ring turns green. Vampire was dropped again.
+The Bleed slot gets the same green ring while Vampire is held, and loses it when Vampire is dropped.
 
 The update host URL and the minisign public key are still missing.

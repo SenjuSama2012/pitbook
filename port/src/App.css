@@ -92,6 +92,7 @@ body {
 .plaque-piece.is-have { background: #10261a; border-color: var(--ok); }
 .plaque-piece img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
 .slot-frame img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
+.slot-frame.paired img { box-shadow: inset 0 0 0 2px #1f6b45, 0 0 0 2px var(--ok); }
 .make-card img { width: 64px; height: 64px; object-fit: contain; }
 .make-card .need { display: inline-flex; align-items: center; gap: 4px; }
 .make-card .need img { width: 32px; height: 32px; }

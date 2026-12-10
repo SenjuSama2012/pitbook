@@ -251,7 +251,7 @@ export function PitView() {
             <button
               key={id}
               type="button"
-              className="slot-frame"
+              className={paired.has(id) ? "slot-frame paired" : "slot-frame"}
               data-slot-id={id}
               data-slot-kind={kind}
               onClick={() => { if (ateDrag()) return; onSlot(id, kind); }}
