@@ -42,5 +42,6 @@ H on In the Pit drops the selected Bleed and a second H puts it back. H while th
 Enter on Ball Pit with nothing open selects Beast, the first ball in the list.
 A roster search for tact opens The Tactician. A search that matches nobody clears the sheet.
 The sheet portrait is 200px. Clicking Tactician opens The Tactician.
+The Tactician's refused chip shows the Itchy Finger portrait. Clicking it sets that character as the second.
 
 The update host URL and the minisign public key are still missing.

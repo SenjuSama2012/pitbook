@@ -115,6 +115,8 @@ body {
 .roster-portrait { width: 200px; height: 200px; margin: 4px auto 14px; display: grid; place-items: center; overflow: hidden; }
 .roster-portrait img { width: 92%; height: 92%; object-fit: contain; image-rendering: pixelated; }
 .roster-portrait img.photo { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+.pair-chip { display: inline-flex; align-items: center; gap: 6px; }
+.pair-chip img { width: 32px; height: 32px; object-fit: cover; }
 .paired-mark { color: var(--ok); font-family: Silkscreen, monospace; font-size: 10px; }
 .help-layer { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; background: rgb(26 18 22 / 0.72); }
 .help-layer [role="dialog"] { width: min(40rem, 100%); max-height: calc(100vh - 2rem); margin-top: 1rem; overflow: auto; background: var(--ground); border: 1px solid var(--line); }

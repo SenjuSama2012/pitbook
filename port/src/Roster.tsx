@@ -160,12 +160,18 @@ export function Roster() {
           <p>{primary.unlock ?? ""}</p>
           <h3>Refused</h3>
           {refused.length === 0 ? <p>No named ban is published for this character.</p> : refused.map((row) => (
-            <button key={row.id} type="button" onClick={() => setSecondId(row.id)}>{shortName(row.name)}</button>
+            <button key={row.id} type="button" className="pair-chip" onClick={() => setSecondId(row.id)}>
+              {row.portrait && picture(row.portrait) ? <img src={picture(row.portrait)} alt="" /> : null}
+              {shortName(row.name)}
+            </button>
           ))}
           <p>The False Messiah can never be picked as the second character. As the lead, they only get a partner if the Twitch vote is on.</p>
           <h3>Guides pair this with</h3>
           {guideRows.length === 0 ? <p>No guide pair is filed for this character.</p> : guideRows.map((row) => (
-            <button key={row.id} type="button" onClick={() => setSecondId(row.id)}>{shortName(row.name)}</button>
+            <button key={row.id} type="button" className="pair-chip" onClick={() => setSecondId(row.id)}>
+              {row.portrait && picture(row.portrait) ? <img src={picture(row.portrait)} alt="" /> : null}
+              {shortName(row.name)}
+            </button>
           ))}
           {guideRows.length > 0 ? <p>A guide recommendation. Not a rule about who the game allows.</p> : null}
           <h3>Check a partner</h3>
