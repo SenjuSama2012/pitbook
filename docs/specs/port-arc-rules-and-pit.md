@@ -114,5 +114,6 @@ View sits on the You Can Make row, 8 pixels from the right. Split stays pressed.
 The ready note is centered on its own bar. One view shows Show beside it, and the cards grow to about 250 pixels. The make view was put back on Split.
 An empty pit plaque is a blue box. The waiting line is Silkscreen in pale blue: Click a picture to read it.
 The roster gutter is 10 pixels wide, dark brown, with a line-colored edge. Scrollbars are thin and brown.
+The Warrior's line, A wandering warrior, is Atkinson at 15 pixels. The sheet is padded 8 pixels.
 
 The update host URL and the minisign public key are still missing.
