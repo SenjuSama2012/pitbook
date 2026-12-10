@@ -2,6 +2,7 @@ import { catalog } from "./data";
 import type { Ingredient, Recipe } from "./data";
 import { depthOf } from "./depth";
 import { useBookState } from "./bookState";
+import { picture } from "./picture";
 
 function ingredientIds(token: Ingredient): string[] {
   return typeof token === "string" ? [token] : token.any;
@@ -16,17 +17,61 @@ function resultName(id: string): string {
   return catalog.items.find((item) => item.id === id)?.name ?? id;
 }
 
-function RecipeList({ recipes }: { recipes: Recipe[] }) {
+function ingredientHeld(token: Ingredient, held: string[]): boolean {
+  return ingredientIds(token).some((id) => held.includes(id));
+}
+
+function RecipeList({ recipes, held }: { recipes: Recipe[]; held?: string[] }) {
   if (recipes.length === 0) return <p></p>;
   return (
     <ul>
       {recipes.map((recipe) => (
         <li key={recipe.id}>
-          {recipe.ingredients.map(tokenLabel).join(" + ")} → {resultName(recipe.result)}
+          {recipe.ingredients.map((token, index) => {
+            const label = tokenLabel(token);
+            if (!held) return <span key={`${recipe.id}-${index}`}>{index > 0 ? " + " : ""}{label}</span>;
+            const color = ingredientHeld(token, held) ? "#7dffb3" : "#ffb4b8";
+            return (
+              <span key={`${recipe.id}-${index}`} style={{ color }}>
+                {index > 0 ? " + " : ""}
+                {label}
+              </span>
+            );
+          })}
+          {" → "}
+          {resultName(recipe.result)}
         </li>
       ))}
     </ul>
   );
+}
+
+function stepNames(id: string, seen: Set<string>): string[] {
+  if (seen.has(id)) return [];
+  const recipe = catalog.recipes.find((entry) => entry.result === id);
+  if (!recipe) return [];
+  seen.add(id);
+  const names: string[] = [];
+  for (const token of recipe.ingredients) {
+    if (typeof token === "string") {
+      const child = stepNames(token, seen);
+      names.push(...child);
+      if (child.length === 0) names.push(tokenLabel(token));
+    } else {
+      names.push(tokenLabel(token));
+    }
+  }
+  names.push(resultName(id));
+  return names;
+}
+
+function matchesQuery(id: string, name: string, description: string, needle: string): boolean {
+  if (!needle) return true;
+  if (name.toLowerCase().includes(needle) || description.toLowerCase().includes(needle)) return true;
+  return catalog.recipes.some((recipe) => {
+    if (recipe.result !== id) return false;
+    return recipe.ingredients.some((token) => tokenLabel(token).toLowerCase().includes(needle));
+  });
 }
 
 function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
@@ -35,7 +80,7 @@ function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
 }
 
 export function Lookup() {
-  const { shelfSort, selectedId, setSelectedId, query, setQuery, filter, setFilter, rank, setRank, hideRisen, setHideRisen } =
+  const { shelfSort, selectedId, setSelectedId, query, setQuery, filter, setFilter, rank, setRank, hideRisen, setHideRisen, held } =
     useBookState();
   const needle = query.trim().toLowerCase();
   const filtered = catalog.items.filter((item) => {
@@ -46,8 +91,7 @@ export function Lookup() {
     if (rank === "base" && depth !== 0) return false;
     if (rank === "evolved" && depth !== 1) return false;
     if (rank === "deep" && depth < 2) return false;
-    if (!needle) return true;
-    return item.name.toLowerCase().includes(needle) || item.description.toLowerCase().includes(needle);
+    return matchesQuery(item.id, item.name, item.description, needle);
   });
   const items = shelfSort === "az" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : filtered;
   const selected = catalog.items.find((item) => item.id === selectedId) ?? null;
@@ -58,6 +102,7 @@ export function Lookup() {
         <label>
           Find a ball or passive
           <input
+            id="book-search"
             type="search"
             placeholder="Type a ball"
             value={query}
@@ -98,6 +143,7 @@ export function Lookup() {
               className={item.id === selectedId ? "underline" : undefined}
               onClick={() => setSelectedId(item.id)}
             >
+              {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
               {item.name}
             </button>
           ))}
@@ -107,11 +153,19 @@ export function Lookup() {
         {selected ? (
           <>
             <p className="font-['Besley']">{selected.name}</p>
+            {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
             <p>{selected.kind}</p>
             <p>{selected.tier}</p>
             <p>{selected.description}</p>
+            {depthOf(selected.id) >= 2 ? (
+              <ol>
+                {stepNames(selected.id, new Set()).map((name, index) => (
+                  <li key={`${selected.id}-step-${index}`}>{name}</li>
+                ))}
+              </ol>
+            ) : null}
             <h3>Made from</h3>
-            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} />
+            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} />
             <h3>Used in</h3>
             <RecipeList
               recipes={catalog.recipes.filter((recipe) =>

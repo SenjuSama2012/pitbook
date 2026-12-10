@@ -32,7 +32,7 @@ Open the shell and click, in order, Ball Pit, In the Pit, Roster, Settings, and 
 
 A non-zero check is a gap. Do not change a test to hide a failure. Do not push. Do not open a pull request. Local commits of this slice are allowed.
 
-No further goal file is queued. Stop after the report. List what each door showed, repeat the two missing updater pieces, and list every verification gap.
+No further work in this file. After the report, do not wait for a paste. Open `docs/goal-port-slice-9.md` and execute it. A blocked question is the only stop.
 
 ## Out of scope
 

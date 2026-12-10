@@ -31,8 +31,9 @@ export type Character = {
   flavor: string;
   ability: string;
   ball: string;
-  unlock?: string;
   set: string;
+  unlock?: string;
+  portrait?: string;
   neverPartner?: boolean;
   partnerOnlyByVote?: boolean;
   bans?: string[];

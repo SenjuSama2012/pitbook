@@ -1,6 +1,7 @@
 import { characters, guides } from "./data";
 import { useBookState } from "./bookState";
 import { pairStatus } from "./core";
+import { picture } from "./picture";
 
 export function Roster() {
   const { primaryId, secondId, setPrimaryId, setSecondId } = useBookState();
@@ -62,6 +63,7 @@ export function Roster() {
         {characters.map((character) => (
           <li key={character.id}>
             <button type="button" onClick={() => setPrimaryId(character.id)}>
+              {character.portrait && picture(character.portrait) ? <img src={picture(character.portrait)} alt="" /> : null}
               {character.name}
             </button>
             <p>{character.flavor}</p>
