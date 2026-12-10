@@ -471,7 +471,7 @@ export function PitView() {
                   key={item.id}
                   type="button"
                   aria-pressed={held.includes(item.id)}
-                  className={held.includes(item.id) ? "pit-icon in-run" : "pit-icon"}
+                  className={`pit-icon${held.includes(item.id) ? " in-run" : ""}${paired.has(item.id) ? " paired" : ""}`}
                   onClick={(event) => {
                     if (ateDrag()) return;
                     focusRef.current = item.id;
@@ -496,7 +496,7 @@ export function PitView() {
                   key={item.id}
                   type="button"
                   aria-pressed={held.includes(item.id)}
-                  className={held.includes(item.id) ? "pit-icon in-run" : "pit-icon"}
+                  className={`pit-icon${held.includes(item.id) ? " in-run" : ""}${paired.has(item.id) ? " paired" : ""}`}
                   onClick={(event) => {
                     if (ateDrag()) return;
                     focusRef.current = item.id;
