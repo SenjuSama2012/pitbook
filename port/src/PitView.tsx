@@ -344,11 +344,19 @@ export function PitView() {
             <p>More than one fusion. Click one. The steps open in the blue box.</p>
             {deepHere.map((entry) => {
               const missing = [...new Set(shortestMissing(entry.item.id, held))];
-              const names = missing.map((id) => displayName(id)).join(", ");
               const count = !entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`;
               return (
                 <button key={entry.item.id} type="button" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
-                  {displayName(entry.item.id)} {count}{names ? ` ${names}` : ""}
+                  {displayName(entry.item.id)} {count}
+                  {missing.map((id) => {
+                    const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");
+                    return (
+                      <span key={id}>
+                        {src ? <img src={src} alt="" /> : null}
+                        {displayName(id)}
+                      </span>
+                    );
+                  })}
                 </button>
               );
             })}
