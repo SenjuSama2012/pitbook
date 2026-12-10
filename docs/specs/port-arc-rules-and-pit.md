@@ -74,5 +74,6 @@ Ball Bearer says all balls and no passive slots. Switching back to Standard says
 Dropping Bleed on Burn opens a fixed confirm dialog. Fuse is green. Cancel leaves both balls in their slots.
 A click on the dim area closes that dialog. A click on the sheet leaves it open. Both balls stay in their slots.
 The Ball Pit door puts the cursor in the search. The Settings door does not.
+Bleed's shelf picture and its tray picture are pixelated.
 
 The update host URL and the minisign public key are still missing.
