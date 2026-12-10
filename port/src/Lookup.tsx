@@ -118,6 +118,23 @@ export function Lookup() {
   }, [items, selectedId, setSelectedId, visibleKey]);
   const needle = norm(query.trim());
   const readyIds = new Set(catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => recipe.result));
+  const reach = held.length === 0 ? null : new Set(held);
+  if (reach) {
+    for (const recipe of catalog.recipes) {
+      const missing = recipe.ingredients.filter((token) => !ingredientHeld(token, held));
+      if (missing.length === 0) reach.add(recipe.result);
+      const token = missing[0];
+      if (missing.length === 1 && token) {
+        reach.add(recipe.result);
+        for (const id of ingredientIds(token)) reach.add(id);
+      }
+    }
+  }
+  function shelfClass(item: CatalogItem): string {
+    const dim = reach !== null && !reach.has(item.id);
+    const ready = readyIds.has(item.id);
+    return `well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}${dim ? " dim" : ""}${ready ? " ready" : ""}`;
+  }
   const bands: { label: string; test: (item: CatalogItem) => boolean }[] = [
     { label: "Ready Now", test: (item) => readyIds.has(item.id) },
     { label: "Base Balls", test: (item) => item.kind === "ball" && item.tier === "base" && !readyIds.has(item.id) },
@@ -185,7 +202,7 @@ export function Lookup() {
   return (
     <div className="stage">
       <div className="shelf-wrap" data-shelf-wrap style={{ width: shelfPx, flex: `0 0 ${shelfPx}px` }}>
-        <div data-shelf className="shelf-scroll">
+        <div data-shelf className="shelf-scroll" role="listbox" aria-label="Balls and passives">
           {items.length === 0 ? <p>Nothing named that.</p> : null}
           {shelfGroups.length === 0 ? (
             <div className="shelf-grid">
@@ -194,8 +211,10 @@ export function Lookup() {
                   key={item.id}
                   type="button"
                   data-shelf-item={item.id}
+                  role="option"
+                  aria-selected={item.id === selectedId}
                   aria-pressed={item.id === selectedId}
-                  className={`well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}`}
+                  className={shelfClass(item)}
                   onClick={(event) => {
                     if (event.shiftKey) toggleHeld(item.id);
                     else setSelectedId(item.id);
@@ -217,8 +236,10 @@ export function Lookup() {
                       key={item.id}
                       type="button"
                       data-shelf-item={item.id}
+                      role="option"
+                      aria-selected={item.id === selectedId}
                       aria-pressed={item.id === selectedId}
-                      className={`well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}`}
+                      className={shelfClass(item)}
                       onClick={(event) => {
                         if (event.shiftKey) toggleHeld(item.id);
                         else setSelectedId(item.id);

@@ -60,5 +60,6 @@ Virus lists its other recipes with or. Nosferatu says to do the steps in order, 
 Nosferatu's nine steps are recipes, and the last one says Nosferatu This. On Bleed, Bleed This and Vampire Lord Makes are brass.
 Radiation Beam's Either piece shows the horizontal laser. Its This mark shows Radiation Beam. Bleed's Makes mark shows Vampire Lord.
 Bleed's portrait is 196 pixels and pixelated. The name is Besley at 41.6 pixels.
+With Bleed held, Satan is dimmed and Vampire Lord stays full. Holding Vampire gives Vampire Lord the blood outline. Vampire was dropped again.
 
 The update host URL and the minisign public key are still missing.
