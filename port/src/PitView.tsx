@@ -620,18 +620,20 @@ export function PitView() {
       </section>
       <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize slots and makes" tabIndex={0} onPointerDown={(event) => dragPit(event, handPx, setHandPx)} onKeyDown={(event) => nudgePit(event, setHandPx)} />
       <section>
-        <div className="pit-head">
+        <div className="pit-head make-head">
           <h2 className="pit-title make-title">You Can Make</h2>
           {fold("make")}
-        </div>
-        {folded.make ? null : (
-          <div className="pane-body">
-            <p>Green is ready. Drop one ball on another to fuse them.</p>
-            <div className="chip-row" role="group" aria-label="View">
+          {folded.make ? null : (
+            <span className="view-set" role="group" aria-label="View">
               <span className="chip-label">View</span>
               <button type="button" className="chip view-chip" aria-pressed={makeView === "split"} onClick={() => setMakeView("split")}>Split</button>
               <button type="button" className="chip view-chip" aria-pressed={makeView === "one"} onClick={() => setMakeView("one")}>One</button>
-            </div>
+            </span>
+          )}
+        </div>
+        {folded.make ? null : (
+          <div className="pane-body">
+            <p className="make-note">Green is ready. Drop one ball on another to fuse them.</p>
             {makeView === "one" ? (
               <div className="chip-row kind-set" role="group" aria-label="Show">
                 <span className="chip-label">Show</span>
