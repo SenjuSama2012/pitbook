@@ -5,5 +5,5 @@
     "outDir": "build/emit",
     "rootDir": "src"
   },
-  "include": ["src/types/global.d.ts", "src/text.ts", "src/store.ts", "src/update.ts"]
+  "include": ["src/types/global.d.ts", "src/text.ts", "src/store.ts", "src/update.ts", "src/app.ts"]
 }
