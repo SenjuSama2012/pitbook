@@ -28,7 +28,19 @@ export function HomeBanner({
       <p className="home-ver">{version}</p>
       <div className="doors">
         {doors.map((door) => (
-          <button key={door.view} type="button" className="door" onClick={() => setView(door.view)}>
+          <button
+            key={door.view}
+            type="button"
+            className="door"
+            onClick={() => {
+              setView(door.view);
+              if (door.view === "settings") return;
+              requestAnimationFrame(() => {
+                const box = document.getElementById("book-search");
+                if (box instanceof HTMLInputElement) box.focus();
+              });
+            }}
+          >
             <span className="door-name">{door.name}</span>
             <span className="door-line">{door.line}</span>
           </button>
