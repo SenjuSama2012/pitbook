@@ -53,7 +53,7 @@ function RecipeList({ recipes, held, onPick }: { recipes: Recipe[]; held?: strin
             );
           })}
           {" → "}
-          {resultName(recipe.result)}
+          <button type="button" onClick={() => onPick(recipe.result)}>{resultName(recipe.result)}</button>
         </li>
       ))}
     </ul>
