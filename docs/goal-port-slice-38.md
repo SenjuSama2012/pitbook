@@ -7,7 +7,7 @@ Repo: `$HOME/Projects/pitbook`
 Branch: `rebuild`
 Previous goal: `docs/goal-port-slice-37.md`
 
-This is the last queued slice. No goal file follows it.
+After this report, open `docs/goal-port-slice-39.md` and execute it. Do not wait for a paste.
 
 Run earlier goals first if In the Pit is one long column with no panes. Do not wait for a paste.
 
@@ -23,7 +23,7 @@ Verify in `docs/specs/port-slice-38-report.md` with the usual four commands. Fol
 
 Do not push. Do not open a pull request. Local commits of this slice are allowed.
 
-No further goal file is queued. Stop after the report. The update host URL and the minisign public key are still missing. There is no slice 39.
+Then open `docs/goal-port-slice-39.md` and execute it. The update host URL and the minisign public key are still missing.
 
 ## Out of scope
 
