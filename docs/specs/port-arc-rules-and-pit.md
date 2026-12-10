@@ -37,5 +37,6 @@ A held slot is 88px wide with a 72px picture. Double-clicking Force drops it.
 The ready tray shows Cornucopia's picture. Clicking it opens Cornucopia on Ball Pit.
 The Bleed + Burn tray button shows both pictures. Clicking it opens the fusion plaque.
 The fused slot shows both pictures. Double-clicking it splits Bleed and Burn back into slots.
+Dropping Cornucopia on a ball slot is refused. Dropping it on Baby Rattle eats the ingredients and leaves Cornucopia.
 
 The update host URL and the minisign public key are still missing.

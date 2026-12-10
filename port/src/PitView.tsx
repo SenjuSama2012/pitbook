@@ -202,9 +202,8 @@ export function PitView() {
       const kindAttr = slot.getAttribute("data-slot-kind");
       if (kindAttr !== "ball" && kindAttr !== "passive") return;
       if (slotId === id) return;
-      if (takeReady(id, slotId)) return;
-      if (kindAttr !== "ball" && kindAttr !== "passive") return;
       const dragItem = itemById(id);
+      if (dragItem?.kind === kindAttr && takeReady(id, slotId)) return;
       if (slotId && dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
         setFuseFrom(null);
         setDropAsk({ first: id, second: slotId });
