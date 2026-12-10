@@ -36,6 +36,10 @@ export function isReady(ingredients: Ingredient[], held: string[]): boolean {
   return book().isReady(ingredients, new Set(held));
 }
 
+export function satisfied(token: Ingredient, held: string[]): boolean {
+  return book().satisfied(token, new Set(held));
+}
+
 export function mustEvolve(recipes: Recipe[], a: string, b: string): boolean {
   return book().mustEvolve(recipes, a, b);
 }

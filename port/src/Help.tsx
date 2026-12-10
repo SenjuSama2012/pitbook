@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useBookState } from "./bookState";
 import type { HelpTab } from "./bookState";
+import { droppedIds } from "./run";
 
 const tabs: { id: HelpTab; label: string }[] = [
   { id: "home", label: "Home" },
@@ -97,6 +98,7 @@ export function HelpDialog() {
       <button ref={closeRef} type="button" onClick={() => setHelpOpen(false)}>
         Close
       </button>
+      <p>{droppedIds().length > 0 ? `Left out ${droppedIds().length} rows that did not parse into a recipe.` : ""}</p>
     </div>
   );
 }

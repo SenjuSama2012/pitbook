@@ -1,8 +1,10 @@
 import { catalog } from "./data";
 import type { Ingredient, Recipe } from "./data";
 import { depthOf } from "./depth";
+import { isReady } from "./core";
 import { useBookState } from "./bookState";
 import { picture } from "./picture";
+import { displayName, norm, oneAway, searchRank, sentence, twoAway } from "./run";
 
 function ingredientIds(token: Ingredient): string[] {
   return typeof token === "string" ? [token] : token.any;
@@ -10,11 +12,11 @@ function ingredientIds(token: Ingredient): string[] {
 
 function tokenLabel(token: Ingredient): string {
   if (typeof token !== "string") return "Laser";
-  return catalog.items.find((item) => item.id === token)?.name ?? token;
+  return displayName(token);
 }
 
 function resultName(id: string): string {
-  return catalog.items.find((item) => item.id === id)?.name ?? id;
+  return displayName(id);
 }
 
 function ingredientHeld(token: Ingredient, held: string[]): boolean {
@@ -67,10 +69,11 @@ function stepNames(id: string, seen: Set<string>): string[] {
 
 function matchesQuery(id: string, name: string, description: string, needle: string): boolean {
   if (!needle) return true;
-  if (name.toLowerCase().includes(needle) || description.toLowerCase().includes(needle)) return true;
+  const query = norm(needle);
+  if (norm(name).includes(query) || norm(description).includes(query)) return true;
   return catalog.recipes.some((recipe) => {
     if (recipe.result !== id) return false;
-    return recipe.ingredients.some((token) => tokenLabel(token).toLowerCase().includes(needle));
+    return recipe.ingredients.some((token) => norm(tokenLabel(token)).includes(query));
   });
 }
 
@@ -93,7 +96,11 @@ export function Lookup() {
     if (rank === "deep" && depth < 2) return false;
     return matchesQuery(item.id, item.name, item.description, needle);
   });
-  const items = shelfSort === "az" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : filtered;
+  const items = needle
+    ? [...filtered].sort((a, b) => searchRank(a, norm(needle)) - searchRank(b, norm(needle)) || a.name.localeCompare(b.name))
+    : shelfSort === "az"
+      ? [...filtered].sort((a, b) => a.name.localeCompare(b.name))
+      : filtered;
   const selected = catalog.items.find((item) => item.id === selectedId) ?? null;
 
   return (
@@ -133,16 +140,18 @@ export function Lookup() {
           </label>
           <p>{items.length}</p>
         </div>
-        <div className="max-h-80 overflow-auto font-['Atkinson']">
+        <div data-shelf className="max-h-80 overflow-auto font-['Atkinson']">
           {items.length === 0 ? <p>Nothing named that.</p> : null}
           {items.map((item) => (
             <button
               key={item.id}
               type="button"
+              data-shelf-item={item.id}
               aria-pressed={item.id === selectedId}
               className={item.id === selectedId ? "underline" : undefined}
               onClick={() => setSelectedId(item.id)}
             >
+              {item.dlc ? <span title="Risen Ballbylon"></span> : null}
               {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
               {item.name}
             </button>
@@ -150,13 +159,35 @@ export function Lookup() {
         </div>
       </div>
       <div className="font-['Atkinson']">
+        {held.length === 0 ? <p>Click the balls you have. What you can make, and what you are one piece from, shows up here.</p> : (
+          <div>
+            {catalog.recipes.some((recipe) => isReady(recipe.ingredients, held)) ? <h2>Ready Now</h2> : <p>Nothing is ready yet. The next picks are below.</p>}
+            {catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => (
+              <button key={recipe.id} type="button" onClick={() => setSelectedId(recipe.result)}>{displayName(recipe.result)}</button>
+            ))}
+            {oneAway(held).length > 0 ? <h2>One Away</h2> : null}
+            {oneAway(held).map((group) => (
+              <div key={tokenLabel(group.token)}>
+                <p>If You Pick</p>
+                <button type="button" onClick={() => setSelectedId(typeof group.token === "string" ? group.token : group.token.any[0] ?? "")}>{tokenLabel(group.token)}</button>
+              </div>
+            ))}
+            {twoAway(held).length > 0 ? <h2>Two Away</h2> : null}
+            {twoAway(held).map(({ recipe, missing }) => (
+              <p key={recipe.id}>
+                <button type="button" onClick={() => setSelectedId(recipe.result)}>{displayName(recipe.result)}</button>
+                Needs {missing.map((token) => tokenLabel(token)).join(" And ")}
+              </p>
+            ))}
+          </div>
+        )}
         {selected ? (
           <>
             <p className="font-['Besley']">{selected.name}</p>
             {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
             <p>{selected.kind}</p>
             <p>{selected.tier}</p>
-            <p>{selected.description}</p>
+            <p>{sentence(selected.description)}</p>
             {depthOf(selected.id) >= 2 ? (
               <ol>
                 {stepNames(selected.id, new Set()).map((name, index) => (

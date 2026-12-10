@@ -1,2 +1,8 @@
 @import "tailwindcss";
 @import "./fonts.css";
+
+:root { --ts: 1.15; }
+html[data-text-size="compact"] { --ts: 1; }
+html[data-text-size="game"] { --ts: 1.15; }
+html[data-text-size="large"] { --ts: 1.32; }
+body { font-size: calc(17px * var(--ts)); }

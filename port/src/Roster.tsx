@@ -2,34 +2,61 @@ import { characters, guides } from "./data";
 import { useBookState } from "./bookState";
 import { pairStatus } from "./core";
 import { picture } from "./picture";
+import { ballByName, norm } from "./run";
+
+function shortName(name: string): string {
+  return name.replace(/^The /, "");
+}
 
 export function Roster() {
-  const { primaryId, secondId, setPrimaryId, setSecondId } = useBookState();
+  const { primaryId, secondId, setPrimaryId, setSecondId, query, setQuery, setView, setSelectedId } = useBookState();
+  const needle = norm(query.trim());
+  const rows = characters
+    .filter((row) => !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const primary = characters.find((character) => character.id === primaryId);
   const second = characters.find((character) => character.id === secondId);
   const status = pairStatus(primary, second);
-  const sheet = primary;
-  const guideNames = sheet
+  const guideRows = primary
     ? guides
-        .filter((pair) => pair.includes(sheet.id))
-        .map((pair) => pair.find((id) => id !== sheet.id))
-        .filter((id): id is string => typeof id === "string")
-        .map((id) => characters.find((character) => character.id === id)?.name ?? id)
+        .filter((pair) => pair.includes(primary.id))
+        .map((pair) => characters.find((character) => character.id === pair.find((id) => id !== primary.id)))
+        .filter((row) => row !== undefined)
     : [];
+  const refused = primary
+    ? characters.filter((row) => row.id !== primary.id && ((primary.bans ?? []).includes(row.id) || (row.bans ?? []).includes(primary.id)))
+    : [];
+  const statusLine = !primary || !second
+    ? "Shift-click a portrait to test them as the second. A normal click opens them."
+    : status === "refused"
+      ? `${second.name} cannot be the second character with ${primary.name}.`
+      : status === "vote"
+        ? `${primary.name} only takes a partner if the Twitch vote is on. The Matchmaker cannot add one.`
+        : status === "works"
+          ? `${primary.name} can run with ${second.name} as the second.`
+          : `The published pages do not say whether ${primary.name} can take ${second.name}. The wiki's ban table is still empty.`;
+
+  function openBall() {
+    if (!primary) return;
+    const ball = ballByName(primary.ball);
+    if (!ball) return;
+    setSelectedId(ball.id);
+    setView("lookup");
+  }
 
   return (
     <div className="font-['Atkinson']">
       <label>
+        Find a character
+        <input value={query} placeholder="Type a character" onChange={(event) => setQuery(event.currentTarget.value)} />
+      </label>
+      <p>{rows.length}</p>
+      <label>
         Primary
-        <select
-          value={primaryId ?? ""}
-          onChange={(event) => setPrimaryId(event.currentTarget.value || null)}
-        >
+        <select value={primaryId ?? ""} onChange={(event) => setPrimaryId(event.currentTarget.value || null)}>
           <option value="">None</option>
           {characters.map((character) => (
-            <option key={character.id} value={character.id}>
-              {character.name}
-            </option>
+            <option key={character.id} value={character.id}>{character.name}</option>
           ))}
         </select>
       </label>
@@ -38,33 +65,44 @@ export function Roster() {
         <select value={secondId ?? ""} onChange={(event) => setSecondId(event.currentTarget.value || null)}>
           <option value="">None</option>
           {characters.map((character) => (
-            <option key={character.id} value={character.id}>
-              {character.name}
-            </option>
+            <option key={character.id} value={character.id}>{character.name}</option>
           ))}
         </select>
       </label>
       <p>Pair status {status}</p>
-      {sheet ? (
+      {primary ? (
         <div>
-          <p className="font-['Besley']">{sheet.name}</p>
-          <p>{sheet.unlock ?? ""}</p>
-          <p>{(sheet.bans ?? []).join(", ")}</p>
-          <p>{sheet.neverPartner ? "neverPartner" : ""}</p>
-          <p>{sheet.partnerOnlyByVote ? "partnerOnlyByVote" : ""}</p>
-          <p>{(sheet.allowsAllExcept ?? []).join(", ")}</p>
-          <h3>Guide</h3>
-          {guideNames.map((name) => (
-            <p key={name}>{name}</p>
-          ))}
+          {primary.portrait && picture(primary.portrait) ? <img src={picture(primary.portrait)} alt="" /> : null}
+          <h2>{primary.name}</h2>
+          <p>{primary.flavor}</p>
+          <h3>Does</h3>
+          <p>{primary.ability}</p>
+          <h3>Starts with</h3>
+          <p>{primary.ball ? <button type="button" onClick={openBall}>{primary.ball}</button> : "No starter ball."}</p>
+          <h3>Unlock</h3>
+          <p>{primary.unlock ?? ""}</p>
+          <h3>Refused</h3>
+          {refused.length === 0 ? <p>No named ban is published for this character.</p> : refused.map((row) => <p key={row.id}>{shortName(row.name)}</p>)}
+          <p>The False Messiah can never be picked as the second character. As the lead, they only get a partner if the Twitch vote is on.</p>
+          <h3>Guides pair this with</h3>
+          {guideRows.length === 0 ? <p>No guide pair is filed for this character.</p> : guideRows.map((row) => <p key={row.id}>{shortName(row.name)}</p>)}
+          {guideRows.length > 0 ? <p>A guide recommendation. Not a rule about who the game allows.</p> : null}
+          <h3>Check a partner</h3>
+          <p>{statusLine}</p>
         </div>
       ) : null}
       <ul className="max-h-64 overflow-auto">
-        {characters.map((character) => (
+        {rows.map((character) => (
           <li key={character.id}>
-            <button type="button" onClick={() => setPrimaryId(character.id)}>
+            <button
+              type="button"
+              onClick={(event) => {
+                if (event.shiftKey) setSecondId(character.id);
+                else setPrimaryId(character.id);
+              }}
+            >
               {character.portrait && picture(character.portrait) ? <img src={picture(character.portrait)} alt="" /> : null}
-              {character.name}
+              {shortName(character.name)}
             </button>
             <p>{character.flavor}</p>
             <p>{character.ability}</p>

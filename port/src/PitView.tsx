@@ -1,18 +1,26 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { catalog } from "./data";
 import type { Ingredient, Recipe } from "./data";
 import { useBookState } from "./bookState";
 import type { Loadout } from "./bookState";
 import { depthOf } from "./depth";
-import { isReady, mustEvolve, slotCap } from "./core";
+import { isReady, mustEvolve, satisfied, slotCap } from "./core";
 import { picture } from "./picture";
+import {
+  analyze,
+  displayName,
+  furtherTargets,
+  kindCount,
+  loadoutLine,
+  oneAway,
+  reachLine,
+  sentence,
+  tokenLabel,
+} from "./run";
+import type { Fusion } from "./run";
 
 function isStringPair(ingredients: Ingredient[]): ingredients is [string, string] {
   return ingredients.length === 2 && typeof ingredients[0] === "string" && typeof ingredients[1] === "string";
-}
-
-function itemName(id: string): string {
-  return catalog.items.find((item) => item.id === id)?.name ?? id;
 }
 
 export function readyNames(held: string[], recipes: Recipe[]): string[] {
@@ -27,7 +35,7 @@ export function readyNames(held: string[], recipes: Recipe[]): string[] {
     }
     if (seen.has(recipe.result)) continue;
     seen.add(recipe.result);
-    names.push(itemName(recipe.result));
+    names.push(displayName(recipe.result));
   }
   return names;
 }
@@ -37,51 +45,67 @@ function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
   return "all";
 }
 
+function haveWord(token: Ingredient, held: string[]): string {
+  return satisfied(token, held) ? "Have" : "Need";
+}
+
+function Plaque({ focus, held, fusions }: { focus: string | null; held: string[]; fusions: Fusion[] }) {
+  if (!focus) return <p>Click a picture to read it. Drop one ball on another and they become one slot.</p>;
+  const fuse = fusions.find((entry) => entry.id === focus);
+  if (fuse) {
+    return (
+      <div>
+        <p>{displayName(fuse.a)} + {displayName(fuse.b)}</p>
+        <p>Keeps both effects. A fused ball cannot fuse again. The open slot can take another ball, and that one can still evolve.</p>
+        <p>In the fuse</p>
+        <p>{displayName(fuse.a)}</p>
+        <p>{sentence(catalog.items.find((item) => item.id === fuse.a)?.description ?? "")}</p>
+        <p>{displayName(fuse.b)}</p>
+        <p>{sentence(catalog.items.find((item) => item.id === fuse.b)?.description ?? "")}</p>
+      </div>
+    );
+  }
+  const item = catalog.items.find((entry) => entry.id === focus);
+  if (!item) return <p>Click a picture to read it. Drop one ball on another and they become one slot.</p>;
+  const recipes = catalog.recipes.filter((recipe) => recipe.result === item.id).slice(0, 2);
+  const used = catalog.recipes.filter((recipe) => recipe.ingredients.some((token) => (typeof token === "string" ? token === item.id : token.any.includes(item.id)))).slice(0, 6);
+  return (
+    <div>
+      <p>{displayName(item.id)}</p>
+      <p>{sentence(item.description)}</p>
+      {depthOf(item.id) >= 2 ? <p>Steps</p> : null}
+      {recipes.map((recipe) => (
+        <p key={recipe.id}>
+          {recipe.ingredients.map((token) => `${tokenLabel(token)} ${haveWord(token, held)}`).join(", ")}
+        </p>
+      ))}
+      {recipes.length === 0 && used.length > 0 ? <p>Becomes {used.map((recipe) => displayName(recipe.result)).join(", ")}.</p> : null}
+    </div>
+  );
+}
+
 export function PitView() {
+  const state = useBookState();
   const {
-    held,
-    toggleHeld,
-    clearHeld,
-    loadout,
-    setLoadout,
-    pitSort,
-    setPitSort,
-    pitRank,
-    setPitRank,
-    makeView,
-    setMakeView,
-    makeKind,
-    setMakeKind,
-    fuseFrom,
-    setFuseFrom,
-    dropAsk,
-    setDropAsk,
-    fusedIds,
-    swapPair,
-    fusePair,
-  } = useBookState();
-  const balls = catalog.items.filter((item) => item.kind === "ball" || item.kind === "passive");
-  const ranked = balls.filter((item) => {
+    held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, pitRank, setPitRank,
+    makeView, setMakeView, makeKind, setMakeKind, fuseFrom, setFuseFrom, dropAsk, setDropAsk,
+    fusedIds, swapPair, fusePair, fusions, parked, slotNote, runFocus, setRunFocus, splitFusion,
+    restoreParked, noteDrop, hideRisen,
+  } = state;
+  const [folded, setFolded] = useState({ pick: false, hand: false, make: false });
+  const focusRef = useRef(runFocus);
+  const balls = catalog.items.filter((item) => {
+    if (hideRisen && item.dlc) return false;
     const depth = depthOf(item.id);
     if (pitRank === "base") return depth === 0;
     if (pitRank === "evolved") return depth === 1;
     if (pitRank === "deep") return depth >= 2;
     return true;
   });
-  const listed = pitSort === "az" ? [...ranked].sort((a, b) => a.name.localeCompare(b.name)) : ranked;
-  const names = held.map(itemName);
-  const ready = readyNames(held, catalog.recipes);
-  const cards = catalog.recipes.filter((recipe) => {
-    if (!isReady(recipe.ingredients, held)) return false;
-    if (makeView === "one" && recipe.kind !== makeKind) return false;
-    return true;
-  });
-  const seenCards = new Set<string>();
-  const uniqueCards = cards.filter((recipe) => {
-    if (seenCards.has(recipe.result)) return false;
-    seenCards.add(recipe.result);
-    return true;
-  });
+  const listed = pitSort === "az" ? [...balls].sort((a, b) => a.name.localeCompare(b.name)) : balls;
+  const readyRecipes = catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held));
+  const away = oneAway(held).flatMap((group) => group.recipes);
+  const further = furtherTargets(held, fusions, loadout);
 
   useEffect(() => {
     if (!dropAsk) return;
@@ -96,121 +120,200 @@ export function PitView() {
     if (value === "ballbearer" || value === "hoary" || value === "standard") setLoadout(value);
   }
 
-  const fuseRef = useRef<string | null>(null);
-
   function pickFuse(id: string) {
+    if (id.startsWith("fuse:") || fusedIds.includes(id)) return;
     const item = catalog.items.find((entry) => entry.id === id);
     if (!item || item.kind !== "ball" || !held.includes(id)) return;
-    if (fuseRef.current && !held.includes(fuseRef.current)) fuseRef.current = null;
-    const current = fuseRef.current;
-    if (!current) {
-      if (fusedIds.includes(id)) return;
-      fuseRef.current = id;
+    if (!fuseFrom) {
       setFuseFrom(id);
       return;
     }
-    if (current === id) {
-      fuseRef.current = null;
+    if (fuseFrom === id) {
       setFuseFrom(null);
       return;
     }
-    setDropAsk({ first: current, second: id });
-    fuseRef.current = null;
-    setFuseFrom(null);
+    setDropAsk({ first: fuseFrom, second: id });
+  }
+
+  function onSlot(id: string, kind: "ball" | "passive") {
+    const from = focusRef.current;
+    if (from && from !== id) noteDrop(from, kind, id);
+    focusRef.current = id;
+    setRunFocus(id);
+  }
+
+  function band(kind: "ball" | "passive", title: string) {
+    const cap = slotCap(loadout, kind);
+    if (!cap) return null;
+    const mine = held.filter((id) => catalog.items.find((item) => item.id === id)?.kind === kind);
+    const slots = kind === "ball" ? fusions.map((fuse) => fuse.id) : [];
+    const count = kindCount(held, kind, fusions);
+    return (
+      <div key={kind}>
+        <h3>{title} {count}/{cap}</h3>
+        <div>
+          {kind === "ball"
+            ? fusions.map((fuse) => (
+                <button key={fuse.id} type="button" onClick={() => onSlot(fuse.id, "ball")} onDoubleClick={() => splitFusion(fuse.id)}>
+                  {displayName(fuse.a)} + {displayName(fuse.b)}
+                </button>
+              ))
+            : null}
+          {mine.map((id) => (
+            <button key={id} type="button" onClick={() => onSlot(id, kind)}>
+              {picture(catalog.items.find((item) => item.id === id)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === id)?.image ?? "")} alt="" /> : null}
+              {displayName(id)}
+            </button>
+          ))}
+          {Array.from({ length: Math.max(0, cap - mine.length - slots.length) }, (_, index) => (
+            <div key={`${kind}-empty-${index}`} onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }}> </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function cards(recipes: Recipe[], ready: boolean) {
+    const filtered = recipes.filter((recipe) => makeView === "split" || recipe.kind === makeKind);
+    const seen = new Set<string>();
+    return filtered.filter((recipe) => {
+      if (seen.has(recipe.result)) return false;
+      seen.add(recipe.result);
+      return true;
+    }).map((recipe) => {
+      const plan = analyze(recipe.result, held, fusions, loadout);
+      return (
+        <button key={recipe.id} type="button" onClick={() => setRunFocus(recipe.result)}>
+          {displayName(recipe.result)}
+          {recipe.ingredients.map((token) => ` ${tokenLabel(token)} ${haveWord(token, held)}`).join("")}
+          {` ${reachLine(ready, plan)}`}
+        </button>
+      );
+    });
+  }
+
+  function fold(which: "pick" | "hand" | "make") {
+    const open = !folded[which];
+    return (
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setFolded((current) => ({ ...current, [which]: !current[which] }))}
+      >
+        {open ? "Fold" : "Open"}
+      </button>
+    );
   }
 
   return (
     <div className="font-['Atkinson']">
-      <h2>Mark What You Have</h2>
-      <div>
-        <button type="button" aria-pressed={pitSort === "game"} onClick={() => setPitSort("game")}>
-          Game
-        </button>
-        <button type="button" aria-pressed={pitSort === "az"} onClick={() => setPitSort("az")}>
-          A to Z
-        </button>
-        <label>
-          Rank
-          <select value={pitRank} onChange={(event) => setPitRank(rankOf(event.currentTarget.value))}>
-            <option value="all">All ranks</option>
-            <option value="base">Base</option>
-            <option value="evolved">Evolved</option>
-            <option value="deep">Top line</option>
-          </select>
-        </label>
-      </div>
-      <label>
-        Character
-        <select value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
-          <option value="standard">Standard</option>
-          <option value="ballbearer">Ballbearer</option>
-          <option value="hoary">Hoary</option>
-        </select>
-      </label>
-      <p>Ball slots {slotCap(loadout, "ball")}</p>
-      <p>Passive slots {slotCap(loadout, "passive")}</p>
-      <button type="button" onClick={clearHeld}>
-        Clear
-      </button>
-      <div className="max-h-64 overflow-auto">
-        {listed.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={held.includes(item.id)}
-            onClick={() => toggleHeld(item.id)}
-          >
-            {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
-            {item.name}
-          </button>
-        ))}
-      </div>
-      <p>Held {names.join(", ")}</p>
-      <div>
-        {held.map((id) => (
-          <button key={id} type="button" aria-pressed={fuseFrom === id} onClick={() => pickFuse(id)}>
-            Fuse {itemName(id)}
-          </button>
-        ))}
-      </div>
-      <p>Ready {ready.join(", ")}</p>
-      <h2>You Can Make</h2>
-      <p>Green is ready. Drop one ball on another to fuse them.</p>
-      <div>
-        <button type="button" aria-pressed={makeView === "split"} onClick={() => setMakeView("split")}>
-          Split
-        </button>
-        <button type="button" aria-pressed={makeView === "one"} onClick={() => setMakeView("one")}>
-          One
-        </button>
-      </div>
-      {makeView === "one" ? (
-        <div>
-          <button type="button" aria-pressed={makeKind === "ball"} onClick={() => setMakeKind("ball")}>
-            Balls
-          </button>
-          <button type="button" aria-pressed={makeKind === "passive"} onClick={() => setMakeKind("passive")}>
-            Passives
-          </button>
-        </div>
-      ) : null}
-      <ul>
-        {uniqueCards.map((recipe) => (
-          <li key={recipe.result}>{itemName(recipe.result)}</li>
-        ))}
-      </ul>
+      <section>
+        <h2>Mark What You Have</h2>
+        {fold("pick")}
+        {folded.pick ? null : (
+          <div>
+            <div>
+              <button type="button" aria-pressed={pitSort === "game"} onClick={() => setPitSort("game")}>Game</button>
+              <button type="button" aria-pressed={pitSort === "az"} onClick={() => setPitSort("az")}>A to Z</button>
+              <label>
+                Rank
+                <select value={pitRank} onChange={(event) => setPitRank(rankOf(event.currentTarget.value))}>
+                  <option value="all">All ranks</option>
+                  <option value="base">Base</option>
+                  <option value="evolved">Evolved</option>
+                  <option value="deep">Top line</option>
+                </select>
+              </label>
+            </div>
+            <div className="max-h-64 overflow-auto">
+              {listed.map((item) => (
+                <button key={item.id} type="button" aria-pressed={held.includes(item.id)} onClick={() => { focusRef.current = item.id; setRunFocus(item.id); toggleHeld(item.id); }}>
+                  {item.dlc ? <span title="Risen Ballbylon"></span> : null}
+                  {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  {displayName(item.id)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+      <section>
+        <h2>In the Pit</h2>
+        {fold("hand")}
+        {folded.hand ? null : (
+          <div>
+            <label>
+              Character
+              <select value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
+                <option value="standard">Standard</option>
+                <option value="ballbearer">Ballbearer</option>
+                <option value="hoary">Hoary</option>
+              </select>
+            </label>
+            <p>{loadoutLine(loadout)}</p>
+            <button type="button" onClick={clearHeld}>Clear</button>
+            {band("ball", "Balls")}
+            {band("passive", "Passives")}
+            {parked.length > 0 ? (
+              <div>
+                <h3>Doesn't fit</h3>
+                <p>This character has no room. Switch back and they return if a slot is open.</p>
+                {parked.map((id) => (
+                  <button key={id} type="button" onClick={() => restoreParked(id)}>{displayName(id)}</button>
+                ))}
+              </div>
+            ) : null}
+            {slotNote ? <p>{slotNote}</p> : null}
+            <Plaque focus={runFocus} held={held} fusions={fusions} />
+            <div>
+              {held.map((id) => (
+                <button key={id} type="button" aria-pressed={fuseFrom === id} onClick={() => pickFuse(id)}>Fuse {displayName(id)}</button>
+              ))}
+              {fusions.map((fuse) => (
+                <button key={`split-${fuse.id}`} type="button" onClick={() => splitFusion(fuse.id)}>Split</button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+      <section>
+        <h2>You Can Make</h2>
+        {fold("make")}
+        {folded.make ? null : (
+          <div>
+            <p>Green is ready. Drop one ball on another to fuse them.</p>
+            <div>
+              <button type="button" aria-pressed={makeView === "split"} onClick={() => setMakeView("split")}>Split</button>
+              <button type="button" aria-pressed={makeView === "one"} onClick={() => setMakeView("one")}>One</button>
+            </div>
+            {makeView === "one" ? (
+              <div>
+                <button type="button" aria-pressed={makeKind === "ball"} onClick={() => setMakeKind("ball")}>Balls</button>
+                <button type="button" aria-pressed={makeKind === "passive"} onClick={() => setMakeKind("passive")}>Passives</button>
+              </div>
+            ) : null}
+            <h3>Ready</h3>
+            <div>{cards(readyRecipes, true)}</div>
+            <h3>One Piece Away</h3>
+            <div>{cards(away, false)}</div>
+            <h3>Top line</h3>
+            <p>More than one fusion. Click one. The steps open in the blue box.</p>
+            <div>
+              {further.filter((entry) => makeView === "split" || entry.item.kind === makeKind).map((entry) => (
+                <button key={entry.item.id} type="button" onClick={() => setRunFocus(entry.item.id)}>
+                  {displayName(entry.item.id)} {entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
       {dropAsk ? (
         <div role="dialog" aria-modal="true" aria-labelledby="fuse-title">
           <h2 id="fuse-title">Confirm</h2>
-          <p>
-            {itemName(dropAsk.first)} on {itemName(dropAsk.second)}. Fuse them, or just swap?
-          </p>
-          <button type="button" onClick={() => fusePair(dropAsk.first, dropAsk.second)}>
-            Fuse
-          </button>
-          <button type="button" onClick={() => swapPair(dropAsk.first, dropAsk.second)}>
-            Swap
-          </button>
+          <p>{displayName(dropAsk.first)} on {displayName(dropAsk.second)}. Fuse them, or just swap?</p>
+          <button type="button" onClick={() => fusePair(dropAsk.first, dropAsk.second)}>Fuse</button>
+          <button type="button" onClick={() => swapPair(dropAsk.first, dropAsk.second)}>Swap</button>
           <button type="button" onClick={() => setDropAsk(null)}>Cancel</button>
         </div>
       ) : null}

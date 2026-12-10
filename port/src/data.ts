@@ -23,6 +23,7 @@ export type Recipe = {
 export type Catalog = {
   items: CatalogItem[];
   recipes: Recipe[];
+  dropped?: string[];
 };
 
 export type Character = {

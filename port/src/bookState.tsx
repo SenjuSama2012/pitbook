@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { catalog, characters } from "./data";
 import { mustEvolve, slotCap } from "./core";
+import { canFreeFuse, fusionFrom, kindCount, refit } from "./run";
+import type { Fusion } from "./run";
 import "../../src/store.ts";
 
 declare global {
@@ -72,6 +74,14 @@ type BookState = {
   fusedIds: string[];
   swapPair: (first: string, second: string) => void;
   fusePair: (first: string, second: string) => void;
+  fusions: Fusion[];
+  parked: string[];
+  slotNote: string;
+  runFocus: string | null;
+  setRunFocus: (id: string | null) => void;
+  splitFusion: (id: string) => void;
+  restoreParked: (id: string) => void;
+  noteDrop: (dragId: string, targetKind: "ball" | "passive", targetId: string) => void;
 };
 
 const BookStateContext = createContext<BookState | null>(null);
@@ -98,6 +108,19 @@ function loadoutOf(value: string | null): Loadout {
 function textOf(value: string | null): TextSizeName {
   if (value === "compact" || value === "large") return value;
   return "game";
+}
+
+function viewOf(value: string | null): BookView {
+  if (value === "lookup" || value === "run" || value === "cast" || value === "settings") return value;
+  return "home";
+}
+
+function makeViewOf(value: string | null): MakeView {
+  return value === "one" ? "one" : "split";
+}
+
+function makeKindOf(value: string | null): MakeKind {
+  return value === "passive" ? "passive" : "ball";
 }
 
 function characterId(value: string | null): string | null {
@@ -129,11 +152,27 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   const [fuseFrom, setFuseFrom] = useState<string | null>(null);
   const [dropAsk, setDropAsk] = useState<DropAsk | null>(null);
   const [fusedIds, setFusedIds] = useState<string[]>([]);
+  const [fusions, setFusions] = useState<Fusion[]>([]);
+  const [parked, setParked] = useState<string[]>([]);
+  const [slotNote, setSlotNote] = useState("");
+  const [runFocus, setRunFocus] = useState<string | null>(null);
 
   useEffect(() => {
     const store = globalThis.PitStore;
     const savedHeld = store.idList(localStorage, "pitbook-held").filter((id) => catalog.items.some((item) => item.id === id));
-    setHeld(savedHeld);
+    const savedFusions = store.rows(localStorage, "pitbook-fusions").flatMap((row) => {
+      const fuse = fusionFrom(row);
+      return fuse ? [fuse] : [];
+    });
+    const withoutFused = savedHeld.filter((id) => !savedFusions.some((fuse) => fuse.a === id || fuse.b === id));
+    setFusions(savedFusions);
+    setHeld(withoutFused);
+    setParked(
+      store.idList(localStorage, "pitbook-parked").filter((id) => catalog.items.some((item) => item.id === id) && !withoutFused.includes(id)),
+    );
+    setView(viewOf(localStorage.getItem("pitbook-view")));
+    setMakeView(makeViewOf(localStorage.getItem("pitbook-make-view")));
+    setMakeKind(makeKindOf(localStorage.getItem("pitbook-make-kind")));
     setShelfSort(shelfOf(localStorage.getItem("pitbook-shelf-sort")));
     setFilter(filterOf(localStorage.getItem("pitbook-filter")));
     setHideRisen(localStorage.getItem("pitbook-hide-risen") === "1");
@@ -162,28 +201,61 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("pitbook-text", textSize);
     localStorage.setItem("pitbook-cast", primaryId ?? "");
     localStorage.setItem("pitbook-partner", secondId ?? "");
-  }, [ready, held, shelfSort, filter, hideRisen, rank, pitSort, loadout, textSize, primaryId, secondId]);
+    localStorage.setItem("pitbook-fusions", JSON.stringify(fusions));
+    localStorage.setItem("pitbook-parked", JSON.stringify(parked));
+    localStorage.setItem("pitbook-view", view);
+    localStorage.setItem("pitbook-make-view", makeView);
+    localStorage.setItem("pitbook-make-kind", makeKind);
+  }, [ready, held, shelfSort, filter, hideRisen, rank, pitSort, loadout, textSize, primaryId, secondId, fusions, parked, view, makeView, makeKind]);
 
   function checkForUpdate() {
     setUpdateStatus("Update channel is not configured.");
   }
 
+  function chooseLoadout(next: Loadout) {
+    const fitted = refit(held, parked, fusions, next);
+    setLoadout(next);
+    setHeld(fitted.held);
+    setParked(fitted.parked);
+    setFusions(fitted.fusions);
+    setSlotNote("");
+  }
+
   function toggleHeld(id: string) {
-    setHeld((current) => {
-      if (current.includes(id)) return current.filter((item) => item !== id);
-      const item = catalog.items.find((entry) => entry.id === id);
-      if (!item) return current;
-      const count = current.filter((heldId) => catalog.items.find((entry) => entry.id === heldId)?.kind === item.kind).length;
-      if (count >= slotCap(loadout, item.kind)) return current;
-      return [...current, id];
-    });
+    const item = catalog.items.find((entry) => entry.id === id);
+    if (!item) return;
+    if (held.includes(id)) {
+      setHeld(held.filter((entry) => entry !== id));
+      setSlotNote("");
+      return;
+    }
+    const count = kindCount(held, item.kind, fusions);
+    const cap = slotCap(loadout, item.kind);
+    if (count >= cap) {
+      setSlotNote(
+        cap === 0
+          ? item.kind === "ball"
+            ? "This character has no ball slots."
+            : "This character has no passive slots."
+          : item.kind === "ball"
+            ? "Ball slots are full."
+            : "Passive slots are full.",
+      );
+      return;
+    }
+    setHeld([...held, id]);
+    setSlotNote("");
   }
 
   function clearHeld() {
     setHeld([]);
     setFusedIds([]);
+    setFusions([]);
+    setParked([]);
     setFuseFrom(null);
     setDropAsk(null);
+    setSlotNote("");
+    setRunFocus(null);
   }
 
   function swapPair(first: string, second: string) {
@@ -210,6 +282,15 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
       return (left === first && right === second) || (left === second && right === first);
     });
     if (!match || !mustEvolve(ballRecipes, first, second)) {
+      if (canFreeFuse(first, second) && held.includes(first) && held.includes(second)) {
+        const id = `fuse:${first}+${second}`;
+        setFusions((current) => (current.some((fuse) => fuse.id === id) ? current : [...current, { id, a: first, b: second }]));
+        setHeld((current) => current.filter((item) => item !== first && item !== second));
+        setSlotNote("Fused. One ball slot opened.");
+      } else if (mustEvolve(ballRecipes, first, second)) {
+        setSlotNote("Those two have an evolution. Take that, not a fusion.");
+      }
+      setFuseFrom(null);
       setDropAsk(null);
       return;
     }
@@ -221,6 +302,55 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     setFusedIds((current) => (current.includes(match.result) ? current : [...current, match.result]));
     setFuseFrom(null);
     setDropAsk(null);
+  }
+
+  function splitFusion(id: string) {
+    const fuse = fusions.find((entry) => entry.id === id);
+    if (!fuse) return;
+    const rest = fusions.filter((entry) => entry.id !== id);
+    const nextHeld = [...held];
+    const nextParked = [...parked];
+    for (const part of [fuse.a, fuse.b]) {
+      if (kindCount(nextHeld, "ball", rest) < slotCap(loadout, "ball")) nextHeld.push(part);
+      else if (!nextParked.includes(part)) nextParked.push(part);
+    }
+    setFusions(rest);
+    setHeld(nextHeld);
+    setParked(nextParked);
+    setSlotNote("Split. Both balls are back, if a slot was open.");
+    if (runFocus === id) setRunFocus(fuse.a);
+  }
+
+  function restoreParked(id: string) {
+    const item = catalog.items.find((entry) => entry.id === id);
+    if (!item || !parked.includes(id)) return;
+    if (kindCount(held, item.kind, fusions) >= slotCap(loadout, item.kind)) {
+      setRunFocus(id);
+      setSlotNote("No room for that on this character.");
+      return;
+    }
+    setParked(parked.filter((entry) => entry !== id));
+    setHeld([...held, id]);
+    setSlotNote("");
+  }
+
+  function noteDrop(dragId: string, targetKind: "ball" | "passive", targetId: string) {
+    if (dragId.startsWith("fuse:") && targetKind !== "ball") {
+      setSlotNote("Fusions go in a ball slot.");
+      return;
+    }
+    if (dragId.startsWith("fuse:") && targetId && targetId !== dragId) {
+      setSlotNote("A fused ball cannot fuse again.");
+      return;
+    }
+    if (targetId.startsWith("fuse:")) {
+      setSlotNote("That slot is a fusion. Double-click it to split it.");
+      return;
+    }
+    const item = catalog.items.find((entry) => entry.id === dragId);
+    if (item && item.kind !== targetKind) {
+      setSlotNote("Balls go in the ball row. Passives go in the passive row.");
+    }
   }
 
   return (
@@ -239,7 +369,7 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         toggleHeld,
         clearHeld,
         loadout,
-        setLoadout,
+        setLoadout: chooseLoadout,
         primaryId,
         secondId,
         setPrimaryId,
@@ -273,6 +403,14 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         fusedIds,
         swapPair,
         fusePair,
+        fusions,
+        parked,
+        slotNote,
+        runFocus,
+        setRunFocus,
+        splitFusion,
+        restoreParked,
+        noteDrop,
       }}
     >
       {children}
