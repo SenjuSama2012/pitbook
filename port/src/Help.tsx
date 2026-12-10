@@ -117,10 +117,10 @@ export function TextSize() {
   ];
 
   return (
-    <div className="text-size" role="group" aria-label="Text size">
-      <span>Text</span>
+    <div className="text-size chip-row" role="group" aria-label="Text size">
+      <span className="chip-label">Text</span>
       {sizes.map((size) => (
-        <button key={size.id} type="button" aria-pressed={textSize === size.id} onClick={() => setTextSize(size.id)}>
+        <button key={size.id} type="button" className="chip size" aria-pressed={textSize === size.id} onClick={() => setTextSize(size.id)}>
           {size.label}
         </button>
       ))}

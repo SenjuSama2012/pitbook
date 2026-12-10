@@ -104,5 +104,6 @@ The tray says In the Pit and shows Burn, Bleed, Archer's Effigy, and Cornucopia 
 The five page buttons are Silkscreen at 16 pixels. Roster, which is open, has a brass border and no underline. Home has a line-colored border.
 Help is a sheet with a blood inset. The title is Silkscreen at 20 pixels. Ball Pit is Silkscreen at 13 pixels in brass. The open Home tab is green. Close returns focus to Help.
 The search box is Silkscreen at 13 pixels with a blood border. Its label is clipped. The pressed Balls filter is Silkscreen with a green border.
+Compact is the pressed text size. It is Silkscreen with a green border and a green underline. The word Text beside it is Silkscreen.
 
 The update host URL and the minisign public key are still missing.

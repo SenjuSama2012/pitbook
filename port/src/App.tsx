@@ -289,7 +289,7 @@ function Page() {
           </span>
           </div>
           <span className="count" aria-live="polite">{count}</span>
-          <button ref={helpButton} type="button" onClick={() => { setHelpTab(helpTabForView()); setHelpOpen(true); }}>Help</button>
+          <button ref={helpButton} type="button" className="chip" onClick={() => { setHelpTab(helpTabForView()); setHelpOpen(true); }}>Help</button>
           <TextSize />
         </div>
       </header>

@@ -39,6 +39,7 @@ body {
 #book-search::placeholder { color: var(--brass-dim); }
 .controls .chip { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); line-height: 1; border: 2px solid var(--line); background: var(--well); color: var(--brass); padding: 7px 10px; }
 .controls .chip[aria-pressed="true"] { color: var(--ink); border-color: var(--ok); background: #10261a; box-shadow: none; }
+.text-size .size[aria-pressed="true"] { color: var(--ink); border-color: var(--ok); background: #10261a; box-shadow: inset 0 -2px 0 var(--ok); }
 .chip-label { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); color: var(--brass-dim); }
 .modes, .controls, .chip-row, .text-size { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .filters, .show-set { display: contents; }
