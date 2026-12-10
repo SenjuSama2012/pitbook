@@ -185,9 +185,20 @@ export function PitView() {
         /* A synthetic pointer has no capture. */
       }
     }
+    function mark(ev: Event) {
+      document.querySelectorAll(".drop-on").forEach((node) => node.classList.remove("drop-on"));
+      const point = ev instanceof MouseEvent ? ev : null;
+      if (!point) return;
+      const hit = document.elementsFromPoint(point.clientX, point.clientY).find((node) => node instanceof Element && node.closest("[data-slot-id]"));
+      const slot = hit instanceof Element ? hit.closest("[data-slot-id]") : null;
+      if (slot instanceof HTMLElement && slot.getAttribute("data-slot-id") !== id) slot.classList.add("drop-on");
+    }
     function finish(ev: Event) {
       handle.removeEventListener("pointerup", finish);
       handle.removeEventListener("mouseup", finish);
+      handle.removeEventListener("pointermove", mark);
+      handle.removeEventListener("mousemove", mark);
+      document.querySelectorAll(".drop-on").forEach((node) => node.classList.remove("drop-on"));
       const point = ev instanceof MouseEvent ? ev : null;
       if (point && (Math.abs(point.clientX - startX) > 4 || Math.abs(point.clientY - startY) > 4)) dragged.current = true;
       if (!point) return;
@@ -207,6 +218,8 @@ export function PitView() {
       }
       placeHeld(id, kindAttr, slotId);
     }
+    handle.addEventListener("pointermove", mark);
+    handle.addEventListener("mousemove", mark);
     handle.addEventListener("pointerup", finish);
     handle.addEventListener("mouseup", finish);
   }
