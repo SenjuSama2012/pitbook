@@ -55,5 +55,6 @@ On Bleed's recipes, Bleed Have is green and Vampire Need is rose.
 The Vampire Lord result on that row is a button. Clicking it opens Vampire Lord.
 Switching from War Horn to Balls opens Beast, the first ball still on the shelf.
 The roster has one search. Its placeholder is Type a character. Typing tact opens The Tactician. Ball Pit still says Type a ball.
+From Home, the Bleed + Burn tray button opens In the Pit and the plaque says it keeps both effects. Split puts both balls back.
 
 The update host URL and the minisign public key are still missing.

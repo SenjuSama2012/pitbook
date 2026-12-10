@@ -43,7 +43,7 @@ function Tray() {
         const left = picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "");
         const right = picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "");
         return (
-          <button key={fuse.id} type="button" onClick={() => setRunFocus(fuse.id)}>
+          <button key={fuse.id} type="button" onClick={() => { setView("run"); setRunFocus(fuse.id); }}>
             {left ? <img src={left} alt="" /> : null}
             {right ? <img src={right} alt="" /> : null}
             {displayName(fuse.a)} + {displayName(fuse.b)}
