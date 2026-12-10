@@ -1,3 +1,4 @@
+import path from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -9,7 +10,7 @@ declare global {
 }
 
 const portDir = import.meta.dirname;
-const fontsDir = `${portDir}/../fonts`;
+const fontsDir = path.resolve(portDir, "../fonts");
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
