@@ -47,5 +47,6 @@ The Tactician's Starts with button opens Iron on Ball Pit, with the Balls filter
 Top line shows 14 picks. Searching reaper inside that rank leaves only Reaper.
 On In the Pit the header count matches that list: 14, then 1.
 From the passive shelf, If You Pick Dark switches to Balls and selects Dark.
+If You Pick Dark also lists Sacrifice. Clicking Sacrifice selects that ball.
 
 The update host URL and the minisign public key are still missing.

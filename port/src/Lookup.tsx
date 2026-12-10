@@ -228,6 +228,11 @@ export function Lookup() {
                     {src ? <img className="forecast-pic" src={src} alt="" /> : null}
                     {tokenLabel(group.token)}
                   </button>
+                  <div>
+                    {group.recipes.map((recipe) => (
+                      <button key={recipe.id} type="button" onClick={() => openItem(recipe.result)}>{displayName(recipe.result)}</button>
+                    ))}
+                  </div>
                 </div>
               );
             })}
@@ -236,15 +241,15 @@ export function Lookup() {
               <p key={recipe.id}>
                 <button type="button" onClick={() => openItem(recipe.result)}>{displayName(recipe.result)}</button>
                 Needs {missing.map((token, index) => {
-                  const id = typeof token === "string" ? token : "";
+                  const id = typeof token === "string" ? token : token.any[0] ?? "";
                   const src = id ? picture(catalog.items.find((item) => item.id === id)?.image ?? "") : "";
                   return (
                     <span key={`${recipe.id}-${tokenLabel(token)}`}>
                       {index > 0 ? " And " : ""}
-                      <span className="miss">
+                      <button type="button" className="miss" onClick={() => { if (id) openItem(id); }}>
                         {src ? <img className="forecast-pic" src={src} alt="" style={{ opacity: 0.62 }} /> : null}
                         {tokenLabel(token)}
-                      </span>
+                      </button>
                     </span>
                   );
                 })}
