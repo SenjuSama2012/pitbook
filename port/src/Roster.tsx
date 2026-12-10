@@ -11,7 +11,7 @@ function shortName(name: string): string {
 }
 
 export function Roster() {
-  const { primaryId, secondId, setPrimaryId, setSecondId, query, setQuery, setView, setSelectedId } = useBookState();
+  const { primaryId, secondId, setPrimaryId, setSecondId, query, setQuery, setView, setSelectedId, setFilter } = useBookState();
   useEffect(() => {
     if (query.trim()) return;
     if (!primaryId && characters.some((character) => character.id === "warrior")) setPrimaryId("warrior");
@@ -92,6 +92,8 @@ export function Roster() {
     if (!primary) return;
     const ball = ballByName(primary.ball);
     if (!ball) return;
+    setQuery("");
+    setFilter(ball.kind === "passive" ? "passives" : "balls");
     setSelectedId(ball.id);
     setView("lookup");
   }

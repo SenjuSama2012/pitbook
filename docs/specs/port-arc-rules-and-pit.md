@@ -43,5 +43,6 @@ Enter on Ball Pit with nothing open selects Beast, the first ball in the list.
 A roster search for tact opens The Tactician. A search that matches nobody clears the sheet.
 The sheet portrait is 200px. Clicking Tactician opens The Tactician.
 The Tactician's refused chip shows the Itchy Finger portrait. Clicking it sets that character as the second.
+The Tactician's Starts with button opens Iron on Ball Pit, with the Balls filter on.
 
 The update host URL and the minisign public key are still missing.
