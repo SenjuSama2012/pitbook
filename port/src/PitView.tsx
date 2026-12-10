@@ -74,12 +74,22 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
   }
   const item = catalog.items.find((entry) => entry.id === focus);
   if (!item) return <p>Click a picture to read it. Drop one ball on another and they become one slot.</p>;
-  const recipes = catalog.recipes.filter((recipe) => recipe.result === item.id).slice(0, 2);
+  const missing = (recipe: Recipe) => recipe.ingredients.filter((token) => !satisfied(token, held)).length;
+  const recipes = catalog.recipes
+    .filter((recipe) => recipe.result === item.id)
+    .sort((a, b) => missing(a) - missing(b))
+    .slice(0, 2);
   const used = catalog.recipes.filter((recipe) => recipe.ingredients.some((token) => (typeof token === "string" ? token === item.id : token.any.includes(item.id)))).slice(0, 6);
+  const art = picture(item.image);
   return (
     <div>
-      <p>{displayName(item.id)}</p>
-      <p>{effectLine(item.description)}</p>
+      <div className="plaque-head">
+        {art ? <span className="plaque-art"><img src={art} alt="" /></span> : null}
+        <div>
+          <p>{displayName(item.id)}</p>
+          <p>{effectLine(item.description)}</p>
+        </div>
+      </div>
       {depthOf(item.id) >= 2 ? (
         <ol>
           {stepPieces(item.id).map((piece, index) => (

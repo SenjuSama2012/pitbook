@@ -61,5 +61,6 @@ Nosferatu's nine steps are recipes, and the last one says Nosferatu This. On Ble
 Radiation Beam's Either piece shows the horizontal laser. Its This mark shows Radiation Beam. Bleed's Makes mark shows Vampire Lord.
 Bleed's portrait is 196 pixels and pixelated. The name is Besley at 41.6 pixels.
 With Bleed held, Satan is dimmed and Vampire Lord stays full. Holding Vampire gives Vampire Lord the blood outline. Vampire was dropped again.
+Clicking the Bleed slot shows a 72 pixel Bleed picture beside the name.
 
 The update host URL and the minisign public key are still missing.

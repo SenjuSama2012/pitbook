@@ -84,6 +84,9 @@ body {
 .well.dim { opacity: 0.62; }
 .well.ready { box-shadow: 0 0 0 2px var(--blood); }
 .well.held.ready { box-shadow: inset 0 0 0 3px var(--ok), 0 0 0 2px var(--blood); }
+.plaque-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.plaque-art { width: 72px; height: 72px; flex: none; display: grid; place-items: center; }
+.plaque-art img { width: 78%; height: 78%; object-fit: contain; image-rendering: pixelated; }
 .slot-frame img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
 .make-card img { width: 64px; height: 64px; object-fit: contain; }
 .forecast-pic { width: 48px; height: 48px; }
