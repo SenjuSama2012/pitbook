@@ -81,6 +81,7 @@ body {
 .risen-mark { position: absolute; right: 8px; bottom: 28px; width: 7px; height: 7px; background: var(--brass); transform: rotate(45deg); }
 .have { color: var(--ok); }
 .miss { color: var(--miss); }
+.piece-this, .piece-makes { color: var(--brass); }
 .ingredient { display: inline-flex; align-items: center; gap: 4px; }
 .ingredient img { width: 32px; height: 32px; }
 .pit-columns { display: flex; gap: 0; align-items: stretch; }

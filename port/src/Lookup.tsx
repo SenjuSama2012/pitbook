@@ -6,7 +6,7 @@ import { depthOf } from "./depth";
 import { isReady } from "./core";
 import { useBookState } from "./bookState";
 import { picture } from "./picture";
-import { displayName, effectLine, norm, oneAway, stepPieces, twoAway, visibleShelf } from "./run";
+import { displayName, effectLine, norm, oneAway, twoAway, visibleShelf } from "./run";
 
 function ingredientIds(token: Ingredient): string[] {
   return typeof token === "string" ? [token] : token.any;
@@ -25,40 +25,81 @@ function ingredientHeld(token: Ingredient, held: string[]): boolean {
   return ingredientIds(token).some((id) => held.includes(id));
 }
 
-function RecipeList({ recipes, held, onPick, orBetween }: { recipes: Recipe[]; held?: string[]; onPick: (id: string) => void; orBetween?: boolean }) {
+function RecipeList({
+  recipes,
+  held,
+  onPick,
+  orBetween,
+  resultRole,
+  thisId,
+}: {
+  recipes: Recipe[];
+  held?: string[];
+  onPick: (id: string) => void;
+  orBetween?: boolean;
+  resultRole?: "this" | "makes" | "check";
+  thisId?: string;
+}) {
   if (recipes.length === 0) return <p></p>;
   return (
     <ul>
-      {recipes.map((recipe, recipeIndex) => (
-        <li key={recipe.id}>
-          {orBetween && recipeIndex > 0 ? "or " : null}
-          {recipe.ingredients.map((token, index) => {
-            const label = tokenLabel(token);
-            const src = typeof token === "string" ? picture(catalog.items.find((item) => item.id === token)?.image ?? "") : "";
-            if (!held) return <span key={`${recipe.id}-${index}`}>{index > 0 ? " + " : ""}{label}</span>;
-            const mark = ingredientHeld(token, held) ? "have" : "miss";
-            return (
-              <button
-                key={`${recipe.id}-${index}`}
-                type="button"
-                className={`ingredient ${mark}`}
-                onClick={() => {
-                  const id = typeof token === "string" ? token : token.any[0];
-                  if (id) onPick(id);
-                }}
-              >
-                {index > 0 ? " + " : ""}
-                {src ? <img src={src} alt="" /> : null}
-                {label} {typeof token === "object" ? "Either " : ""}{ingredientHeld(token, held) ? "Have" : "Need"}
-              </button>
-            );
-          })}
-          {" → "}
-          <button type="button" onClick={() => onPick(recipe.result)}>{resultName(recipe.result)}</button>
-        </li>
-      ))}
+      {recipes.map((recipe, recipeIndex) => {
+        const resultHeld = held?.includes(recipe.result) ?? false;
+        const resultClass = resultRole === "this" ? "piece-this" : resultRole === "makes" ? "piece-makes" : resultRole === "check" ? (resultHeld ? "have" : "miss") : "";
+        const resultWord = resultRole === "this" ? " This" : resultRole === "makes" ? " Makes" : resultRole === "check" ? (resultHeld ? " Have" : " Need") : "";
+        const resultBody = <>{resultName(recipe.result)}{resultWord}</>;
+        return (
+          <li key={recipe.id}>
+            {orBetween && recipeIndex > 0 ? "or " : null}
+            {recipe.ingredients.map((token, index) => {
+              const label = tokenLabel(token);
+              const src = typeof token === "string" ? picture(catalog.items.find((item) => item.id === token)?.image ?? "") : "";
+              const prefix = index > 0 ? " + " : "";
+              if (!held) return <span key={`${recipe.id}-${index}`}>{prefix}{label}</span>;
+              const isThis = thisId !== undefined && ingredientIds(token).includes(thisId);
+              const have = ingredientHeld(token, held);
+              const mark = isThis ? "piece-this" : have ? "have" : "miss";
+              const word = isThis ? "This" : have ? "Have" : "Need";
+              const body = <>{prefix}{src ? <img src={src} alt="" /> : null}{label} {typeof token === "object" ? "Either " : ""}{word}</>;
+              if (isThis) return <span key={`${recipe.id}-${index}`} className={`ingredient ${mark}`}>{body}</span>;
+              return (
+                <button
+                  key={`${recipe.id}-${index}`}
+                  type="button"
+                  className={`ingredient ${mark}`}
+                  onClick={() => {
+                    const id = typeof token === "string" ? token : token.any[0];
+                    if (id) onPick(id);
+                  }}
+                >
+                  {body}
+                </button>
+              );
+            })}
+            {" → "}
+            {resultRole === "this" ? <span className={resultClass}>{resultBody}</span> : (
+              <button type="button" className={resultClass} onClick={() => onPick(recipe.result)}>{resultBody}</button>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
+}
+
+function stepNodes(id: string, seen: Set<string>, out: string[]): string[] {
+  if (seen.has(id)) return out;
+  const item = catalog.items.find((entry) => entry.id === id);
+  const recipes = catalog.recipes.filter((recipe) => recipe.result === id);
+  if (!item || item.tier === "base" || recipes.length === 0) return out;
+  seen.add(id);
+  for (const recipe of recipes) {
+    for (const token of recipe.ingredients) {
+      for (const piece of ingredientIds(token)) stepNodes(piece, seen, out);
+    }
+  }
+  out.push(id);
+  return out;
 }
 
 export function Lookup() {
@@ -262,9 +303,16 @@ export function Lookup() {
                 <h3>Steps</h3>
                 <p>Do these in order. The last line is this ball.</p>
                 <ol>
-                  {stepPieces(selected.id).map((piece, index) => (
-                    <li key={`${selected.id}-step-${index}`}>
-                      <button type="button" onClick={() => openItem(piece.id)}>{piece.name}</button>
+                  {stepNodes(selected.id, new Set(), []).map((nodeId, index) => (
+                    <li key={`${selected.id}-step-${nodeId}`}>
+                      <span>{index + 1}</span>
+                      <RecipeList
+                        recipes={catalog.recipes.filter((recipe) => recipe.result === nodeId)}
+                        held={held}
+                        onPick={openItem}
+                        orBetween
+                        resultRole={nodeId === selected.id ? "this" : "check"}
+                      />
                     </li>
                   ))}
                 </ol>
@@ -274,7 +322,7 @@ export function Lookup() {
               <>
                 <h3>These make this</h3>
                 <p>The two on the left make the ball above.</p>
-                <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} orBetween />
+                <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} orBetween resultRole="this" />
               </>
             ) : null}
             {catalog.recipes.some((recipe) => recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id))) ? (
@@ -287,6 +335,8 @@ export function Lookup() {
                   )}
                   held={held}
                   onPick={openItem}
+                  thisId={selected.id}
+                  resultRole="makes"
                 />
               </>
             ) : null}
