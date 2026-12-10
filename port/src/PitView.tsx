@@ -347,18 +347,19 @@ export function PitView() {
             ? "Nothing is one piece away yet."
             : (kind === "ball" ? "No ball pairs yet." : "No passive pairs yet.")}</p> : null}
         {readyHere.length > 0 ? <h3>Ready</h3> : null}
-        {readyHere.length > 0 ? <div>{cards(readyHere, true, kind)}</div> : null}
+        {readyHere.length > 0 ? <div className="upgrade-grid">{cards(readyHere, true, kind)}</div> : null}
         {awayHere.length > 0 ? <h3>One Piece Away</h3> : null}
-        {awayHere.length > 0 ? <div>{cards(awayHere, false, kind)}</div> : null}
+        {awayHere.length > 0 ? <div className="upgrade-grid">{cards(awayHere, false, kind)}</div> : null}
         {deepHere.length > 0 ? (
           <div>
             <h3>Top line</h3>
             <p>More than one fusion. Click one. The steps open in the blue box.</p>
+            <div className="upgrade-grid">
             {deepHere.map((entry) => {
               const missing = [...new Set(shortestMissing(entry.item.id, held))];
               const count = !entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`;
               return (
-                <button key={entry.item.id} type="button" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
+                <button key={entry.item.id} type="button" className="make-card" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
                   {displayName(entry.item.id)} {count}
                   {missing.map((id) => {
                     const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");
@@ -372,6 +373,7 @@ export function PitView() {
                 </button>
               );
             })}
+            </div>
           </div>
         ) : null}
         {kind === "ball" ? <div><h3>Fuse</h3>{fuseList()}</div> : null}

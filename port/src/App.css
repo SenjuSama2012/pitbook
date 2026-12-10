@@ -86,7 +86,8 @@ body {
 .pit-columns > section { flex: 1 1 0; min-width: 140px; }
 .slot-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .slot-frame, .empty-frame { min-height: 72px; background: var(--well); border: 1px solid var(--line); }
-.make-card { display: block; text-align: left; background: var(--felt); border: 1px solid var(--line); margin: 4px 0; }
+.make-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--felt); border: 1px solid var(--line); padding: 8px; min-height: 0; }
+.upgrade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .make-split { display: flex; gap: 12px; align-items: flex-start; }
 .make-split.is-one { display: block; }
 .make-col { flex: 1 1 0; min-width: 0; }
