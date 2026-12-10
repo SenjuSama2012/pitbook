@@ -100,20 +100,24 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
         </ol>
       ) : null}
       {recipes.map((recipe) => (
-        <p key={recipe.id}>
+        <div key={recipe.id} className="plaque-pair">
           {recipe.ingredients.map((token, index) => {
             const pieceId = typeof token === "string" ? token : token.any[0] ?? "";
             const piece = catalog.items.find((entry) => entry.id === pieceId);
             const src = picture(piece?.image ?? "");
+            const have = satisfied(token, held);
             return (
-              <button key={`${recipe.id}-${index}`} type="button" data-step={pieceId} onClick={() => { if (pieceId) onPick(pieceId); }}>
+              <button key={`${recipe.id}-${index}`} type="button" className={`plaque-piece${have ? " is-have" : ""}`} data-step={pieceId} onClick={() => { if (pieceId) onPick(pieceId); }}>
                 {src ? <img src={src} alt="" /> : null}
-                {tokenLabel(token)} {haveWord(token, held)}
-                <span>{effectLine(piece?.description ?? "")}</span>
+                <span>
+                  <strong>{tokenLabel(token)}</strong>{" "}
+                  <span className={have ? "have" : "miss"}>{have ? "Have" : "Need"}</span>
+                  <span>{effectLine(piece?.description ?? "")}</span>
+                </span>
               </button>
             );
           })}
-        </p>
+        </div>
       ))}
       {recipes.length === 0 && used.length > 0 ? <p>Becomes {used.map((recipe) => displayName(recipe.result)).join(", ")}.</p> : null}
     </div>

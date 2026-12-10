@@ -87,6 +87,10 @@ body {
 .plaque-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
 .plaque-art { width: 72px; height: 72px; flex: none; display: grid; place-items: center; }
 .plaque-art img { width: 78%; height: 78%; object-fit: contain; image-rendering: pixelated; }
+.plaque-pair { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.plaque-piece { flex: 1 1 200px; display: flex; gap: 8px; align-items: flex-start; padding: 6px; text-align: left; background: #1a1218; border: 2px solid #c45a6a; color: var(--ink); }
+.plaque-piece.is-have { background: #10261a; border-color: var(--ok); }
+.plaque-piece img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
 .slot-frame img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
 .make-card img { width: 64px; height: 64px; object-fit: contain; }
 .forecast-pic { width: 48px; height: 48px; }
