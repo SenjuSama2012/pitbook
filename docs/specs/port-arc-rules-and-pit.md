@@ -98,5 +98,6 @@ The bench portrait is a 196 pixel frame with brass ticks, and the name sits unde
 The Warrior's roster portrait is a 200 pixel frame with brass ticks. The selected card uses a brass border. Does is Silkscreen at 18 pixels in brass.
 Sacrifice is a centered upgrade tile. Its picture is square, each piece sits in a 36 pixel frame, and the line reads Reach 78% in Silkscreen.
 Burn + Bleed is a fuse tile. Each picture is 48 pixels, and the line reads Opens a slot. The two balls stay separate.
+The Sacrifice plaque picture is 72 pixels with brass ticks. Each piece picture is 48 pixels. Have is Silkscreen.
 
 The update host URL and the minisign public key are still missing.

@@ -78,11 +78,11 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
   const used = catalog.recipes.filter((recipe) => recipe.ingredients.some((token) => (typeof token === "string" ? token === item.id : token.any.includes(item.id)))).slice(0, 6);
   const art = picture(item.image);
   return (
-    <div>
+    <div className="pit-plaque">
       <div className="plaque-head">
-        {art ? <span className="plaque-art"><img src={art} alt="" /></span> : null}
-        <div>
-          <p>{displayName(item.id)}</p>
+        {art ? <span className="pit-frame plaque-art"><img src={art} alt="" /></span> : null}
+        <div className="plaque-copy">
+          <strong>{displayName(item.id)}</strong>
           <p>{effectLine(item.description)}</p>
         </div>
       </div>
@@ -103,12 +103,12 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
             const src = picture(piece?.image ?? "");
             const have = satisfied(token, held);
             return (
-              <button key={`${recipe.id}-${index}`} type="button" className={`plaque-piece${have ? " is-have" : ""}`} data-step={pieceId} onClick={() => { if (pieceId) onPick(pieceId); }}>
-                {src ? <img src={src} alt="" /> : null}
-                <span>
-                  <strong>{tokenLabel(token)}</strong>{" "}
-                  <span className={have ? "have" : "miss"}>{have ? "Have" : "Need"}</span>
-                  <span>{effectLine(piece?.description ?? "")}</span>
+              <button key={`${recipe.id}-${index}`} type="button" className={`plaque-piece${have ? " have" : ""}`} data-step={pieceId} onClick={() => { if (pieceId) onPick(pieceId); }}>
+                <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
+                <span className="plaque-copy">
+                  <strong>{tokenLabel(token)}</strong>
+                  <span className="plaque-flag">{have ? "Have" : "Need"}</span>
+                  <p>{effectLine(piece?.description ?? "")}</p>
                 </span>
               </button>
             );
