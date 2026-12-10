@@ -108,5 +108,6 @@ Compact is the pressed text size. It is Silkscreen with a green border and a gre
 A focused home door uses an ink border, a dark fill, and inset rings of brass and blood. The door name turns brass and the line turns the page color.
 Split is blue. Fold has a blood border. In the one-list view, Balls is purple. The make view was put back on Split.
 The page has an inset frame: a line ring, a ground ring, and a blood ring. The header starts 8 pixels in, and the page does not grow a second scrollbar.
+The loadout line reads Five ball slots. Five passive slots. in Silkscreen brass. Clear has a rose border. The loadout stays Standard.
 
 The update host URL and the minisign public key are still missing.

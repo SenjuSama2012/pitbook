@@ -574,16 +574,16 @@ export function PitView() {
         {fold("hand")}
         {folded.hand ? null : (
           <div className="pane-body">
-            <label>
-              Character
-              <select value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
+            <div className="loadout-row">
+              <label className="chip-label" htmlFor="loadout">Character</label>
+              <select id="loadout" className="chip" aria-label="Character slots" value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
                 <option value="standard">Standard</option>
                 <option value="ballbearer">Ball Bearer</option>
                 <option value="hoary">Hoary Hoarder</option>
               </select>
-            </label>
-            <p>{loadoutLine(loadout)}</p>
-            <button type="button" onClick={clearHeld}>Clear</button>
+              <span className="loadout-line">{loadoutLine(loadout)}</span>
+              <button type="button" className="chip danger" onClick={clearHeld}>Clear</button>
+            </div>
             {band("ball", "Balls")}
             {band("passive", "Passives")}
             {parked.length > 0 ? (
