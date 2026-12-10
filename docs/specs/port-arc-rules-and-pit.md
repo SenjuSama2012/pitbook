@@ -102,5 +102,6 @@ The Sacrifice plaque picture is 72 pixels with brass ticks. Each piece picture i
 Bleed's bench line is labeled This plus that. The Bleed piece is 92 pixels wide with a blood border, its picture is 64 pixels, and the flags read This and Makes.
 The tray says In the Pit and shows Burn, Bleed, Archer's Effigy, and Cornucopia as 48 pixel frames with brass ticks.
 The five page buttons are Silkscreen at 16 pixels. Roster, which is open, has a brass border and no underline. Home has a line-colored border.
+Help is a sheet with a blood inset. The title is Silkscreen at 20 pixels. Ball Pit is Silkscreen at 13 pixels in brass. The open Home tab is green. Close returns focus to Help.
 
 The update host URL and the minisign public key are still missing.

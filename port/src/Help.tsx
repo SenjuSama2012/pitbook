@@ -30,17 +30,19 @@ export function HelpDialog() {
   const dropped = droppedIds();
   return (
     <div className="help-layer" onClick={(event) => { if (event.target === event.currentTarget) setHelpOpen(false); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="help-title">
-      <h2 id="help-title">Help</h2>
-      <div>
-        <div className="help-tabs">
+      <div className="help-sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div className="help-top">
+        <h2 id="help-title">Help</h2>
+        <button ref={closeRef} className="chip" type="button" onClick={() => setHelpOpen(false)}>Close</button>
+      </div>
+      <div className="help-tabs" role="tablist">
         {tabs.map((tab) => (
-          <button key={tab.id} type="button" aria-pressed={helpTab === tab.id} onClick={() => setHelpTab(tab.id)}>
+          <button key={tab.id} type="button" className="chip" aria-pressed={helpTab === tab.id} onClick={() => setHelpTab(tab.id)}>
             {tab.label}
           </button>
         ))}
-        </div>
       </div>
+      <div className="help-page">
       {helpTab === "home" ? (
         <>
           <p>The program opens here every time. Anything left in the slots stays until you hit Clear.</p>
@@ -99,10 +101,8 @@ export function HelpDialog() {
           <li><kbd>?</kbd> This help</li>
         </ul>
       ) : null}
-      <button ref={closeRef} className="help-close" type="button" onClick={() => setHelpOpen(false)}>
-        Close
-      </button>
-      <p>{dropped.length > 0 ? `Left out ${dropped.length} rows that did not parse into a recipe.` : ""}</p>
+      <p className="help-note">{dropped.length > 0 ? `Left out ${dropped.length} rows that did not parse into a recipe.` : ""}</p>
+      </div>
       </div>
     </div>
   );
