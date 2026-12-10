@@ -62,8 +62,8 @@ body {
 .gilt i:nth-child(2) { top: 20px; right: 20px; border-left: 0; border-bottom: 0; }
 .gilt i:nth-child(3) { bottom: 20px; left: 20px; border-right: 0; border-top: 0; }
 .gilt i:nth-child(4) { bottom: 20px; right: 20px; border-left: 0; border-top: 0; }
-.home-logo { position: relative; display: block; max-width: 280px; }
-.fly { position: absolute; width: 72px; height: 72px; }
+.home-logo { position: relative; display: block; width: min(640px, 72%); max-height: 28vh; height: auto; object-fit: contain; z-index: 1; }
+.fly { position: absolute; width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 6px #e8c872); }
 .stage { display: flex; align-items: stretch; min-height: 420px; }
 .shelf-wrap { min-width: 140px; }
 .bench { flex: 1 1 auto; min-width: 200px; }

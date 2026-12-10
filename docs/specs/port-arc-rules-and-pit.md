@@ -75,5 +75,6 @@ Dropping Bleed on Burn opens a fixed confirm dialog. Fuse is green. Cancel leave
 A click on the dim area closes that dialog. A click on the sheet leaves it open. Both balls stay in their slots.
 The Ball Pit door puts the cursor in the search. The Settings door does not.
 Bleed's shelf picture and its tray picture are pixelated.
+Home flies are 36 pixels with a gold glow. The logo is 640 pixels wide. The tray stays on Home.
 
 The update host URL and the minisign public key are still missing.
