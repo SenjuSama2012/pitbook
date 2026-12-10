@@ -105,5 +105,6 @@ The five page buttons are Silkscreen at 16 pixels. Roster, which is open, has a 
 Help is a sheet with a blood inset. The title is Silkscreen at 20 pixels. Ball Pit is Silkscreen at 13 pixels in brass. The open Home tab is green. Close returns focus to Help.
 The search box is Silkscreen at 13 pixels with a blood border. Its label is clipped. The pressed Balls filter is Silkscreen with a green border.
 Compact is the pressed text size. It is Silkscreen with a green border and a green underline. The word Text beside it is Silkscreen.
+A focused home door uses an ink border, a dark fill, and inset rings of brass and blood. The door name turns brass and the line turns the page color.
 
 The update host URL and the minisign public key are still missing.

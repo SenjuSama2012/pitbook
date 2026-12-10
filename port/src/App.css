@@ -73,6 +73,10 @@ body {
 .doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; width: min(1100px, 100%); }
 .door-name { font-family: Silkscreen, monospace; font-size: calc(20px * var(--ts)); display: block; }
 .door-line { font-family: Atkinson, sans-serif; font-size: calc(16px * var(--ts)); color: var(--brass-dim); }
+.door:hover, .door:focus-visible { border-color: var(--ink); background: #2a1814; box-shadow: inset 0 0 0 4px #2a1814, inset 0 0 0 6px var(--brass), inset 0 0 0 10px var(--blood); }
+.door:hover .door-name, .door:focus-visible .door-name { color: var(--brass); }
+.door:hover .door-line, .door:focus-visible .door-line { color: var(--ink); }
+.modes .mode:hover, .chip:hover, .text-toggle:hover, .tray-label:hover { color: var(--ink); border-color: var(--brass); background: #3a2218; }
 .home-ver { font-family: Silkscreen, monospace; }
 .home-banner {
   position: relative;
