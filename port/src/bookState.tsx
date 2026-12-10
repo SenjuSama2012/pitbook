@@ -190,9 +190,11 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     function applyHash() {
       const hash = location.hash.replace(/^#/, "");
-      if (!hash || !catalog.items.some((item) => item.id === hash)) return;
+      const item = catalog.items.find((entry) => entry.id === hash);
+      if (!item) return;
       setView("lookup");
       setSelectedId(hash);
+      setFilter(item.kind === "passive" ? "passives" : "balls");
     }
     applyHash();
     window.addEventListener("hashchange", applyHash);
