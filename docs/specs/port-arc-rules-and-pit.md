@@ -18,5 +18,6 @@ Dropping Iron on an empty ball slot holds Iron. Dropping Ghost on that slot repl
 Clicking Nosferatu opens its steps. Clicking the Bleed step shows Bleed. Clicking Nosferatu again closes the plaque.
 Slash focuses the search box and selects its text. Backspace drops a held selection and does not add it back. H holds it again. Balls, Passives, and All put the cursor in the search box.
 Dragging the first pit gutter moves the pick column from 320px to 400px.
+Dragging the roster gutter moves the portrait column from 360px to 440px, and the sheet still shows The Warrior.
 
 The update host URL and the minisign public key are still missing.

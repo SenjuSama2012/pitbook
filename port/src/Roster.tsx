@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { characters, guides } from "./data";
 import { useBookState } from "./bookState";
 import { pairStatus } from "./core";
@@ -40,6 +41,45 @@ export function Roster() {
           ? `${primary.name} can run with ${second.name} as the second.`
           : `The published pages do not say whether ${primary.name} can take ${second.name}. The wiki's ban table is still empty.`;
 
+  const [rosterPx, setRosterPx] = useState(360);
+
+  function dragRoster(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!(event.currentTarget instanceof HTMLDivElement)) return;
+    const narrow = window.matchMedia("(max-width: 1100px)").matches;
+    const start = narrow ? event.clientY : event.clientX;
+    const handle = event.currentTarget;
+    const pane = handle.parentElement;
+    if (!pane) return;
+    const stage = pane;
+    try {
+      handle.setPointerCapture(event.pointerId);
+    } catch {
+      /* A synthetic pointer has no capture. */
+    }
+    function move(ev: PointerEvent) {
+      const delta = (narrow ? ev.clientY : ev.clientX) - start;
+      const room = (narrow ? stage.clientHeight : stage.clientWidth) - 12 - 200;
+      setRosterPx(Math.max(140, Math.min(room, rosterPx + delta)));
+    }
+    function up() {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+    }
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+  }
+
+  function nudgeRoster(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const narrow = window.matchMedia("(max-width: 1100px)").matches;
+    const delta = narrow
+      ? event.key === "ArrowUp" ? -16 : event.key === "ArrowDown" ? 16 : 0
+      : event.key === "ArrowLeft" ? -16 : event.key === "ArrowRight" ? 16 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setRosterPx((value) => Math.max(140, value + delta));
+  }
+
   function openBall() {
     if (!primary) return;
     const ball = ballByName(primary.ball);
@@ -49,12 +89,33 @@ export function Roster() {
   }
 
   return (
-    <div className="roster-columns font-['Atkinson']">
+    <div className="font-['Atkinson']">
       <label>
         Find a character
         <input value={query} placeholder="Type a character" onChange={(event) => setQuery(event.currentTarget.value)} />
       </label>
       <p>{rows.length}</p>
+      <div className="roster-columns">
+        <div className="roster-pane" data-roster style={{ width: rosterPx, flex: `0 0 ${rosterPx}px` }}>
+          <ul className="roster-grid">
+            {rows.map((character) => (
+              <li key={character.id}>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    if (event.shiftKey) setSecondId(character.id);
+                    else setPrimaryId(character.id);
+                  }}
+                >
+                  {character.portrait && picture(character.portrait) ? <img src={picture(character.portrait)} alt="" /> : null}
+                  {shortName(character.name)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize roster" tabIndex={0} onPointerDown={dragRoster} onKeyDown={nudgeRoster} />
+        <div className="roster-sheet">
       <label>
         Primary
         <select value={primaryId ?? ""} onChange={(event) => setPrimaryId(event.currentTarget.value || null)}>
@@ -99,26 +160,8 @@ export function Roster() {
           <p>{statusLine}</p>
         </div>
       ) : null}
-      <ul className="roster-grid">
-        {rows.map((character) => (
-          <li key={character.id}>
-            <button
-              type="button"
-              onClick={(event) => {
-                if (event.shiftKey) setSecondId(character.id);
-                else setPrimaryId(character.id);
-              }}
-            >
-              {character.portrait && picture(character.portrait) ? <img src={picture(character.portrait)} alt="" /> : null}
-              {shortName(character.name)}
-            </button>
-            <p>{character.flavor}</p>
-            <p>{character.ability}</p>
-            <p>{character.ball}</p>
-            <p>{character.set}</p>
-          </li>
-        ))}
-      </ul>
+        </div>
+      </div>
     </div>
   );
 }
