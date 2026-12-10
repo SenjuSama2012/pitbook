@@ -13,5 +13,6 @@ Help opened from In the Pit starts on the In the Pit tab.
 Roster opens The Warrior.
 The bench has Add to Run or Drop.
 Dropping the ready Vampire Lord card onto the Bleed slot leaves Vampire Lord held, Balls 1/5, and removes Bleed and Vampire.
+An empty Ball Pit search groups the shelf into Ready Now, Base Balls, and Evolutions. Search vamp flattens that list and the first name is Vampire.
 
 The update host URL and the minisign public key are still missing.

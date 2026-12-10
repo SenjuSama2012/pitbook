@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { catalog } from "./data";
-import type { Ingredient, Recipe } from "./data";
+import type { CatalogItem, Ingredient, Recipe } from "./data";
 import { depthOf } from "./depth";
 import { isReady } from "./core";
 import { useBookState } from "./bookState";
 import { picture } from "./picture";
-import { displayName, oneAway, sentence, twoAway, visibleShelf } from "./run";
+import { displayName, norm, oneAway, sentence, twoAway, visibleShelf } from "./run";
 
 function ingredientIds(token: Ingredient): string[] {
   return typeof token === "string" ? [token] : token.any;
@@ -41,11 +41,14 @@ function RecipeList({ recipes, held, onPick }: { recipes: Recipe[]; held?: strin
                 key={`${recipe.id}-${index}`}
                 type="button"
                 className={`ingredient ${mark}`}
-                onClick={() => { if (typeof token === "string") onPick(token); }}
+                onClick={() => {
+                  const id = typeof token === "string" ? token : token.any[0];
+                  if (id) onPick(id);
+                }}
               >
                 {index > 0 ? " + " : ""}
                 {src ? <img src={src} alt="" /> : null}
-                {label} {ingredientHeld(token, held) ? "Have" : "Need"}
+                {label} {typeof token === "object" ? "Either " : ""}{ingredientHeld(token, held) ? "Have" : "Need"}
               </button>
             );
           })}
@@ -80,6 +83,21 @@ export function Lookup() {
   const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld } = useBookState();
   const [shelfPx, setShelfPx] = useState(480);
   const items = visibleShelf(query, filter, rank, hideRisen, shelfSort);
+  const needle = norm(query.trim());
+  const readyIds = new Set(catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => recipe.result));
+  const bands: { label: string; test: (item: CatalogItem) => boolean }[] = [
+    { label: "Ready Now", test: (item) => readyIds.has(item.id) },
+    { label: "Base Balls", test: (item) => item.kind === "ball" && item.tier === "base" && !readyIds.has(item.id) },
+    { label: "Evolutions", test: (item) => item.kind === "ball" && item.tier === "evolved" && !readyIds.has(item.id) },
+    { label: "Passives", test: (item) => item.kind === "passive" && item.tier === "base" && !readyIds.has(item.id) },
+    { label: "Passive Evolutions", test: (item) => item.kind === "passive" && item.tier === "evolved" && !readyIds.has(item.id) },
+  ];
+  const shelfGroups = needle
+    ? []
+    : bands.flatMap((band) => {
+        const group = items.filter(band.test).sort((a, b) => a.name.localeCompare(b.name));
+        return group.length ? [{ label: band.label, group }] : [];
+      });
   const selected = catalog.items.find((item) => item.id === selectedId) ?? null;
 
   useEffect(() => {
@@ -127,25 +145,54 @@ export function Lookup() {
   return (
     <div className="stage">
       <div className="shelf-wrap" data-shelf-wrap style={{ width: shelfPx, flex: `0 0 ${shelfPx}px` }}>
-        <div data-shelf className="shelf-grid">
+        <div data-shelf className="shelf-scroll">
           {items.length === 0 ? <p>Nothing named that.</p> : null}
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-shelf-item={item.id}
-              aria-pressed={item.id === selectedId}
-              className={`well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}`}
-              onClick={(event) => {
-                if (event.shiftKey) toggleHeld(item.id);
-                else setSelectedId(item.id);
-              }}
-            >
-              {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
-              {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
-              <span className="well-name">{displayName(item.id)}</span>
-            </button>
-          ))}
+          {shelfGroups.length === 0 ? (
+            <div className="shelf-grid">
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-shelf-item={item.id}
+                  aria-pressed={item.id === selectedId}
+                  className={`well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}`}
+                  onClick={(event) => {
+                    if (event.shiftKey) toggleHeld(item.id);
+                    else setSelectedId(item.id);
+                  }}
+                >
+                  {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                  {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  <span className="well-name">{displayName(item.id)}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            shelfGroups.map((band) => (
+              <div key={band.label}>
+                <h2>{band.label}</h2>
+                <div className="shelf-grid">
+                  {band.group.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-shelf-item={item.id}
+                      aria-pressed={item.id === selectedId}
+                      className={`well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}`}
+                      onClick={(event) => {
+                        if (event.shiftKey) toggleHeld(item.id);
+                        else setSelectedId(item.id);
+                      }}
+                    >
+                      {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                      {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                      <span className="well-name">{displayName(item.id)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
       <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize lookup" tabIndex={0} onPointerDown={resize} onKeyDown={nudgeShelf} />

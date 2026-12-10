@@ -62,7 +62,8 @@ body {
 .shelf-wrap { min-width: 140px; }
 .bench { flex: 1 1 auto; min-width: 200px; }
 .gutter { flex: 0 0 12px; cursor: col-resize; background: var(--line); }
-.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, 108px); gap: 8px; max-height: 70vh; overflow: auto; }
+.shelf-scroll { max-height: 70vh; overflow: auto; }
+.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, 108px); gap: 8px; }
 .well { position: relative; width: 108px; background: var(--well); color: var(--brass); border: 1px solid transparent; }
 .well img { width: 84px; height: 84px; object-fit: contain; }
 .well-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
