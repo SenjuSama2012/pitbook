@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Pit X Book
+GenericName=Ball x Pit Codex
+Comment=Balls, passives, and evolution recipes for Ball x Pit
+Exec=pitbook
+Icon=pitbook
+Terminal=false
+Type=Application
+Categories=Game;Utility;
+StartupNotify=true
+StartupWMClass=pitxbook
+Keywords=ball;pit;evolution;passive;recipe;ball x pit;

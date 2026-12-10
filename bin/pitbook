@@ -1,0 +1,20 @@
+#!/bin/sh
+# Open Pit X Book as its own window, not a browser tab.
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+URL="file://$ROOT/index.html"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/pitbook/chrome"
+mkdir -p "$DATA"
+
+set -- chromium \
+  --class=pitxbook \
+  --name="Pit X Book" \
+  --user-data-dir="$DATA" \
+  --app="$URL" \
+  --window-size=1440,900
+
+if command -v uwsm-app >/dev/null 2>&1; then
+  exec setsid uwsm-app -- "$@"
+fi
+exec "$@"

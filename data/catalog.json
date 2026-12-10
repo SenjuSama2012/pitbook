@@ -1,0 +1,3567 @@
+{
+  "items": [
+    {
+      "id": "beast",
+      "name": "Beast",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": true,
+      "description": "Latches onto enemies and damages them until they die.",
+      "image": "images/beast.png"
+    },
+    {
+      "id": "bleed",
+      "name": "Bleed",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Inflicts 2 stacks of bleed. Bleeding enemies receive 1 damage per stack when hit by a ball (max 8 stacks).",
+      "image": "images/bleed.png"
+    },
+    {
+      "id": "brood-mother",
+      "name": "Brood Mother",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Has a 25% chance of birthing a baby ball each time it hits an enemy.",
+      "image": "images/brood-mother.png"
+    },
+    {
+      "id": "burn",
+      "name": "Burn",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Add 1 stack of burn on hit for 3 seconds (max 3 stacks). Burnt units are dealt 4-8 damage per stack per second.",
+      "image": "images/burn.png"
+    },
+    {
+      "id": "cell",
+      "name": "Cell",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Splits into a clone on hit 2 times.",
+      "image": "images/cell.png"
+    },
+    {
+      "id": "charm",
+      "name": "Charm",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Each hit has a 4% chance of charming the enemy for 5 seconds. Charmed units walk up the board and attack enemies.",
+      "image": "images/charm.png"
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deals 3.0x damage but destroys itself after hitting an enemy. Has a 3 second cooldown before it can be shot again.",
+      "image": "images/dark.png"
+    },
+    {
+      "id": "earthquake",
+      "name": "Earthquake",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deals 5-13 damage to nearby units in a 3x3 tile square.",
+      "image": "images/earthquake.png"
+    },
+    {
+      "id": "egg-sac",
+      "name": "Egg Sac",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Explodes into 2-4 baby balls on hitting an enemy. Has a 3 second cooldown before it can be shot again.",
+      "image": "images/egg-sac.png"
+    },
+    {
+      "id": "flesh",
+      "name": "Flesh",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Speed increases by 25% per bounce.",
+      "image": "images/flesh.png"
+    },
+    {
+      "id": "force",
+      "name": "Force",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": true,
+      "description": "",
+      "image": "images/force.png"
+    },
+    {
+      "id": "freeze",
+      "name": "Freeze",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Has a 4% chance to freeze enemies for 5.0 seconds. Frozen enemies receive 25% more damage.",
+      "image": "images/freeze.png"
+    },
+    {
+      "id": "ghost",
+      "name": "Ghost",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Passes through enemies.",
+      "image": "images/ghost.png"
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deals double damage but moves 40% slower.",
+      "image": "images/iron.png"
+    },
+    {
+      "id": "laser-horizontal",
+      "name": "Laser (Horizontal)",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deals 9-18 damage to all enemies in the same row.",
+      "image": "images/laser-horizontal.png"
+    },
+    {
+      "id": "laser-vertical",
+      "name": "Laser (Vertical)",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deals 9-18 damage to all enemies in the same column.",
+      "image": "images/laser-vertical.png"
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Blinds enemies on hit for 3 seconds. Blinded units have a hard time detecting you and have a 50% chance of missing when they attack.",
+      "image": "images/light.png"
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deals 1-20 damage to up to 3 nearby enemies.",
+      "image": "images/lightning.png"
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Applies 1 stack of poison on hit (max 5 stacks). Poison lasts for 6 seconds and each stack deals 1-4 damage per second.",
+      "image": "images/poison.png"
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Initially deals 300% damage. Damage erodes by 40% each time hitting an enemy (minimum 50%).",
+      "image": "images/stone.png"
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Explodes into a time snare upon hitting an enemy, which stays on the field for 20 seconds and freezes enemies inside it.",
+      "image": "images/time.png"
+    },
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Each hit has a 4.5% chance of healing 1 health.",
+      "image": "images/vampire.png"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": true,
+      "description": "",
+      "image": "images/water.png"
+    },
+    {
+      "id": "wind",
+      "name": "Wind",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": false,
+      "description": "Passes through enemies and slows them down by 30% for 5 seconds, but deals 25% less damage.",
+      "image": "images/wind.png"
+    },
+    {
+      "id": "wood",
+      "name": "Wood",
+      "kind": "ball",
+      "tier": "base",
+      "dlc": true,
+      "description": "",
+      "image": "images/wood.png"
+    },
+    {
+      "id": "armageddon",
+      "name": "Armageddon",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Creates a meteor shower upon hitting an enemy, raining meteors that deal damage per second to enemies within a few tiles",
+      "image": "images/armageddon.png"
+    },
+    {
+      "id": "ash",
+      "name": "Ash",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Goes through enemies and leaves behind a trail of ash for a short time after being launched. The ash applies stacking burn to enemies inside it.",
+      "image": "images/ash.png"
+    },
+    {
+      "id": "assassin",
+      "name": "Assassin",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Passes through the front of enemies, but not the back. Backstabs deal 30% bonus damage.",
+      "image": "images/assassin.png"
+    },
+    {
+      "id": "banished-flame",
+      "name": "Banished Flame",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Add 1 stack of darkflame on hit for 2 seconds (max 6 stacks). Darkflame deals 4–111 damage per stack per second. When the darkflame goes out, it deals 1–100 to the enemy.",
+      "image": "images/banished-flame.png"
+    },
+    {
+      "id": "banshee",
+      "name": "Banshee",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Curses all enemies while on the field when launched. Cursed enemies are dealt 840-1681 after being hit 6 times.",
+      "image": "images/banshee.png"
+    },
+    {
+      "id": "berserk",
+      "name": "Berserk",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Each hit has a 30% chance of causing enemies to go berserk for 6 seconds. Berserk enemies deal 15-24 damage to adjacent enemies every second",
+      "image": "images/berserk.png"
+    },
+    {
+      "id": "black-hole",
+      "name": "Black Hole",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Instantly kills the first non-boss enemy that it hits, but destroys itself afterwards. Has a 7 second cooldown before it can be shot again",
+      "image": "images/black-hole.png"
+    },
+    {
+      "id": "blizzard",
+      "name": "Blizzard",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Freezes all enemies within a 2 tile radius for 0.8 seconds, dealing 1-50 damage",
+      "image": "images/blizzard.png"
+    },
+    {
+      "id": "bomb",
+      "name": "Bomb",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Explodes when hitting an enemy, dealing 150-300 damage to nearby enemies. Has a 3 second cooldown before it can be shot again",
+      "image": "images/bomb.png"
+    },
+    {
+      "id": "brimstone",
+      "name": "Brimstone",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Applies 1 stack of burn and poison every second to all enemies within a 2 tile radius (max 4 stacks). Burn deals 5–21 damage per stack per second and poison deals 11–16 damage per stack per second.",
+      "image": "images/brimstone.png"
+    },
+    {
+      "id": "bullet",
+      "name": "Bullet",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Pierces enemies. Starts with bonus damage that erodes each time it hits an enemy, down to a minimum.",
+      "image": "images/bullet.png"
+    },
+    {
+      "id": "catapult",
+      "name": "Catapult",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Launches 3-5 stone baby balls every 1.5 seconds, which are destroyed after hitting anything.",
+      "image": "images/catapult.png"
+    },
+    {
+      "id": "drill",
+      "name": "Drill",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Pierces enemies and deals bonus damage until reaching the back of the field",
+      "image": "images/drill.png"
+    },
+    {
+      "id": "elemental",
+      "name": "Elemental",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Applies a random burn, slow or freeze effect to nearby enemies on hit.",
+      "image": "images/elemental.png"
+    },
+    {
+      "id": "erosion",
+      "name": "Erosion",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Passes through enemies. Deals 3% of enemy's current health as bonus damage on hit.",
+      "image": "images/erosion.png"
+    },
+    {
+      "id": "fireworks",
+      "name": "Fireworks",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Explodes into 3-6 fireworks. Fireworks target random enemies, dealing 20-30 damage and applying 1 stack of burn. Burnt units are dealt 7-11 damage per stack per second.",
+      "image": "images/fireworks.png"
+    },
+    {
+      "id": "flash",
+      "name": "Flash",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Damage all enemies on screen for 1-3 damage after hitting an enemy and blind them for 2 seconds",
+      "image": "images/flash.png"
+    },
+    {
+      "id": "flesh-mound",
+      "name": "Flesh Mound",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Emits a fleshy baby ball in a random direction every few seconds",
+      "image": "images/flesh-mound.png"
+    },
+    {
+      "id": "flicker",
+      "name": "Flicker",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Deals 1-7 damage to every enemy on screen every 1.4 seconds",
+      "image": "images/flicker.png"
+    },
+    {
+      "id": "freeze-ray",
+      "name": "Freeze Ray",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Emits a freeze ray when hitting an enemy, dealing 20-50 to all enemies in its path, with a 10% chance of freezing them for 10.0 seconds",
+      "image": "images/freeze-ray.png"
+    },
+    {
+      "id": "frozen-flame",
+      "name": "Frozen Flame",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Add 1 stack of frostburn on hit for 20 seconds (max 4 stacks). Frostburnt units are dealt 8-12 damage per stack per second and receive 25% more damage from other sources",
+      "image": "images/frozen-flame.png"
+    },
+    {
+      "id": "fruit",
+      "name": "Fruit",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Is destroyed after hitting a set number of enemies, but heals you if it makes it back to you.",
+      "image": "images/fruit.png"
+    },
+    {
+      "id": "gale",
+      "name": "Gale",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Knocks enemies into the air briefly, allowing balls to pass under them. Enemies take damage when they fall back to the ground.",
+      "image": "images/gale.png"
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Releases glacial spikes over time that deal 15-30 damage to enemies that touch them and freeze them for 2.0 seconds. This ball and its glacial spikes also deal 6-12 damage to nearby units",
+      "image": "images/glacier.png"
+    },
+    {
+      "id": "heart-swallower",
+      "name": "Heart Swallower",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Saps enemies on hit, with a 40% chance of stealing 1 health and reducing their attack damage by 20%. Lifesteal chance only applies once per enemy.",
+      "image": "images/heart-swallower.png"
+    },
+    {
+      "id": "hedgehog",
+      "name": "Hedgehog",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Inflicts stacks of bleed and emits spiky baby balls when it hits an enemy.",
+      "image": "images/hedgehog.png"
+    },
+    {
+      "id": "hemorrhage",
+      "name": "Hemorrhage",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Inflicts 3 stacks of bleed. When hitting an enemy with 12 stacks of bleed or more, consumes all stacks of bleed to deal 20% of their current health",
+      "image": "images/hemorrhage.png"
+    },
+    {
+      "id": "holy-laser",
+      "name": "Holy Laser",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Deals 24-36 damage to all enemies in the same row and column",
+      "image": "images/holy-laser.png"
+    },
+    {
+      "id": "incubus",
+      "name": "Incubus",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Each hit has a 4% chance of charming the enemy for 9 seconds. Charmed enemies curse nearby enemies. Cursed enemies are dealt 100-200 after being hit 5 times",
+      "image": "images/incubus.png"
+    },
+    {
+      "id": "inferno",
+      "name": "Inferno",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Applies 1 stack of burn every second to all enemies within a 2 tile radius. Burn lasts for 6 seconds, dealing 3-7 damage per stack per seconds",
+      "image": "images/inferno.png"
+    },
+    {
+      "id": "ironwood",
+      "name": "Ironwood",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Deals damage to nearby enemies, and this area damage increases with each hit, up to a cap.",
+      "image": "images/ironwood.png"
+    },
+    {
+      "id": "ivy",
+      "name": "Ivy",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Applies stacks of ivy that deal damage every second. At max stacks, it consumes them all to deal damage to every nearby enemy.",
+      "image": "images/ivy.png"
+    },
+    {
+      "id": "kaiju",
+      "name": "Kaiju",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Moves slowly but deals triple damage, and damages nearby enemies every second.",
+      "image": "images/kaiju.png"
+    },
+    {
+      "id": "landslide",
+      "name": "Landslide",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Creates a landslide and destroys itself upon hitting an enemy. The landslide lasts for 5 seconds and deals 108–163 damage per second to enemies within a 2 tile radius.",
+      "image": "images/landslide.png"
+    },
+    {
+      "id": "laser-beam",
+      "name": "Laser Beam",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Emit a laser beam on hit that deals 30-42 damage and blinds enemies for 8 seconds",
+      "image": "images/laser-beam.png"
+    },
+    {
+      "id": "laser-cutter",
+      "name": "Laser Cutter",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Constantly emits a laser in front of it, which deals 100-150 damage per second.",
+      "image": "images/laser-cutter.png"
+    },
+    {
+      "id": "leech",
+      "name": "Leech",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Attaches up to 1 leech on to enemies it hits, which adds 2 stacks of bleed per second (max 24 stacks)",
+      "image": "images/leech.png"
+    },
+    {
+      "id": "lightning-bug",
+      "name": "Lightning Bug",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Spawns a lightning bug each time it hits an enemy. Lightning bugs seek out a random enemy and zap nearby enemies with lightning damage",
+      "image": "images/lightning-bug.png"
+    },
+    {
+      "id": "lightning-rod",
+      "name": "Lightning Rod",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Plants a lightning rod into enemies it hits. These enemies are struck by lightning every 3.0 seconds, dealing 1-30 damage to up to 8 nearby enemies",
+      "image": "images/lightning-rod.png"
+    },
+    {
+      "id": "lovestruck",
+      "name": "Lovestruck",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Inflict lovestruck on hit to enemies for 20 seconds. Lovestruck units have a 50% chance of healing you for 5 health when they attack",
+      "image": "images/lovestruck.png"
+    },
+    {
+      "id": "maggot",
+      "name": "Maggot",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Infest enemies on hit with maggots. When they dies, they explode into 1-2 baby balls",
+      "image": "images/maggot.png"
+    },
+    {
+      "id": "magma",
+      "name": "Magma",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Emits lava blobs over time. Enemies who walk into lava blobs are dealt 15-30 damage and gain 1 stack of burn (max 3 stacks). Burn lasts for 3 seconds, dealing 3-8 damage per stack per second. This ball and its lava blobs also deal 6-12 damage to nearby units",
+      "image": "images/magma.png"
+    },
+    {
+      "id": "misfortune",
+      "name": "Misfortune",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Deals multiplied damage and curses every enemy on its first hit, then destroys itself. Cursed enemies take extra damage after being hit a set number of times. Has a cooldown before it can be shot again.",
+      "image": "images/misfortune.png"
+    },
+    {
+      "id": "mosquito-king",
+      "name": "Mosquito King",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Spawns a mosquito each time it hits an enemy. Mosquitos attack a random enemy, dealing 80-120 damage each. If a mosquito kills an enemy, they steal 1 health",
+      "image": "images/mosquito-king.png"
+    },
+    {
+      "id": "mosquito-kingdom",
+      "name": "Mosquito Kingdom",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Spawns a swarm of mosquitos each time it hits an enemy. Mosquitos attack random enemies, and steal health if they land a killing blow",
+      "image": "images/mosquito-kingdom.png"
+    },
+    {
+      "id": "mosquito-swarm",
+      "name": "Mosquito Swarm",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Explodes into 3-6 mosquitoes. Mosquitos attack random enemies, dealing 80-120 damage each. If a mosquito kills an enemy, they steal 1 health",
+      "image": "images/mosquito-swarm.png"
+    },
+    {
+      "id": "mudslide",
+      "name": "Mudslide",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Creates a mudslide and destroys itself upon hitting an enemy. The mudslide damages and slows enemies within its radius for a few seconds.",
+      "image": "images/mudslide.png"
+    },
+    {
+      "id": "nosferatu",
+      "name": "Nosferatu",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Spawns a vampire bat each bounce. Vampire bats fly towards a random enemy, dealing 132-176 damage on hit, turning into a Vampire Lord",
+      "image": "images/nosferatu.png"
+    },
+    {
+      "id": "noxious",
+      "name": "Noxious",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Passes through enemies and applies 3 stacks of poison to nearby enemies within a 2 tile radius. Poison lasts for 4 seconds and each stack deals 1-3 damage per second",
+      "image": "images/noxious.png"
+    },
+    {
+      "id": "nuclear-bomb",
+      "name": "Nuclear Bomb",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Explodes when hitting an enemy, dealing 300-500 damage to nearby enemies and applying 1 stack of radiation to everyone present indefinitely (max 5 stacks). Each stack of radiation increases damage received by 10%. Has a 3 second cooldown",
+      "image": "images/nuclear-bomb.png"
+    },
+    {
+      "id": "offspring",
+      "name": "Offspring",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Splits into a clone on hit, up to a limited number of times",
+      "image": "images/offspring.png"
+    },
+    {
+      "id": "overgrowth",
+      "name": "Overgrowth",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Applies 1 stack of overgrowth. Upon reaching 3, consume all stacks and deal 150-200 damage to all enemies in a 3x3 tile square",
+      "image": "images/overgrowth.png"
+    },
+    {
+      "id": "petrify",
+      "name": "Petrify",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Petrifies all enemies within its sightline for a few seconds when first launched, dealing damage",
+      "image": "images/petrify.png"
+    },
+    {
+      "id": "phantom",
+      "name": "Phantom",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Curse enemies on hit. Cursed enemies are dealt 100-200 damage after being hit 5 times",
+      "image": "images/phantom.png"
+    },
+    {
+      "id": "radiation-beam",
+      "name": "Radiation Beam",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Emit a radiation beam on hit that deals 24-48 damage and applies 1 stack of radiation (max 5 stacks). Radiation lasts for 15 seconds and causes enemies to receive 10% more damage from all sources per stack",
+      "image": "images/radiation-beam.png"
+    },
+    {
+      "id": "reaper",
+      "name": "Reaper",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Has a 10% chance to kill enemies on impact, healing you for 5 health.",
+      "image": "images/reaper.png"
+    },
+    {
+      "id": "rot",
+      "name": "Rot",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Deals a percentage of the enemy's current health as bonus damage, but destroys itself after hitting an enemy. Has a cooldown before it can be shot again.",
+      "image": "images/rot.png"
+    },
+    {
+      "id": "sacrifice",
+      "name": "Sacrifice",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Inflicts 4 stacks of bleed (max 15 stacks) and applies curse on hit to enemies. Cursed enemies are dealt 50-100 after being hit 5 times.",
+      "image": "images/sacrifice.png"
+    },
+    {
+      "id": "sandstorm",
+      "name": "Sandstorm",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Goes through enemies and is surrounded by a raging storm dealing 10-20 damage per second and blinding nearby enemies for 3 seconds",
+      "image": "images/sandstorm.png"
+    },
+    {
+      "id": "satan",
+      "name": "Satan",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "While active, add 1 stack of burn to all active enemies per second (max 5 stacks), dealing 10-20 damage per stack per second and make them go berserk, dealing 15-24 damage to adjacent enemies every second",
+      "image": "images/satan.png"
+    },
+    {
+      "id": "shotgun",
+      "name": "Shotgun",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Shoots 3-7 iron baby balls after hitting a wall. Iron baby balls move at 200% speed but are destroyed upon hitting anything",
+      "image": "images/shotgun.png"
+    },
+    {
+      "id": "siren",
+      "name": "Siren",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Goes through enemies, and each hit has a chance of charming the enemy for a few seconds.",
+      "image": "images/siren.png"
+    },
+    {
+      "id": "sniper",
+      "name": "Sniper",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Pierces enemies and shoots 3-7 sniper baby balls after hitting a wall. Sniper baby balls pierce enemies but are destroyed upon hitting a wall.",
+      "image": "images/sniper.png"
+    },
+    {
+      "id": "soul-sucker",
+      "name": "Soul Sucker",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Passes through enemies and saps them, with a 30% chance of stealing 1 health and reducing their attack, damage by 20%. Lifesteal chance only applies once per enemy",
+      "image": "images/soul-sucker.png"
+    },
+    {
+      "id": "spider-queen",
+      "name": "Spider Queen",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Has a 25% chance of birthing an Egg Sac each time it hits an enemy",
+      "image": "images/spider-queen.png"
+    },
+    {
+      "id": "stalagmite",
+      "name": "Stalagmite",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Damages enemies in a square area around it and knocks them into the air briefly, allowing balls to pass under them.",
+      "image": "images/stalagmite.png"
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Goes through enemies and leaves behind a trail of steam for a short time after being launched. The steam damages enemies inside it every second.",
+      "image": "images/steam.png"
+    },
+    {
+      "id": "steel",
+      "name": "Steel",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Initially deals double damage but moves 50% slower. Damage increases by 10% each time it hits an enemy (max 300%).",
+      "image": "images/steel.png"
+    },
+    {
+      "id": "storm",
+      "name": "Storm",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Emits lightning to strike nearby enemies every second, dealing 1-40 damage",
+      "image": "images/storm.png"
+    },
+    {
+      "id": "succubus",
+      "name": "Succubus",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Each hit has a 4% chance of charming the enemy for 9 seconds. Heals 1 when hitting a charmed enemy.",
+      "image": "images/succubus.png"
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Blind all enemies in view and add 1 stacks of burn every second (max 5 stacks). Burn lasts for 6 seconds and deals 6-12 damage per stack per second",
+      "image": "images/sun.png"
+    },
+    {
+      "id": "swamp",
+      "name": "Swamp",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Leaves behind tar blobs over time. Enemies who walk into tar blobs are dealt 15-30, are slowed by 50% for 7 seconds and gain 1 stack of poison (max 8 stacks). Each stack of poison deals 1-3 damage per second. This ball and its tar blobs also deal 6-12 damage to nearby units",
+      "image": "images/swamp.png"
+    },
+    {
+      "id": "thunderbird",
+      "name": "Thunderbird",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Attaches to an enemy and damages it every second, while emitting lightning that damages nearby enemies.",
+      "image": "images/thunderbird.png"
+    },
+    {
+      "id": "time-bomb",
+      "name": "Time Bomb",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Throws a time bomb every few seconds, which explodes after a delay, dealing 302-453 damage to nearby enemies.",
+      "image": "images/time-bomb.png"
+    },
+    {
+      "id": "timestop",
+      "name": "Timestop",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Freezes everything on the field for 5.0 seconds but destroys itself after hitting an enemy. Has a 30 second cooldown before it can be shot again.",
+      "image": "images/timestop.png"
+    },
+    {
+      "id": "tsunami",
+      "name": "Tsunami",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Goes through enemies and deals damage in a large area, but is destroyed when it hits an edge of the field.",
+      "image": "images/tsunami.png"
+    },
+    {
+      "id": "tumor",
+      "name": "Tumor",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Applies a tumor on hit. Enemies with a tumor die after a few seconds, except for bosses",
+      "image": "images/tumor.png"
+    },
+    {
+      "id": "vampire-lord",
+      "name": "Vampire Lord",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Each hit inflicts 3 stacks of bleed. Heals 1 health and consumes all stacks when hitting an enemy with at least 10 stacks of bleed",
+      "image": "images/vampire-lord.png"
+    },
+    {
+      "id": "venom",
+      "name": "Venom",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Applies 1 stack of venom on hit (max 8 stacks). Each stack deals 14-29 damage per second and slows down enemies.",
+      "image": "images/venom.png"
+    },
+    {
+      "id": "virus",
+      "name": "Virus",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Applies 1 stack of disease to units it hits (max 8 stacks). Disease lasts for 6 seconds. Each stack of disease deals 3-6 damage per second and diseased units have a 15% chance of passing a stack to undiseased nearby enemies each second",
+      "image": "images/virus.png"
+    },
+    {
+      "id": "voluptuous-egg-sac",
+      "name": "Voluptuous Egg Sac",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Explodes into 2-3 egg sacs on hitting an enemy. Has a 3 second cooldown before it can be shot again",
+      "image": "images/voluptuous-egg-sac.png?v=2"
+    },
+    {
+      "id": "warp",
+      "name": "Warp",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "After each hit, warps to a random spot on the field and speeds up by 5%.",
+      "image": "images/warp.png"
+    },
+    {
+      "id": "water-bug",
+      "name": "Water Bug",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Births a baby ball each time it hits an enemy.",
+      "image": "images/water-bug.png"
+    },
+    {
+      "id": "waterfall",
+      "name": "Waterfall",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Creates a waterfall and destroys itself upon hitting an enemy. The waterfall damages enemies within its radius every second for a few seconds.",
+      "image": "images/waterfall.png"
+    },
+    {
+      "id": "werewolf",
+      "name": "Werewolf",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Attaches to an enemy and damages it every second until it dies, with a chance to heal you when the target dies.",
+      "image": "images/werewolf.png"
+    },
+    {
+      "id": "wolfpack",
+      "name": "Wolfpack",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Spawns with extra copies of itself. Each one attaches to an enemy and damages it every second until it dies.",
+      "image": "images/wolfpack.png"
+    },
+    {
+      "id": "wraith",
+      "name": "Wraith",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Freezes any enemy it passes through for 0.8 seconds",
+      "image": "images/wraith.png"
+    },
+    {
+      "id": "x-ray",
+      "name": "X Ray",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Emits an X-shaped laser on hit, which deals 194-291 damage to enemies and applies 1 stack of radiation (max 5 stacks). Radiation causes enemies to receive 10% more damage from all sources per stack.",
+      "image": "images/x-ray.png"
+    },
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "kind": "ball",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Infects enemies on hit, giving them a chance to turn into a friendly zombie on death",
+      "image": "images/zombie.png"
+    },
+    {
+      "id": "ancient-ladle",
+      "name": "Ancient Ladle",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Your combined ball has a chance of birthing a copy of one of its components with each bounce.",
+      "image": "images/ancient-ladle.png"
+    },
+    {
+      "id": "archers-effigy",
+      "name": "Archer's Effigy",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Every 7-12 rows, spawn a stone archer with 219 health on your side. Stone archers are immune to ball damage and shoot arrows at enemies",
+      "image": "images/archers-effigy.png"
+    },
+    {
+      "id": "artificial-heart",
+      "name": "Artificial Heart",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Friendly pieces gain 100% more health",
+      "image": "images/artificial-heart.png"
+    },
+    {
+      "id": "baby-rattle",
+      "name": "Baby Rattle",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Gain 1.5x baby balls, but your aim becomes scattered",
+      "image": "images/baby-rattle.png"
+    },
+    {
+      "id": "bandage-roll",
+      "name": "Bandage Roll",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Shoot 1-2 baby balls each time you're healed",
+      "image": "images/bandage-roll.png"
+    },
+    {
+      "id": "bent-spyglass",
+      "name": "Bent Spyglass",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Balls shot while aiming backwards deal more damage.",
+      "image": "images/bent-spyglass.png"
+    },
+    {
+      "id": "bottled-tornado",
+      "name": "Bottled Tornado",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "When you catch a special ball, automatically shoot 1-3 new baby balls in random directions",
+      "image": "images/bottled-tornado.png"
+    },
+    {
+      "id": "breastplate",
+      "name": "Breastplate",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Decrease damage taken by 10%",
+      "image": "images/breastplate.png"
+    },
+    {
+      "id": "charged-bracelet",
+      "name": "Charged Bracelet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Increases the range of all ball area-of-effects.",
+      "image": "images/charged-bracelet.png"
+    },
+    {
+      "id": "cracked-cinderblock",
+      "name": "Cracked Cinderblock",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "After a special ball passes through a wall, baby balls spawn where it comes out.",
+      "image": "images/cracked-cinderblock.png"
+    },
+    {
+      "id": "crown-of-thorns",
+      "name": "Crown of Thorns",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Destroy the 2 nearest enemies when you are hit from close range.",
+      "image": "images/crown-of-thorns.png"
+    },
+    {
+      "id": "crystal-decanter",
+      "name": "Crystal Decanter",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Balls deal more damage while in orbit.",
+      "image": "images/crystal-decanter.png"
+    },
+    {
+      "id": "cursed-elixir",
+      "name": "Cursed Elixir",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "When a poisoned enemy dies, 10% chance for them to come back as a zombie with 329 health",
+      "image": "images/cursed-elixir.png"
+    },
+    {
+      "id": "deadeyes-amulet",
+      "name": "Deadeye's Amulet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Critical hits deal 10-15 bonus damage",
+      "image": "images/deadeyes-amulet.png"
+    },
+    {
+      "id": "diamond-hilted-dagger",
+      "name": "Diamond Hilted Dagger",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase crit chance to 20% when hitting enemies in the front",
+      "image": "images/diamond-hilted-dagger.png"
+    },
+    {
+      "id": "dynamite",
+      "name": "Dynamite",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Every 5-10 rows, spawn an enemy with dynamite attached to them. Destroying them will deal 200-500 damage to nearby enemies",
+      "image": "images/dynamite.png"
+    },
+    {
+      "id": "eldritch-gauntlet",
+      "name": "Eldritch Gauntlet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Increases the bonus damage balls deal after hitting the right wall.",
+      "image": "images/eldritch-gauntlet.png"
+    },
+    {
+      "id": "emerald-hilted-dagger",
+      "name": "Emerald Hilted Dagger",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase crit chance to 20% when hitting enemies on their right side.",
+      "image": "images/emerald-hilted-dagger.png"
+    },
+    {
+      "id": "ethereal-cloak",
+      "name": "Ethereal Cloak",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls go through enemies and 25% bonus damage until they hit the back of the field",
+      "image": "images/ethereal-cloak.png"
+    },
+    {
+      "id": "everflowing-goblet",
+      "name": "Everflowing Goblet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "You can heal past max health at 20% efficiency",
+      "image": "images/everflowing-goblet.png"
+    },
+    {
+      "id": "eye-of-the-beholder",
+      "name": "Eye of the Beholder",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "10% chance to dodge incoming attacks",
+      "image": "images/eye-of-the-beholder.png"
+    },
+    {
+      "id": "fleet-feet",
+      "name": "Fleet Feet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase movement speed by 10% and move at full speed while shooting",
+      "image": "images/fleet-feet.png"
+    },
+    {
+      "id": "fractured-boulder",
+      "name": "Fractured Boulder",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Increases area-of-effect damage (such as earthquake, laser, and lightning) and status effect damage (such as burn and poison).",
+      "image": "images/fractured-boulder.png"
+    },
+    {
+      "id": "frozen-spike",
+      "name": "Frozen Spike",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "When an enemy is frozen, they emit a chill to nearby enemies that deals 10-20 damage",
+      "image": "images/frozen-spike.png"
+    },
+    {
+      "id": "gemspring",
+      "name": "Gemspring",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Every 7-11 rows, spawn a Gemspring. Dealing damage to them causes them to drop an increasing amount of XP gems",
+      "image": "images/gemspring.png"
+    },
+    {
+      "id": "ghostly-corset",
+      "name": "Ghostly Corset",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls go through enemies and deal 20% bonus damage when hitting them from the side.",
+      "image": "images/ghostly-corset.png"
+    },
+    {
+      "id": "ghostly-shield",
+      "name": "Ghostly Shield",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls go through allies and heal them for 2 health.",
+      "image": "images/ghostly-shield.png"
+    },
+    {
+      "id": "golden-bull",
+      "name": "Golden Bull",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Every 7-11 rows, spawn a golden bull with 548 health on your side. Golden Bulls accrue 10 Gold per minute",
+      "image": "images/golden-bull.png"
+    },
+    {
+      "id": "goniometer",
+      "name": "Goniometer",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "A ball's first bounce deals more damage the closer it is to a perfect diagonal.",
+      "image": "images/goniometer.png"
+    },
+    {
+      "id": "hand-drill",
+      "name": "Hand Drill",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Each time a ball loops around, it deals extra damage on the next hit.",
+      "image": "images/hand-drill.png"
+    },
+    {
+      "id": "hand-fan",
+      "name": "Hand Fan",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Slow down enemies in the same column as you by 50%",
+      "image": "images/hand-fan.png"
+    },
+    {
+      "id": "hand-me-downs",
+      "name": "Hand Me Downs",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Launch baby balls in random directions with each shot.",
+      "image": "images/hand-me-downs.png"
+    },
+    {
+      "id": "hand-mirror",
+      "name": "Hand Mirror",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Projectiles have a 50% chance to reflect upon hitting you, dealing 20-40 damage if they hit an enemy",
+      "image": "images/hand-mirror.png"
+    },
+    {
+      "id": "healers-effigy",
+      "name": "Healer's Effigy",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Every 7-12 rows, spawn a stone healer with 137 health on your side, which heals you 10 health per minute when it's on the field.",
+      "image": "images/healers-effigy.png"
+    },
+    {
+      "id": "hourglass",
+      "name": "Hourglass",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls deal 150% damage but damage decays by 30% with each bounce.",
+      "image": "images/hourglass.png"
+    },
+    {
+      "id": "iron-onesie",
+      "name": "Iron Onesie",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls deal 0.8% more damage for each baby ball on the field.",
+      "image": "images/iron-onesie.png"
+    },
+    {
+      "id": "jugglers-club",
+      "name": "Juggler's Club",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Balls deal extra damage to nearby enemies when they first land.",
+      "image": "images/jugglers-club.png"
+    },
+    {
+      "id": "kiss-of-death",
+      "name": "Kiss of Death",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Charmed enemies have a 10% chance of dying after recovering.",
+      "image": "images/kiss-of-death.png"
+    },
+    {
+      "id": "kris-knife",
+      "name": "Kris Knife",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Backstabs deal bonus damage until the ball hits the back of the field.",
+      "image": "images/kris-knife.png"
+    },
+    {
+      "id": "kunai",
+      "name": "Kunai",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Balls deal bonus damage to bosses and minibosses.",
+      "image": "images/kunai.png"
+    },
+    {
+      "id": "lovers-quiver",
+      "name": "Lover's Quiver",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Projectiles have a 40% chance to heal you for 1 health instead of hurting you",
+      "image": "images/lovers-quiver.png"
+    },
+    {
+      "id": "lucky-coin",
+      "name": "Lucky Coin",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Enemies drop more gold, and you launch baby balls when picking up gold or other resources.",
+      "image": "images/lucky-coin.png"
+    },
+    {
+      "id": "magic-staff",
+      "name": "Magic Staff",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase area-of-effect damage by 20%",
+      "image": "images/magic-staff.png"
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase range at which you pick up items and catch balls",
+      "image": "images/magnet.png"
+    },
+    {
+      "id": "midnight-oil",
+      "name": "Midnight Oil",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls that hit flaming enemies light on fire and deal 10-20 bonus fire damage on the next hit",
+      "image": "images/midnight-oil.png"
+    },
+    {
+      "id": "platinum-dumbbell",
+      "name": "Platinum Dumbbell",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls deal bonus damage until they hit the back of the field.",
+      "image": "images/platinum-dumbbell.png"
+    },
+    {
+      "id": "pressure-valve",
+      "name": "Pressure Valve",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Enemies explode on death, dealing 20-30 damage to adjacent enemies",
+      "image": "images/pressure-valve.png"
+    },
+    {
+      "id": "protective-charm",
+      "name": "Protective Charm",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Gain a shield that blocks the next damage you would receive. Recharges after 60 seconds",
+      "image": "images/protective-charm.png"
+    },
+    {
+      "id": "radiant-feather",
+      "name": "Radiant Feather",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase ball launch speed by 20% but get knocked back a little each time you shoot a ball",
+      "image": "images/radiant-feather.png"
+    },
+    {
+      "id": "reachers-spear",
+      "name": "Reacher's Spear",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase crit chance to 20% when hitting enemies in the same column as you",
+      "image": "images/reachers-spear.png"
+    },
+    {
+      "id": "refracting-glass",
+      "name": "Refracting Glass",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "After a special ball reaches its target position, baby balls spawn from that position.",
+      "image": "images/refracting-glass.png"
+    },
+    {
+      "id": "rubber-headband",
+      "name": "Rubber Headband",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls start off at 70% speed but increase by 20% each bounce (max 200%)",
+      "image": "images/rubber-headband.png"
+    },
+    {
+      "id": "ruby-hilted-dagger",
+      "name": "Ruby Hilted Dagger",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase crit chance to 15% when hitting enemies in the back",
+      "image": "images/ruby-hilted-dagger.png"
+    },
+    {
+      "id": "rusted-blade",
+      "name": "Rusted Blade",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Whenever bleed is applied, extra stacks are added.",
+      "image": "images/rusted-blade.png"
+    },
+    {
+      "id": "sapphire-hilted-dagger",
+      "name": "Sapphire Hilted Dagger",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase crit chance to 30% when hitting enemies on their left side.",
+      "image": "images/sapphire-hilted-dagger.png"
+    },
+    {
+      "id": "shortbow",
+      "name": "Shortbow",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase fire rate by 15%",
+      "image": "images/shortbow.png"
+    },
+    {
+      "id": "silver-blindfold",
+      "name": "Silver Blindfold",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Increase crit chance to 20% when hitting blinded enemies.",
+      "image": "images/silver-blindfold.png"
+    },
+    {
+      "id": "silver-bullet",
+      "name": "Silver Bullet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls deal 20% bonus damage until they hit a wall",
+      "image": "images/silver-bullet.png"
+    },
+    {
+      "id": "silver-revolver",
+      "name": "Silver Revolver",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Balls pierce and deal extra damage to the first enemy they hit.",
+      "image": "images/silver-revolver.png"
+    },
+    {
+      "id": "slingshot",
+      "name": "Slingshot",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "25% chance to launch a baby ball when you pick up a gem",
+      "image": "images/slingshot.png"
+    },
+    {
+      "id": "spiked-collar",
+      "name": "Spiked Collar",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deal 30-50 to enemies the first time you get into their melee attack range",
+      "image": "images/spiked-collar.png"
+    },
+    {
+      "id": "spiked-discipline",
+      "name": "Spiked Discipline",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Each time a ball hits the bottom of the screen, it deals extra damage on the next hit.",
+      "image": "images/spiked-discipline.png"
+    },
+    {
+      "id": "steel-bulwark",
+      "name": "Steel Bulwark",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Increases shield size.",
+      "image": "images/steel-bulwark.png"
+    },
+    {
+      "id": "stone-effigy",
+      "name": "Stone Effigy",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Every 7-12 rows, spawn a stone soldier with 247 health on your side",
+      "image": "images/stone-effigy.png"
+    },
+    {
+      "id": "sword-breaker",
+      "name": "Sword Breaker",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls deal 30% damage but gain 1% damage for each enemy on the field.",
+      "image": "images/sword-breaker.png"
+    },
+    {
+      "id": "teardrop-necklace",
+      "name": "Teardrop Necklace",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Balls deal more damage when on a return trajectory.",
+      "image": "images/teardrop-necklace.png"
+    },
+    {
+      "id": "test-tube",
+      "name": "Test Tube",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Balls deal more damage the faster they move.",
+      "image": "images/test-tube.png"
+    },
+    {
+      "id": "traitors-cowl",
+      "name": "Traitor's Cowl",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Stone allies can now be damaged by your balls, but you heal by 2 when a ball hits one.",
+      "image": "images/traitors-cowl.png"
+    },
+    {
+      "id": "turret",
+      "name": "Turret",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Floats around your character and shoots a baby ball at enemies",
+      "image": "images/turret.png"
+    },
+    {
+      "id": "unkempt-cradle",
+      "name": "Unkempt Cradle",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "Shots made while characters are facing each other have a chance to shoot an extra baby ball straight forward.",
+      "image": "images/unkempt-cradle.png"
+    },
+    {
+      "id": "upturned-hatchet",
+      "name": "Upturned Hatchet",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Balls deal 80% more damage after hitting the back of the field, otherwise damage is reduced by 20%",
+      "image": "images/upturned-hatchet.png"
+    },
+    {
+      "id": "vampiric-sword",
+      "name": "Vampiric Sword",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Each kill heals you by 5, but each shot you take deals 2 damage to you",
+      "image": "images/vampiric-sword.png"
+    },
+    {
+      "id": "voodoo-doll",
+      "name": "Voodoo Doll",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Curse has a 10% chance of killing enemies.",
+      "image": "images/voodoo-doll.png"
+    },
+    {
+      "id": "wagon-wheel",
+      "name": "Wagon Wheel",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Each time a ball hits a wall, it deals 30% extra damage on the next hit",
+      "image": "images/wagon-wheel.png"
+    },
+    {
+      "id": "war-horn",
+      "name": "War Horn",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "All baby balls deal 20% more damage",
+      "image": "images/war-horn.png"
+    },
+    {
+      "id": "wrapped-explosive",
+      "name": "Wrapped Explosive",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": true,
+      "description": "The first time balls hit a wall, they explode and damage nearby enemies.",
+      "image": "images/wrapped-explosive.png"
+    },
+    {
+      "id": "wretched-onion",
+      "name": "Wretched Onion",
+      "kind": "passive",
+      "tier": "base",
+      "dlc": false,
+      "description": "Deal 6-12 per second to enemies within 2 tiles",
+      "image": "images/wretched-onion.png"
+    },
+    {
+      "id": "ardent-tire",
+      "name": "Ardent Tire",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Each bounce increases ball speed and damage.",
+      "image": "images/ardent-tire.png"
+    },
+    {
+      "id": "argent-stopwatch",
+      "name": "Argent Stopwatch",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Starts balls off at 150% damage before shaving off 30% with every bounce, so timing and positioning matter more than ever.",
+      "image": "images/argent-stopwatch.png"
+    },
+    {
+      "id": "arrow-of-fate",
+      "name": "Arrow of Fate",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Projectiles no longer hurt you. Shoot 1-2 baby balls when hit by a projectile.",
+      "image": "images/arrow-of-fate.png"
+    },
+    {
+      "id": "baby-armor",
+      "name": "Baby Armor",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Each shot launches baby balls that have the properties of the ball being shot.",
+      "image": "images/baby-armor.png"
+    },
+    {
+      "id": "blood-kunai",
+      "name": "Blood Kunai",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Balls deal a percentage of the target's current health as bonus damage.",
+      "image": "images/blood-kunai.png"
+    },
+    {
+      "id": "charged-bow",
+      "name": "Charged Bow",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Area-of-effects trigger at the nearest enemy and gain extra range, and your fire rate increases.",
+      "image": "images/charged-bow.png"
+    },
+    {
+      "id": "cornucopia",
+      "name": "Cornucopia",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Has the chance to create an additional baby ball each time one spawns.",
+      "image": "images/cornucopia.png"
+    },
+    {
+      "id": "cradle-of-filth",
+      "name": "Cradle of Filth",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Shots made while characters are facing each other have a chance to shoot an extra baby ball in a random direction.",
+      "image": "images/cradle-of-filth.png"
+    },
+    {
+      "id": "deadeyes-cross",
+      "name": "Deadeye's Cross",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Increase critical hit chance to 60%",
+      "image": "images/deadeyes-cross.png"
+    },
+    {
+      "id": "deadeyes-impaler",
+      "name": "Deadeye's Impaler",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Increase critical hit chance to 5%. Critical hits instantly kill non-boss enemies.",
+      "image": "images/deadeyes-impaler.png"
+    },
+    {
+      "id": "eldritch-dagger",
+      "name": "Eldritch Dagger",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "The first hit after hitting the right wall creates an explosion that damages nearby enemies.",
+      "image": "images/eldritch-dagger.png"
+    },
+    {
+      "id": "eyeless-spyglass",
+      "name": "Eyeless Spyglass",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Increases your crit chance while you're looking backwards.",
+      "image": "images/eyeless-spyglass.png"
+    },
+    {
+      "id": "full-metal-rapier",
+      "name": "Full Metal Rapier",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Balls deal 1% more damage for each baby ball and enemy on the field.",
+      "image": "images/full-metal-rapier.png"
+    },
+    {
+      "id": "gracious-impaler",
+      "name": "Gracious Impaler",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Critical hits have a 5% chance to instantly kill enemies",
+      "image": "images/gracious-impaler.png"
+    },
+    {
+      "id": "grotesque-artillery",
+      "name": "Grotesque Artillery",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Floats around your character and shoots a random level 1 unevolved special ball at enemies every 8.0 seconds.",
+      "image": "images/grotesque-artillery.png"
+    },
+    {
+      "id": "handheld-rupture",
+      "name": "Handheld Rupture",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Whenever a special ball warps, it emits an earthquake that damages nearby enemies. Also increases area-of-effect and status effect damage.",
+      "image": "images/handheld-rupture.png"
+    },
+    {
+      "id": "inglorious-hammer",
+      "name": "Inglorious Hammer",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "When balls hit a wall or the back of the field, they strike a random enemy for reduced bonus damage.",
+      "image": "images/inglorious-hammer.png"
+    },
+    {
+      "id": "jugglers-wheel",
+      "name": "Juggler's Wheel",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Balls deal extra damage to nearby enemies in a large area when they first land.",
+      "image": "images/jugglers-wheel.png"
+    },
+    {
+      "id": "levitating-rock",
+      "name": "Levitating Rock",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Increases area-of-effect damage (such as earthquake, laser, and lightning) and status effect damage (such as burn and poison).",
+      "image": "images/levitating-rock.png"
+    },
+    {
+      "id": "liquid-flame",
+      "name": "Liquid Flame",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Balls that hit burning enemies light on fire and deal bonus fire damage on the next hit. Orbiting balls are always on fire.",
+      "image": "images/liquid-flame.png"
+    },
+    {
+      "id": "mystic-dipper",
+      "name": "Mystic Dipper",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Your combined ball has a chance of birthing a copy of one of its components with each bounce, and area-of-effect damage increases.",
+      "image": "images/mystic-dipper.png"
+    },
+    {
+      "id": "odiferous-shell",
+      "name": "Odiferous Shell",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "When you touch enemies, they have a 50% chance of instantly dying",
+      "image": "images/odiferous-shell.png"
+    },
+    {
+      "id": "peacemaker",
+      "name": "Peacemaker",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Balls pierce and deal extra damage to the first enemy they hit.",
+      "image": "images/peacemaker.png"
+    },
+    {
+      "id": "phantom-regalia",
+      "name": "Phantom Regalia",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Balls go through enemies until they hit the back wall. Balls deal 50% more damage when going through enemies",
+      "image": "images/phantom-regalia.png"
+    },
+    {
+      "id": "reachers-drill",
+      "name": "Reacher's Drill",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "After a ball loops around, its crit chance increases.",
+      "image": "images/reachers-drill.png"
+    },
+    {
+      "id": "refracted-echo",
+      "name": "Refracted Echo",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "After a special ball reaches its target position, it has a chance to spawn a clone from that position.",
+      "image": "images/refracted-echo.png"
+    },
+    {
+      "id": "relentless-whip",
+      "name": "Relentless Whip",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Each time a special ball hits the bottom of the screen, it launches baby balls with its properties.",
+      "image": "images/relentless-whip.png"
+    },
+    {
+      "id": "remote-detonator",
+      "name": "Remote Detonator",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Enemies spawn a level 1 Bomb Ball when they die.",
+      "image": "images/remote-detonator.png"
+    },
+    {
+      "id": "sands-of-time",
+      "name": "Sands of Time",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Balls deal more damage the faster they move.",
+      "image": "images/sands-of-time.png"
+    },
+    {
+      "id": "shadow-blade",
+      "name": "Shadow Blade",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Increases crit chance when hitting enemies in the back.",
+      "image": "images/shadow-blade.png"
+    },
+    {
+      "id": "soul-reaver",
+      "name": "Soul Reaver",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Each kill heals you by 1 and you can heal past your max health at 30% efficiency",
+      "image": "images/soul-reaver.png"
+    },
+    {
+      "id": "spiked-shield",
+      "name": "Spiked Shield",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Increases shield size, and every time you bounce a special ball, a spike shoots at a random enemy.",
+      "image": "images/spiked-shield.png"
+    },
+    {
+      "id": "teardrop-dagger",
+      "name": "Teardrop Dagger",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Balls deal more damage and move faster when on a return trajectory.",
+      "image": "images/teardrop-dagger.png"
+    },
+    {
+      "id": "tilted-dagger",
+      "name": "Tilted Dagger",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "When balls hit enemies on their right side, crit chance increases and the ball bounces horizontally.",
+      "image": "images/tilted-dagger.png"
+    },
+    {
+      "id": "tormenters-mask",
+      "name": "Tormenters Mask",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Enemies have a 10% chance of dying immediately the first time they detect you",
+      "image": "images/tormenters-mask.png"
+    },
+    {
+      "id": "vampires-kiss",
+      "name": "Vampire's Kiss",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Whenever bleed is applied, extra stacks are added, and dealing bleed damage has a chance to heal you.",
+      "image": "images/vampires-kiss.png"
+    },
+    {
+      "id": "volatile-explosive",
+      "name": "Volatile Explosive",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": true,
+      "description": "Enemies create a large explosion on death that damages nearby enemies.",
+      "image": "images/volatile-explosive.png"
+    },
+    {
+      "id": "windweaver",
+      "name": "Windweaver",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Shoots a wind ball at enemies every time you pick up a gem.",
+      "image": "images/windweaver.png"
+    },
+    {
+      "id": "wings-of-the-anointed",
+      "name": "Wings of the Anointed",
+      "kind": "passive",
+      "tier": "evolved",
+      "dlc": false,
+      "description": "Balls move 40% faster and you move 20% faster. You no longer are affected by environmental hazards on the ground",
+      "image": "images/wings-of-the-anointed.png"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "vampire-lord-1",
+      "result": "vampire-lord",
+      "ingredients": [
+        "bleed",
+        "vampire"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "leech-2",
+      "result": "leech",
+      "ingredients": [
+        "bleed",
+        "brood-mother"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "virus-3",
+      "result": "virus",
+      "ingredients": [
+        "bleed",
+        "poison"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "berserk-4",
+      "result": "berserk",
+      "ingredients": [
+        "bleed",
+        "charm"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "sacrifice-5",
+      "result": "sacrifice",
+      "ingredients": [
+        "bleed",
+        "dark"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "hemorrhage-6",
+      "result": "hemorrhage",
+      "ingredients": [
+        "bleed",
+        "iron"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "heart-swallower-7",
+      "result": "heart-swallower",
+      "ingredients": [
+        "bleed",
+        "ghost"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "hemorrhage-8",
+      "result": "hemorrhage",
+      "ingredients": [
+        "bleed",
+        "flesh"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "hedgehog-9",
+      "result": "hedgehog",
+      "ingredients": [
+        "bleed",
+        "beast"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "maggot-10",
+      "result": "maggot",
+      "ingredients": [
+        "brood-mother",
+        "cell"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "spider-queen-11",
+      "result": "spider-queen",
+      "ingredients": [
+        "brood-mother",
+        "egg-sac"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "mosquito-king-12",
+      "result": "mosquito-king",
+      "ingredients": [
+        "brood-mother",
+        "vampire"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "flesh-mound-13",
+      "result": "flesh-mound",
+      "ingredients": [
+        "brood-mother",
+        "flesh"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "lightning-bug-14",
+      "result": "lightning-bug",
+      "ingredients": [
+        "brood-mother",
+        "lightning"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "water-bug-15",
+      "result": "water-bug",
+      "ingredients": [
+        "brood-mother",
+        "water"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "wolfpack-16",
+      "result": "wolfpack",
+      "ingredients": [
+        "brood-mother",
+        "beast"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "bomb-17",
+      "result": "bomb",
+      "ingredients": [
+        "burn",
+        "iron"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "magma-18",
+      "result": "magma",
+      "ingredients": [
+        "burn",
+        "earthquake"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "inferno-19",
+      "result": "inferno",
+      "ingredients": [
+        "burn",
+        "wind"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "berserk-20",
+      "result": "berserk",
+      "ingredients": [
+        "burn",
+        "charm"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "sun-21",
+      "result": "sun",
+      "ingredients": [
+        "burn",
+        "light"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "frozen-flame-22",
+      "result": "frozen-flame",
+      "ingredients": [
+        "burn",
+        "freeze"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "brimstone-23",
+      "result": "brimstone",
+      "ingredients": [
+        "burn",
+        "poison"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "banished-flame-24",
+      "result": "banished-flame",
+      "ingredients": [
+        "burn",
+        "dark"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "fireworks-25",
+      "result": "fireworks",
+      "ingredients": [
+        "burn",
+        "egg-sac"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "elemental-26",
+      "result": "elemental",
+      "ingredients": [
+        "burn",
+        "wind",
+        "freeze",
+        "earthquake"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "ash-27",
+      "result": "ash",
+      "ingredients": [
+        "burn",
+        "wood"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "steam-28",
+      "result": "steam",
+      "ingredients": [
+        "burn",
+        "water"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "overgrowth-29",
+      "result": "overgrowth",
+      "ingredients": [
+        "cell",
+        "earthquake"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "radiation-beam-30",
+      "result": "radiation-beam",
+      "ingredients": [
+        "cell",
+        {
+          "any": [
+            "laser-horizontal",
+            "laser-vertical"
+          ]
+        }
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "voluptuous-egg-sac-31",
+      "result": "voluptuous-egg-sac",
+      "ingredients": [
+        "cell",
+        "egg-sac"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "virus-32",
+      "result": "virus",
+      "ingredients": [
+        "cell",
+        "poison"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "offspring-33",
+      "result": "offspring",
+      "ingredients": [
+        "cell",
+        "flesh"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "fruit-34",
+      "result": "fruit",
+      "ingredients": [
+        "cell",
+        "wood"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "succubus-35",
+      "result": "succubus",
+      "ingredients": [
+        "charm",
+        "vampire"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "incubus-36",
+      "result": "incubus",
+      "ingredients": [
+        "charm",
+        "dark"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "lovestruck-37",
+      "result": "lovestruck",
+      "ingredients": [
+        "charm",
+        "light"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "lovestruck-38",
+      "result": "lovestruck",
+      "ingredients": [
+        "charm",
+        "lightning"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "lovestruck-39",
+      "result": "lovestruck",
+      "ingredients": [
+        "charm",
+        "time"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "siren-40",
+      "result": "siren",
+      "ingredients": [
+        "charm",
+        "water"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "vampire-lord-41",
+      "result": "vampire-lord",
+      "ingredients": [
+        "dark",
+        "vampire"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "assassin-42",
+      "result": "assassin",
+      "ingredients": [
+        "dark",
+        "iron"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "phantom-43",
+      "result": "phantom",
+      "ingredients": [
+        "dark",
+        "ghost"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "noxious-44",
+      "result": "noxious",
+      "ingredients": [
+        "dark",
+        "wind"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "flicker-45",
+      "result": "flicker",
+      "ingredients": [
+        "dark",
+        "light"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "misfortune-46",
+      "result": "misfortune",
+      "ingredients": [
+        "dark",
+        "force"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "swamp-47",
+      "result": "swamp",
+      "ingredients": [
+        "earthquake",
+        "poison"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "glacier-48",
+      "result": "glacier",
+      "ingredients": [
+        "earthquake",
+        "freeze"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "sandstorm-49",
+      "result": "sandstorm",
+      "ingredients": [
+        "earthquake",
+        "wind"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "landslide-50",
+      "result": "landslide",
+      "ingredients": [
+        "earthquake",
+        "stone"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "drill-51",
+      "result": "drill",
+      "ingredients": [
+        "earthquake",
+        "iron"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "kaiju-52",
+      "result": "kaiju",
+      "ingredients": [
+        "earthquake",
+        "beast"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "stalagmite-53",
+      "result": "stalagmite",
+      "ingredients": [
+        "earthquake",
+        "force"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "tsunami-54",
+      "result": "tsunami",
+      "ingredients": [
+        "earthquake",
+        "water"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "mosquito-swarm-55",
+      "result": "mosquito-swarm",
+      "ingredients": [
+        "egg-sac",
+        "vampire"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "shotgun-56",
+      "result": "shotgun",
+      "ingredients": [
+        "egg-sac",
+        "iron"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "catapult-57",
+      "result": "catapult",
+      "ingredients": [
+        "egg-sac",
+        "stone"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "wraith-58",
+      "result": "wraith",
+      "ingredients": [
+        "freeze",
+        "ghost"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "blizzard-59",
+      "result": "blizzard",
+      "ingredients": [
+        "freeze",
+        "lightning"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "blizzard-60",
+      "result": "blizzard",
+      "ingredients": [
+        "freeze",
+        "wind"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "freeze-ray-61",
+      "result": "freeze-ray",
+      "ingredients": [
+        "freeze",
+        {
+          "any": [
+            "laser-horizontal",
+            "laser-vertical"
+          ]
+        }
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "venom-62",
+      "result": "venom",
+      "ingredients": [
+        "freeze",
+        "poison"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "glacier-63",
+      "result": "glacier",
+      "ingredients": [
+        "freeze",
+        "stone"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "assassin-64",
+      "result": "assassin",
+      "ingredients": [
+        "ghost",
+        "iron"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "virus-65",
+      "result": "virus",
+      "ingredients": [
+        "ghost",
+        "poison"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "soul-sucker-66",
+      "result": "soul-sucker",
+      "ingredients": [
+        "ghost",
+        "vampire"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "lightning-rod-67",
+      "result": "lightning-rod",
+      "ingredients": [
+        "iron",
+        "lightning"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "steel-68",
+      "result": "steel",
+      "ingredients": [
+        "iron",
+        "stone"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "bullet-69",
+      "result": "bullet",
+      "ingredients": [
+        "iron",
+        "force"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "ironwood-70",
+      "result": "ironwood",
+      "ingredients": [
+        "iron",
+        "wood"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "holy-laser-71",
+      "result": "holy-laser",
+      "ingredients": [
+        "laser-horizontal",
+        "laser-vertical"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "laser-beam-72",
+      "result": "laser-beam",
+      "ingredients": [
+        {
+          "any": [
+            "laser-horizontal",
+            "laser-vertical"
+          ]
+        },
+        "light"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "radiation-beam-73",
+      "result": "radiation-beam",
+      "ingredients": [
+        {
+          "any": [
+            "laser-horizontal",
+            "laser-vertical"
+          ]
+        },
+        "poison"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "laser-cutter-74",
+      "result": "laser-cutter",
+      "ingredients": [
+        {
+          "any": [
+            "laser-horizontal",
+            "laser-vertical"
+          ]
+        },
+        "steel"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "flash-75",
+      "result": "flash",
+      "ingredients": [
+        "light",
+        "lightning"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "storm-76",
+      "result": "storm",
+      "ingredients": [
+        "lightning",
+        "wind"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "thunderbird-77",
+      "result": "thunderbird",
+      "ingredients": [
+        "lightning",
+        "beast"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "noxious-78",
+      "result": "noxious",
+      "ingredients": [
+        "poison",
+        "wind"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "ivy-79",
+      "result": "ivy",
+      "ingredients": [
+        "poison",
+        "wood"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "zombie-80",
+      "result": "zombie",
+      "ingredients": [
+        "vampire",
+        "flesh"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "werewolf-81",
+      "result": "werewolf",
+      "ingredients": [
+        "vampire",
+        "beast"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "sandstorm-82",
+      "result": "sandstorm",
+      "ingredients": [
+        "wind",
+        "stone"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "gale-83",
+      "result": "gale",
+      "ingredients": [
+        "wind",
+        "force"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "brimstone-84",
+      "result": "brimstone",
+      "ingredients": [
+        "stone",
+        "burn"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "petrify-85",
+      "result": "petrify",
+      "ingredients": [
+        "stone",
+        "flesh"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "inferno-86",
+      "result": "inferno",
+      "ingredients": [
+        "time",
+        "burn"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "black-hole-87",
+      "result": "black-hole",
+      "ingredients": [
+        "time",
+        "sun"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "warp-88",
+      "result": "warp",
+      "ingredients": [
+        "time",
+        "light"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "erosion-89",
+      "result": "erosion",
+      "ingredients": [
+        "time",
+        "wind"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "timestop-90",
+      "result": "timestop",
+      "ingredients": [
+        "time",
+        "freeze"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "time-bomb-91",
+      "result": "time-bomb",
+      "ingredients": [
+        "time",
+        "bomb"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "sniper-92",
+      "result": "sniper",
+      "ingredients": [
+        "assassin",
+        "shotgun"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "reaper-93",
+      "result": "reaper",
+      "ingredients": [
+        "soul-sucker",
+        "heart-swallower"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "x-ray-94",
+      "result": "x-ray",
+      "ingredients": [
+        "holy-laser",
+        "laser-beam"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "tumor-95",
+      "result": "tumor",
+      "ingredients": [
+        "flesh",
+        "radiation-beam"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "waterfall-96",
+      "result": "waterfall",
+      "ingredients": [
+        "force",
+        "water"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "mudslide-97",
+      "result": "mudslide",
+      "ingredients": [
+        "water",
+        "landslide"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "rot-98",
+      "result": "rot",
+      "ingredients": [
+        "water",
+        "wood"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "armageddon-99",
+      "result": "armageddon",
+      "ingredients": [
+        "inferno",
+        "storm"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "mosquito-kingdom-100",
+      "result": "mosquito-kingdom",
+      "ingredients": [
+        "mosquito-king",
+        "mosquito-swarm"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "satan-101",
+      "result": "satan",
+      "ingredients": [
+        "succubus",
+        "incubus"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "nosferatu-102",
+      "result": "nosferatu",
+      "ingredients": [
+        "vampire-lord",
+        "spider-queen",
+        "mosquito-king"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "black-hole-103",
+      "result": "black-hole",
+      "ingredients": [
+        "dark",
+        "sun"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "nuclear-bomb-104",
+      "result": "nuclear-bomb",
+      "ingredients": [
+        "poison",
+        "bomb"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "banshee-105",
+      "result": "banshee",
+      "ingredients": [
+        "phantom",
+        "wraith"
+      ],
+      "kind": "ball",
+      "dlc": false
+    },
+    {
+      "id": "cornucopia-106",
+      "result": "cornucopia",
+      "ingredients": [
+        "baby-rattle",
+        "war-horn"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "deadeyes-cross-107",
+      "result": "deadeyes-cross",
+      "ingredients": [
+        "diamond-hilted-dagger",
+        "emerald-hilted-dagger",
+        "ruby-hilted-dagger",
+        "sapphire-hilted-dagger"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "gracious-impaler-108",
+      "result": "gracious-impaler",
+      "ingredients": [
+        "deadeyes-amulet",
+        "reachers-spear"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "odiferous-shell-109",
+      "result": "odiferous-shell",
+      "ingredients": [
+        "breastplate",
+        "wretched-onion"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "phantom-regalia-110",
+      "result": "phantom-regalia",
+      "ingredients": [
+        "ethereal-cloak",
+        "ghostly-corset"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "soul-reaver-111",
+      "result": "soul-reaver",
+      "ingredients": [
+        "everflowing-goblet",
+        "vampiric-sword"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "tormenters-mask-112",
+      "result": "tormenters-mask",
+      "ingredients": [
+        "crown-of-thorns",
+        "spiked-collar"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "wings-of-the-anointed-113",
+      "result": "wings-of-the-anointed",
+      "ingredients": [
+        "fleet-feet",
+        "radiant-feather"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "deadeyes-impaler-114",
+      "result": "deadeyes-impaler",
+      "ingredients": [
+        "deadeyes-cross",
+        "gracious-impaler"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "grotesque-artillery-115",
+      "result": "grotesque-artillery",
+      "ingredients": [
+        "hand-fan",
+        "turret"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "full-metal-rapier-116",
+      "result": "full-metal-rapier",
+      "ingredients": [
+        "iron-onesie",
+        "sword-breaker"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "arrow-of-fate-117",
+      "result": "arrow-of-fate",
+      "ingredients": [
+        "hand-mirror",
+        "lovers-quiver"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "argent-stopwatch-118",
+      "result": "argent-stopwatch",
+      "ingredients": [
+        "hourglass",
+        "silver-bullet"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "inglorious-hammer-119",
+      "result": "inglorious-hammer",
+      "ingredients": [
+        "platinum-dumbbell",
+        "upturned-hatchet"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "remote-detonator-120",
+      "result": "remote-detonator",
+      "ingredients": [
+        "pressure-valve",
+        "magnet"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "ardent-tire-121",
+      "result": "ardent-tire",
+      "ingredients": [
+        "rubber-headband",
+        "wagon-wheel"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "windweaver-122",
+      "result": "windweaver",
+      "ingredients": [
+        "bottled-tornado",
+        "slingshot"
+      ],
+      "kind": "passive",
+      "dlc": false
+    },
+    {
+      "id": "baby-armor-123",
+      "result": "baby-armor",
+      "ingredients": [
+        "hand-me-downs",
+        "iron-onesie"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "blood-kunai-124",
+      "result": "blood-kunai",
+      "ingredients": [
+        "kunai",
+        "everflowing-goblet"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "charged-bow-125",
+      "result": "charged-bow",
+      "ingredients": [
+        "charged-bracelet",
+        "shortbow"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "cradle-of-filth-126",
+      "result": "cradle-of-filth",
+      "ingredients": [
+        "unkempt-cradle",
+        "baby-rattle"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "eldritch-dagger-127",
+      "result": "eldritch-dagger",
+      "ingredients": [
+        "eldritch-gauntlet",
+        "diamond-hilted-dagger"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "eyeless-spyglass-128",
+      "result": "eyeless-spyglass",
+      "ingredients": [
+        "bent-spyglass",
+        "silver-blindfold"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "handheld-rupture-129",
+      "result": "handheld-rupture",
+      "ingredients": [
+        "cracked-cinderblock",
+        "fractured-boulder"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "jugglers-wheel-130",
+      "result": "jugglers-wheel",
+      "ingredients": [
+        "jugglers-club",
+        "wagon-wheel"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "levitating-rock-131",
+      "result": "levitating-rock",
+      "ingredients": [
+        "fractured-boulder",
+        "magic-staff"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "liquid-flame-132",
+      "result": "liquid-flame",
+      "ingredients": [
+        "crystal-decanter",
+        "midnight-oil"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "mystic-dipper-133",
+      "result": "mystic-dipper",
+      "ingredients": [
+        "ancient-ladle",
+        "magic-staff"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "peacemaker-134",
+      "result": "peacemaker",
+      "ingredients": [
+        "silver-revolver",
+        "silver-bullet"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "reachers-drill-135",
+      "result": "reachers-drill",
+      "ingredients": [
+        "hand-drill",
+        "reachers-spear"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "refracted-echo-136",
+      "result": "refracted-echo",
+      "ingredients": [
+        "refracting-glass",
+        "dynamite"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "relentless-whip-137",
+      "result": "relentless-whip",
+      "ingredients": [
+        "spiked-discipline",
+        "bottled-tornado"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "sands-of-time-138",
+      "result": "sands-of-time",
+      "ingredients": [
+        "test-tube",
+        "hourglass"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "shadow-blade-139",
+      "result": "shadow-blade",
+      "ingredients": [
+        "kris-knife",
+        "ruby-hilted-dagger"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "spiked-shield-140",
+      "result": "spiked-shield",
+      "ingredients": [
+        "steel-bulwark",
+        "spiked-collar"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "teardrop-dagger-141",
+      "result": "teardrop-dagger",
+      "ingredients": [
+        "teardrop-necklace",
+        "sapphire-hilted-dagger"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "tilted-dagger-142",
+      "result": "tilted-dagger",
+      "ingredients": [
+        "goniometer",
+        "emerald-hilted-dagger"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "vampires-kiss-143",
+      "result": "vampires-kiss",
+      "ingredients": [
+        "rusted-blade",
+        "vampiric-sword"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "volatile-explosive-144",
+      "result": "volatile-explosive",
+      "ingredients": [
+        "wrapped-explosive",
+        "pressure-valve"
+      ],
+      "kind": "passive",
+      "dlc": true
+    },
+    {
+      "id": "storm-145",
+      "result": "storm",
+      "ingredients": [
+        "water",
+        "lightning"
+      ],
+      "kind": "ball",
+      "dlc": true
+    },
+    {
+      "id": "mudslide-146",
+      "result": "mudslide",
+      "ingredients": [
+        "water",
+        "sandstorm"
+      ],
+      "kind": "ball",
+      "dlc": true
+    }
+  ],
+  "dropped": []
+}

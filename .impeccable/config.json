@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "repeated-container-text",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-13T20:42:55.477Z",
+        "reason": "Agent: the app shell is one div, so page names and per-pane Fold buttons look repeated. They are separate controls, not one status copied into a card."
+      }
+    ]
+  }
+}

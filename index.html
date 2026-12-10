@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pit X Book</title>
+  <link rel="icon" href="pitbook.svg">
+  <link rel="stylesheet" href="app.css?v=54">
+</head>
+<body>
+  <div class="app is-home">
+    <header class="top">
+      <div class="modes" role="group" aria-label="Page">
+        <button type="button" class="filter mode" data-view="home" aria-pressed="true">Home</button>
+        <button type="button" class="filter mode" data-view="lookup" aria-pressed="false">Ball Pit</button>
+        <button type="button" class="filter mode" data-view="run" aria-pressed="false">In the Pit</button>
+        <button type="button" class="filter mode" data-view="cast" aria-pressed="false">Roster</button>
+      </div>
+      <form id="search-form" role="search">
+        <label class="sr" for="q">Find a ball or passive</label>
+        <input id="q" type="search" placeholder="Type a ball" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </form>
+      <div class="controls">
+        <div class="filters" role="group" aria-label="Show">
+          <button type="button" class="filter chip" data-filter="all" aria-pressed="false">All</button>
+          <button type="button" class="filter chip" data-filter="balls" aria-pressed="true">Balls</button>
+          <button type="button" class="filter chip" data-filter="passives" aria-pressed="false">Passives</button>
+        </div>
+        <button type="button" id="hide-risen" class="chip" aria-pressed="false">Hide Risen</button>
+        <label class="chip-label" for="rank">Rank</label>
+        <select id="rank" class="chip">
+          <option value="all">All ranks</option>
+          <option value="base">Base</option>
+          <option value="evolved">Evolved</option>
+          <option value="deep">Top line</option>
+        </select>
+        <span class="chip-row wiki-sort" role="group" aria-label="Wiki sort">
+          <span class="chip-label">Sort</span>
+          <button type="button" class="chip" data-shelf-sort="game" aria-pressed="true">Game</button>
+          <button type="button" class="chip" data-shelf-sort="az" aria-pressed="false">A to Z</button>
+        </span>
+        <span id="count" class="count" aria-live="polite"></span>
+        <button type="button" id="help-open" class="chip">Help</button>
+        <span class="chip-row" role="group" aria-label="Text size">
+          <span class="chip-label">Text</span>
+          <button type="button" class="chip size" data-text="compact">Compact</button>
+          <button type="button" class="chip size" data-text="game">Game</button>
+          <button type="button" class="chip size" data-text="large">Large</button>
+        </span>
+      </div>
+    </header>
+
+    <section id="home">
+      <div class="gilt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="pit-lane" aria-hidden="true">
+        <img class="fly" src="images/bleed.png" alt="" style="left: 22%; top: 18%">
+        <img class="fly" src="images/burn.png" alt="" style="left: 68%; top: 28%">
+        <img class="fly" src="images/iron.png" alt="" style="left: 40%; top: 62%">
+        <img class="fly" src="images/ghost.png" alt="" style="left: 74%; top: 70%">
+      </div>
+      <img class="home-logo" src="images/logo-pit.png" alt="BALL x PIT">
+      <p class="home-ver">Pit X Book 1.5</p>
+      <div class="doors">
+        <button type="button" class="door" data-view="lookup">
+          <span class="door-name">Ball Pit</span>
+          <span class="door-line">Look up a ball or a passive.</span>
+        </button>
+        <button type="button" class="door" data-view="run">
+          <span class="door-name">In the Pit</span>
+          <span class="door-line">What you are holding, and what you can make.</span>
+        </button>
+        <button type="button" class="door" data-view="cast">
+          <span class="door-name">Roster</span>
+          <span class="door-line">Who they are, and who they can run with.</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="stage">
+      <div id="shelf-wrap" class="split-pane">
+        <div id="shelf" role="listbox" aria-label="Balls and passives"></div>
+      </div>
+      <div class="gutter" data-gutter="lookup" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize lookup"></div>
+      <aside id="bench" class="split-pane" aria-live="polite"></aside>
+    </div>
+
+    <div id="pit" hidden>
+      <aside id="pit-pick" class="pit-pane" data-pane="pick">
+        <div class="pit-head">
+          <h2 class="pit-title">Mark What You Have</h2>
+          <button type="button" class="pane-fold chip" data-fold="pick" aria-expanded="true">Fold</button>
+        </div>
+        <div class="chip-row" role="group" aria-label="Sort">
+          <span class="chip-label">Sort</span>
+          <button type="button" class="chip" data-pit-sort="game" aria-pressed="true">Game</button>
+          <button type="button" class="chip" data-pit-sort="az" aria-pressed="false">A to Z</button>
+          <label class="chip-label" for="pit-rank">Rank</label>
+          <select id="pit-rank" class="chip">
+            <option value="all">All ranks</option>
+            <option value="base">Base</option>
+            <option value="evolved">Evolved</option>
+            <option value="deep">Top line</option>
+          </select>
+        </div>
+        <div class="pane-body" id="pit-shelf"></div>
+      </aside>
+      <div class="gutter" data-gutter="a" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize mark and slots"></div>
+      <section id="pit-hand" class="pit-pane" data-pane="hand">
+        <div class="pit-head">
+          <h2 class="pit-title">In the Pit</h2>
+          <button type="button" id="pit-clear" class="chip danger">Clear</button>
+          <button type="button" class="pane-fold chip" data-fold="hand" aria-expanded="true">Fold</button>
+        </div>
+        <div class="pane-body hand-body">
+          <div class="loadout-row">
+            <label class="chip-label" for="loadout">Character</label>
+            <select id="loadout" class="chip" aria-label="Character slots">
+              <option value="standard">Standard</option>
+              <option value="ballbearer">Ball Bearer</option>
+              <option value="hoary">Hoary Hoarder</option>
+            </select>
+            <span class="loadout-line" id="loadout-line">Five ball slots. Five passive slots.</span>
+          </div>
+          <div id="pit-slots"></div>
+          <div id="pit-plaque" class="pit-plaque"><p class="plaque-wait">Click a picture to read it. Drop one ball on another and they become one slot.</p></div>
+        </div>
+      </section>
+      <div class="gutter" data-gutter="b" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize slots and makes"></div>
+      <section id="pit-options" class="pit-pane" data-pane="make">
+        <div class="pit-head make-head">
+          <h2 class="pit-title">You Can Make</h2>
+          <button type="button" class="pane-fold chip" data-fold="make" aria-expanded="true">Fold</button>
+          <span class="view-set" role="group" aria-label="View">
+            <span class="chip-label">View</span>
+            <button type="button" class="chip view-chip" data-make-view="split" aria-pressed="true">Split</button>
+            <button type="button" class="chip view-chip" data-make-view="one" aria-pressed="false">One</button>
+          </span>
+        </div>
+        <div class="make-bar">
+          <p class="make-note">Green is ready. Drop one ball on another to fuse them.</p>
+          <span class="kind-set" id="make-kind" hidden>
+            <span class="chip-label">Show</span>
+            <button type="button" class="chip kind-chip" data-make-kind="ball" aria-pressed="true">Balls</button>
+            <button type="button" class="chip kind-chip" data-make-kind="passive" aria-pressed="false">Passives</button>
+          </span>
+        </div>
+        <div class="pane-body" id="pit-board"></div>
+      </section>
+    </div>
+
+    <div id="cast" hidden>
+      <div id="cast-roster" class="pit-pane split-pane"></div>
+      <div class="gutter" data-gutter="cast" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize characters"></div>
+      <aside id="cast-sheet" class="pit-pane split-pane"></aside>
+    </div>
+
+    <footer id="tray">
+      <div class="tray-row">
+        <span class="tray-label" id="tray-label">In the Pit</span>
+        <div id="held" class="tray-wells"></div>
+        <button type="button" id="clear-run" class="text-toggle">Clear</button>
+      </div>
+      <div class="tray-row" id="ready-row" hidden>
+        <span class="tray-label">Ready</span>
+        <div id="ready" class="tray-wells"></div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="drop-ask" class="drop-ask" hidden role="dialog" aria-modal="true" aria-labelledby="drop-ask-title">
+    <div class="drop-ask-sheet">
+      <h2 id="drop-ask-title">Confirm</h2>
+      <p id="drop-ask-line"></p>
+      <div class="drop-ask-actions">
+        <button type="button" data-ask="fuse">Fusion</button>
+        <button type="button" data-ask="swap">Swap</button>
+        <button type="button" data-ask="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="help" class="help" hidden>
+    <div class="help-sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="help-top">
+        <h2 id="help-title">Help</h2>
+        <button type="button" id="help-close" class="chip">Close</button>
+      </div>
+      <div class="help-tabs" role="tablist">
+        <button type="button" class="chip" data-help="home" aria-pressed="true">Home</button>
+        <button type="button" class="chip" data-help="pit">Ball Pit</button>
+        <button type="button" class="chip" data-help="run">In the Pit</button>
+        <button type="button" class="chip" data-help="roster">Roster</button>
+        <button type="button" class="chip" data-help="keys">Keys</button>
+      </div>
+      <div class="help-page on" data-help-page="home">
+        <p>The program opens here every time. Anything left in the slots stays until you hit Clear.</p>
+        <h3>Ball Pit</h3>
+        <p>Look up a ball or a passive. Read what it does, and what it is made from.</p>
+        <h3>In the Pit</h3>
+        <p>The run you are in. Five ball slots, five passive slots, and what you can make from them.</p>
+        <h3>Roster</h3>
+        <p>The characters. What they do, the ball they start with, and who they can run with.</p>
+      </div>
+      <div class="help-page" data-help-page="pit" hidden>
+        <p>Type a name, or use the filters. All, Balls, and Passives pick the kind. Hide Risen takes the DLC set off the list.</p>
+        <h3>Rank</h3>
+        <p>Base is what you start with. Evolved is the first fusion, both pieces base. Top line already needs an evolution. Nosferatu, Satan, Armageddon, and that short list.</p>
+        <h3>Sort</h3>
+        <p>Game is the common balls toward the special ones. A to Z is alphabetical.</p>
+        <h3>Reading one</h3>
+        <p>Click a name. The portrait is the ball you clicked. Under it, the line reads left to right. Green means that piece is in this run. Rose means it is not. This is the ball above. Makes is what the pair turns into. A top-line ball lists every step, in order, under the description.</p>
+        <p>Level each piece to 3, then take it at a Fusion Reactor. Named evolutions are listed here. A free fusion, two balls with no evolution together, shows up in the pit.</p>
+      </div>
+      <div class="help-page" data-help-page="run" hidden>
+        <h3>Mark What You Have</h3>
+        <p>Click a picture to add it. Five balls, five passives. A top-line picture does not take a slot. It opens the steps in the blue box. Shift-click adds it, if you already fused it. Sort and Rank sit under the title. Game is the old order. A to Z is the alphabetical one.</p>
+        <h3>In the Pit</h3>
+        <p>One click on a slot reads that ball in the blue box. Double-click drops it. Clear wipes the run. The slots stay filled when you go Home.</p>
+        <h3>You Can Make</h3>
+        <p>View sits on the title line. Split shows balls and passives together. One fills the pane with a single list. Show, under the title, switches Balls and Passives. Those two switches are different colors on purpose.</p>
+        <p>A green card is ready. Drag it onto a slot of the same kind. Both pieces leave. The result stays. A green border means you have that piece. A rose border means you still need it.</p>
+        <p>The blue box under the slots is the description. Click a card, a slot, or a picture on the left, and it lands there. A top-line ball lists every step, with the pictures, in that box. You Can Make also lists the top-line balls you have already started, and the pieces still missing. Reach is whether the pair fits the slots, not how often it drops.</p>
+        <h3>Fuse</h3>
+        <p>Drop one ball on another in the slots. A window asks if that is a fusion or a swap. Cancel, or Escape, leaves them where they are. A fused ball cannot fuse again. Double-click it to split it in this book. The game does not split it.</p>
+        <h3>Character</h3>
+        <p>Standard is five and five. Ball Bearer is all balls, no passives. Hoary Hoarder is two balls, and the rest of the slots are passive. Balls that do not fit wait under the slots. Switch back and they return if a slot is open.</p>
+        <h3>Fold</h3>
+        <p>Fold collapses that pane to a strip. Open is at the top of the strip.</p>
+      </div>
+      <div class="help-page" data-help-page="roster" hidden>
+        <p>Click a portrait to open the sheet. Shift-click a portrait to test them as the second character.</p>
+        <p>A refused pairing is listed only where a page says so. The Itchy Finger cannot take The Tactician. The False Messiah cannot be the second character unless the Twitch vote is on.</p>
+        <p>Guides pair this with is a recommendation. It is not a rule about who the game allows.</p>
+      </div>
+      <div class="help-page" data-help-page="keys" hidden>
+        <ul class="keys">
+          <li><kbd>/</kbd> Find</li>
+          <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Move</li>
+          <li><kbd>Enter</kbd> Open</li>
+          <li><kbd>H</kbd> or <kbd>Space</kbd> Add to this run</li>
+          <li><kbd>Shift</kbd> click Add, or set the second character</li>
+          <li><kbd>Backspace</kbd> Drop the open ball, if the search is empty</li>
+          <li><kbd>Esc</kbd> Clear the search, then close</li>
+          <li><kbd>1</kbd> All <kbd>2</kbd> Balls <kbd>3</kbd> Passives</li>
+          <li><kbd>?</kbd> This help</li>
+        </ul>
+      </div>
+      <p class="help-note" id="dropped-note"></p>
+    </div>
+  </div>
+
+  <script src="catalog.js?v=16"></script>
+  <script src="characters.js?v=13"></script>
+  <script src="text.js?v=2"></script>
+  <script src="store.js?v=1"></script>
+  <script src="app.js?v=54"></script>
+</body>
+</html>
