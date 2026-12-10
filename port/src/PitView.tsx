@@ -19,7 +19,7 @@ import {
   pairedHeld,
   reachLine,
   sentence,
-  stepList,
+  stepPieces,
   tokenLabel,
 } from "./run";
 import type { Fusion } from "./run";
@@ -54,7 +54,7 @@ function haveWord(token: Ingredient, held: string[]): string {
   return satisfied(token, held) ? "Have" : "Need";
 }
 
-function Plaque({ focus, held, fusions }: { focus: string | null; held: string[]; fusions: Fusion[] }) {
+function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: string[]; fusions: Fusion[]; onPick: (id: string) => void }) {
   if (!focus) return <p>Click a picture to read it. Drop one ball on another and they become one slot.</p>;
   const fuse = fusions.find((entry) => entry.id === focus);
   if (fuse) {
@@ -80,14 +80,27 @@ function Plaque({ focus, held, fusions }: { focus: string | null; held: string[]
       <p>{sentence(item.description)}</p>
       {depthOf(item.id) >= 2 ? (
         <ol>
-          {stepList(item.id).map((name, index) => (
-            <li key={`${item.id}-${index}`}>{name}</li>
+          {stepPieces(item.id).map((piece, index) => (
+            <li key={`${item.id}-${index}`}>
+              <button type="button" data-step={piece.id} onClick={() => onPick(piece.id)}>{piece.name}</button>
+            </li>
           ))}
         </ol>
       ) : null}
       {recipes.map((recipe) => (
         <p key={recipe.id}>
-          {recipe.ingredients.map((token) => `${tokenLabel(token)} ${haveWord(token, held)}`).join(", ")}
+          {recipe.ingredients.map((token, index) => {
+            const pieceId = typeof token === "string" ? token : token.any[0] ?? "";
+            const piece = catalog.items.find((entry) => entry.id === pieceId);
+            const src = picture(piece?.image ?? "");
+            return (
+              <button key={`${recipe.id}-${index}`} type="button" data-step={pieceId} onClick={() => { if (pieceId) onPick(pieceId); }}>
+                {src ? <img src={src} alt="" /> : null}
+                {tokenLabel(token)} {haveWord(token, held)}
+                <span>{sentence(piece?.description ?? "")}</span>
+              </button>
+            );
+          })}
         </p>
       ))}
       {recipes.length === 0 && used.length > 0 ? <p>Becomes {used.map((recipe) => displayName(recipe.result)).join(", ")}.</p> : null}
@@ -262,7 +275,7 @@ export function PitView() {
           key={recipe.id}
           type="button"
           className="make-card"
-          onClick={() => setRunFocus(recipe.result)}
+          onClick={() => setRunFocus(runFocus === recipe.result ? null : recipe.result)}
           onPointerDown={(event) => beginDrag(event, recipe.result)}
           onMouseDown={(event) => beginDrag(event, recipe.result)}
         >
@@ -395,7 +408,7 @@ export function PitView() {
               </div>
             ) : null}
             {slotNote ? <p className="slot-note">{slotNote}</p> : null}
-            <Plaque focus={runFocus} held={held} fusions={fusions} />
+            <Plaque focus={runFocus} held={held} fusions={fusions} onPick={setRunFocus} />
             <div>
               {held.map((id) => (
                 <button key={id} type="button" aria-pressed={fuseFrom === id} onClick={() => pickFuse(id)}>Fuse {displayName(id)}</button>
@@ -432,7 +445,7 @@ export function PitView() {
             <p>More than one fusion. Click one. The steps open in the blue box.</p>
             <div>
               {further.filter((entry) => makeView === "split" || entry.item.kind === makeKind).map((entry) => (
-                <button key={entry.item.id} type="button" onClick={() => setRunFocus(entry.item.id)}>
+                <button key={entry.item.id} type="button" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
                   {displayName(entry.item.id)} {!entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`}
                 </button>
               ))}
