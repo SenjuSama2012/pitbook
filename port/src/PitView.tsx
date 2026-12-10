@@ -326,6 +326,14 @@ export function PitView() {
   }
 
   function makeColumn(kind: "ball" | "passive", title: string) {
+    if (slotCap(loadout, kind) === 0) {
+      return (
+        <div className="make-col" key={kind}>
+          <h3>{title}</h3>
+          <p>{kind === "ball" ? "This character has no ball slots." : "This character has no passive slots."}</p>
+        </div>
+      );
+    }
     const readyHere = readyRecipes.filter((recipe) => recipe.kind === kind);
     const awayHere = away.filter((recipe) => recipe.kind === kind);
     const deepHere = further.filter((entry) => entry.item.kind === kind);
