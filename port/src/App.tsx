@@ -233,7 +233,7 @@ function Page() {
   }
 
   return (
-    <div className={`book${view === "run" ? " is-run" : ""}${view === "home" ? " is-home" : ""}${view === "settings" ? " is-settings" : ""}${view === "cast" ? " is-cast" : ""}`}>
+    <div className={`book${view === "run" ? " is-run" : ""}${view === "lookup" ? " is-lookup" : ""}${view === "home" ? " is-home" : ""}${view === "settings" ? " is-settings" : ""}${view === "cast" ? " is-cast" : ""}`}>
       <header className="top">
         <div className="modes" role="group" aria-label="Page">
           {modes.map((mode) => (

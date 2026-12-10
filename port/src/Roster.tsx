@@ -99,7 +99,7 @@ export function Roster() {
   }
 
   return (
-    <div className="font-['Atkinson']">
+    <div className="roster font-['Atkinson']">
       <div className="roster-columns">
         <div className="roster-pane" data-roster style={{ width: rosterPx, flex: `0 0 ${rosterPx}px` }}>
           <ul className="roster-grid">

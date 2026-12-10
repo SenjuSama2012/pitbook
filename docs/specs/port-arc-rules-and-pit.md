@@ -84,5 +84,6 @@ Standard slots are five columns. Balls and passives each show two filled slots a
 The roster count stays visible at 31. Ball Pit shows 114. Home keeps the count hidden.
 Dropping Bleed on Burn focuses Fuse. Escape closes the dialog and leaves both balls in their slots.
 The pit list scrolls inside the page. The pick pane is 408 pixels tall and still contains Zombie. The tray starts where the columns end.
+Ball Pit and the roster scroll inside the page too. Each list is 459 pixels tall and ends where the tray starts. Zombie and Wallbreaker are still in those lists.
 
 The update host URL and the minisign public key are still missing.
