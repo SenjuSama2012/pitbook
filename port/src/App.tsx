@@ -242,7 +242,7 @@ function Page() {
       <header className="top">
         <div className="modes" role="group" aria-label="Page">
           {modes.map((mode) => (
-            <button key={mode.view} type="button" aria-pressed={view === mode.view} onClick={() => { setView(mode.view); if (mode.view !== "home" && mode.view !== "settings") focusSearch(); }}>
+            <button key={mode.view} type="button" className="mode" aria-pressed={view === mode.view} onClick={() => { setView(mode.view); if (mode.view !== "home" && mode.view !== "settings") focusSearch(); }}>
               {mode.label}
             </button>
           ))}
