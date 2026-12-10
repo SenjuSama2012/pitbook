@@ -3,6 +3,10 @@ import { BookStateProvider, useBookState } from "./bookState";
 import type { BookView } from "./bookState";
 import { HomeBanner } from "./HomeBanner";
 import { Shelf } from "./Shelf";
+import { Lookup } from "./Lookup";
+import { PitView } from "./PitView";
+import { Roster } from "./Roster";
+import { HelpDialog, TextSize } from "./Help";
 
 const flies = [
   { id: "bleed", left: "22%", top: "18%" },
@@ -19,7 +23,7 @@ const doors: { view: BookView; name: string; line: string }[] = [
 ];
 
 function Page() {
-  const { view, updateStatus, checkForUpdate } = useBookState();
+  const { view, updateStatus, checkForUpdate, setHelpOpen } = useBookState();
 
   return (
     <div className="min-h-screen bg-[#1a1216] text-[#fff1ff]">
@@ -28,8 +32,15 @@ function Page() {
       <p className="whitespace-normal break-words" style={{ fontFamily: "Silkscreen", fontWeight: 400 }}>Silkscreen</p>
       <p className="whitespace-normal break-words" style={{ fontFamily: "Atkinson", fontWeight: 400 }}>Atkinson</p>
       <p className="whitespace-normal break-words" style={{ fontFamily: "Atkinson", fontWeight: 700 }}>Atkinson Bold</p>
+      <TextSize />
+      <button type="button" onClick={() => setHelpOpen(true)}>
+        Help
+      </button>
       <HomeBanner logoAlt="BALL x PIT" flies={flies} doors={doors} />
       <Shelf />
+      {view === "lookup" ? <Lookup /> : null}
+      {view === "run" ? <PitView /> : null}
+      {view === "cast" ? <Roster /> : null}
       <p className="font-['Atkinson']">View: {view}</p>
       {view === "settings" ? (
         <>
@@ -39,6 +50,7 @@ function Page() {
           </button>
         </>
       ) : null}
+      <HelpDialog />
     </div>
   );
 }

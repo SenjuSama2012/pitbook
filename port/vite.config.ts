@@ -11,6 +11,9 @@ declare global {
 
 const portDir = import.meta.dirname;
 const fontsDir = path.resolve(portDir, "../fonts");
+const catalogFile = path.resolve(portDir, "../catalog.js");
+const charactersFile = path.resolve(portDir, "../characters.js");
+const bookFile = path.resolve(portDir, "../src/book_logic.ts");
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -22,7 +25,7 @@ export default defineConfig({
     cors: false,
     fs: {
       strict: true,
-      allow: [portDir, fontsDir],
+      allow: [portDir, fontsDir, catalogFile, charactersFile, bookFile],
     },
     watch: {
       ignored: ["**/src-tauri/**"],
