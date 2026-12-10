@@ -521,9 +521,15 @@ export function PitView() {
               <div>
                 <h3>Doesn't fit</h3>
                 <p>This character has no room. Switch back and they return if a slot is open.</p>
-                {parked.map((id) => (
-                  <button key={id} type="button" onClick={() => restoreParked(id)}>{displayName(id)}</button>
-                ))}
+                {parked.map((id) => {
+                  const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");
+                  return (
+                    <button key={id} type="button" onClick={() => restoreParked(id)}>
+                      {src ? <img src={src} alt="" /> : null}
+                      {displayName(id)}
+                    </button>
+                  );
+                })}
               </div>
             ) : null}
             {slotNote ? <p className="slot-note">{slotNote}</p> : null}

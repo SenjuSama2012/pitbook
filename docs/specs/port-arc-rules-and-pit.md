@@ -30,5 +30,6 @@ With Bleed held, the Reaper card shows pictures, and the first one is the Ghost 
 An empty run says Mark what you are holding. and Passives show up here.
 Ballbearer replaces the passive column with This character has no passive slots.
 Force has no written effect, so the bench and the plaque say The pages list the recipe, not a separate effect.
+Ballbearer parks Archer's Effigy under Doesn't fit, with its picture. Standard puts that passive back in a slot.
 
 The update host URL and the minisign public key are still missing.
