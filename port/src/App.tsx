@@ -282,8 +282,8 @@ function Page() {
             <button type="button" aria-pressed={shelfSort === "game"} onClick={() => setShelfSort("game")}>Game</button>
             <button type="button" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
           </span>
-          <span className="count">{count}</span>
           </div>
+          <span className="count" aria-live="polite">{count}</span>
           <button ref={helpButton} type="button" onClick={() => { setHelpTab(helpTabForView()); setHelpOpen(true); }}>Help</button>
           <TextSize />
         </div>
