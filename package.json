@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "check": "tsc --noEmit && tsc -p tsconfig.emit.json --noEmit && node tools/check_seams.mjs && node tools/check_data_shape.mjs && node tools/test_update_report.mjs && node tools/test_book_logic.mjs && python3 tools/test_book_server.py",
+    "check": "bun ./node_modules/typescript/bin/tsc --noEmit && bun ./node_modules/typescript/bin/tsc -p tsconfig.emit.json --noEmit && bun tools/check_seams.mjs && bun tools/check_data_shape.mjs && bun tools/test_update_report.mjs && bun tools/test_book_logic.mjs && python3 tools/test_book_server.py",
     "emit": "bun ./node_modules/typescript/bin/tsc -p tsconfig.emit.json && bun tools/emit_scripts.ts"
   },
   "devDependencies": {
