@@ -249,7 +249,7 @@ function Page() {
         </div>
         <form role="search" onSubmit={submitSearch}>
           <label>
-            Find a ball or passive
+            <span className="sr">Find a ball or passive</span>
             <input
               id="book-search"
               type="search"
@@ -268,14 +268,14 @@ function Page() {
         <div className="controls">
           <div className="filters">
           <div className="show-set" role="group" aria-label="Show">
-          <button type="button" aria-pressed={filter === "all"} onClick={() => { setFilter("all"); focusSearch(); }}>All</button>
-          <button type="button" aria-pressed={filter === "balls"} onClick={() => { setFilter("balls"); focusSearch(); }}>Balls</button>
-          <button type="button" aria-pressed={filter === "passives"} onClick={() => { setFilter("passives"); focusSearch(); }}>Passives</button>
+          <button type="button" className="filter chip" aria-pressed={filter === "all"} onClick={() => { setFilter("all"); focusSearch(); }}>All</button>
+          <button type="button" className="filter chip" aria-pressed={filter === "balls"} onClick={() => { setFilter("balls"); focusSearch(); }}>Balls</button>
+          <button type="button" className="filter chip" aria-pressed={filter === "passives"} onClick={() => { setFilter("passives"); focusSearch(); }}>Passives</button>
           </div>
-          <button type="button" aria-pressed={hideRisen} onClick={() => setHideRisen(!hideRisen)}>Hide Risen</button>
-          <label>
+          <button type="button" id="hide-risen" className="chip" aria-pressed={hideRisen} onClick={() => setHideRisen(!hideRisen)}>Hide Risen</button>
+          <label className="chip-label">
             Rank
-            <select value={rank} onChange={(event) => setRank(rankOf(event.currentTarget.value))}>
+            <select className="chip" value={rank} onChange={(event) => setRank(rankOf(event.currentTarget.value))}>
               <option value="all">All ranks</option>
               <option value="base">Base</option>
               <option value="evolved">Evolved</option>
@@ -284,8 +284,8 @@ function Page() {
           </label>
           <span className="chip-row wiki-sort" role="group" aria-label="Wiki sort">
             <span>Sort</span>
-            <button type="button" aria-pressed={shelfSort === "game"} onClick={() => setShelfSort("game")}>Game</button>
-            <button type="button" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
+            <button type="button" className="chip" aria-pressed={shelfSort === "game"} onClick={() => setShelfSort("game")}>Game</button>
+            <button type="button" className="chip" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
           </span>
           </div>
           <span className="count" aria-live="polite">{count}</span>
