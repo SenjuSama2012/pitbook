@@ -176,8 +176,10 @@ function Page() {
       } else if (event.key === "Backspace" && query === "" && selectedId && held.includes(selectedId)) {
         event.preventDefault();
         toggleHeld(selectedId);
-      } else if (event.key === "Enter" && view === "lookup" && selectedId) {
-        setSelectedId(selectedId);
+      } else if (event.key === "Enter" && view === "lookup" && !selectedId) {
+        const first = document.querySelector("[data-shelf-item]");
+        const id = first instanceof HTMLElement ? first.getAttribute("data-shelf-item") : null;
+        if (id) setSelectedId(id);
       } else if (view === "lookup" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
         event.preventDefault();
         const shelf = document.querySelector("[data-shelf]");
