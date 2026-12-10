@@ -53,5 +53,6 @@ Opening Force hides the forecast and says the source pages list what this become
 Bleed's bench says This plus that. Sacrifice's bench says These make this.
 On Bleed's recipes, Bleed Have is green and Vampire Need is rose.
 The Vampire Lord result on that row is a button. Clicking it opens Vampire Lord.
+Switching from War Horn to Balls opens Beast, the first ball still on the shelf.
 
 The update host URL and the minisign public key are still missing.

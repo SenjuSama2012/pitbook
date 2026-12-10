@@ -83,6 +83,13 @@ export function Lookup() {
   const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld, setFilter } = useBookState();
   const [shelfPx, setShelfPx] = useState(480);
   const items = visibleShelf(query, filter, rank, hideRisen, shelfSort);
+  const visibleKey = items.map((item) => item.id).join("\n");
+  useEffect(() => {
+    if (!selectedId) return;
+    if (items.some((item) => item.id === selectedId)) return;
+    const pick = items.find((item) => item.image) ?? items[0];
+    if (pick) setSelectedId(pick.id);
+  }, [items, selectedId, setSelectedId, visibleKey]);
   const needle = norm(query.trim());
   const readyIds = new Set(catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => recipe.result));
   const bands: { label: string; test: (item: CatalogItem) => boolean }[] = [
