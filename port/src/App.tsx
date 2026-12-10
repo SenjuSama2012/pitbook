@@ -262,9 +262,11 @@ function Page() {
         </form>
         <div className="controls">
           <div className="filters">
+          <div className="show-set" role="group" aria-label="Show">
           <button type="button" aria-pressed={filter === "all"} onClick={() => { setFilter("all"); focusSearch(); }}>All</button>
           <button type="button" aria-pressed={filter === "balls"} onClick={() => { setFilter("balls"); focusSearch(); }}>Balls</button>
           <button type="button" aria-pressed={filter === "passives"} onClick={() => { setFilter("passives"); focusSearch(); }}>Passives</button>
+          </div>
           <button type="button" aria-pressed={hideRisen} onClick={() => setHideRisen(!hideRisen)}>Hide Risen</button>
           <label>
             Rank
@@ -275,7 +277,8 @@ function Page() {
               <option value="deep">Top line</option>
             </select>
           </label>
-          <span className="chip-row wiki-sort">
+          <span className="chip-row wiki-sort" role="group" aria-label="Wiki sort">
+            <span>Sort</span>
             <button type="button" aria-pressed={shelfSort === "game"} onClick={() => setShelfSort("game")}>Game</button>
             <button type="button" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
           </span>

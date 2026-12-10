@@ -462,7 +462,8 @@ export function PitView() {
         {fold("pick")}
         {folded.pick ? null : (
           <div>
-            <div>
+            <div className="chip-row" role="group" aria-label="Sort">
+              <span>Sort</span>
               <button type="button" aria-pressed={pitSort === "game"} onClick={() => setPitSort("game")}>Game</button>
               <button type="button" aria-pressed={pitSort === "az"} onClick={() => setPitSort("az")}>A to Z</button>
               <label>
