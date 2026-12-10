@@ -351,11 +351,25 @@ export function PitView() {
     return (
       <div>
         <p>Drop one ball on the other in the slots. They become one, and a slot opens.</p>
-        {pairs.map((pair) => (
-          <button key={`${pair.a}+${pair.b}`} type="button" className="make-card" onClick={() => fusePair(pair.a, pair.b)}>
-            {displayName(pair.a)} + {displayName(pair.b)} Opens a slot
-          </button>
-        ))}
+        <div className="upgrade-grid">
+          {pairs.map((pair) => {
+            const left = itemById(pair.a);
+            const right = itemById(pair.b);
+            const leftSrc = left ? picture(left.image) : "";
+            const rightSrc = right ? picture(right.image) : "";
+            return (
+              <button key={`${pair.a}+${pair.b}`} type="button" className="upgrade fuse-card" onClick={() => fusePair(pair.a, pair.b)}>
+                <span className="fuse-art">
+                  <span className="pit-frame">{leftSrc ? <img src={leftSrc} alt="" /> : null}</span>
+                  <span className="plus">+</span>
+                  <span className="pit-frame">{rightSrc ? <img src={rightSrc} alt="" /> : null}</span>
+                </span>
+                <span className="upgrade-name">{displayName(pair.a)} + {displayName(pair.b)}</span>
+                <span className="reach">Opens a slot</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
