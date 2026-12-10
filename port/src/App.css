@@ -128,9 +128,21 @@ body {
 .plaque-piece { flex: 1 1 200px; display: flex; gap: 8px; align-items: flex-start; padding: 6px; text-align: left; background: #1a1218; border: 2px solid #c45a6a; color: var(--ink); }
 .plaque-piece.is-have { background: #10261a; border-color: var(--ok); }
 .plaque-piece img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
-.slot-frame img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
-.slot-frame.paired img { box-shadow: inset 0 0 0 2px #1f6b45, 0 0 0 2px var(--ok); }
-.slot-frame.drop-on img, .empty-frame.drop-on { box-shadow: inset 0 0 0 2px #1f6b45, 0 0 0 2px var(--ok); }
+.pit-frame {
+  position: relative; display: grid; place-items: center; background-color: var(--well);
+  background-image: linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass));
+  background-size: 8px 2px, 2px 8px, 8px 2px, 2px 8px, 8px 2px, 2px 8px, 8px 2px, 2px 8px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 2px #3a221c;
+}
+.pit-icon .pit-frame { width: 100%; aspect-ratio: 1; }
+.pit-icon.in-run .pit-frame { border-color: var(--brass); box-shadow: inset 0 0 0 2px var(--blood); }
+.pit-icon.paired .pit-frame, .slot-frame.paired .pit-frame { border-color: var(--ok); box-shadow: inset 0 0 0 2px #1f6b45; }
+.slot-frame .pit-frame, .empty-frame { width: 72px; height: 72px; }
+.slot-frame.drop-on .pit-frame, .empty-frame.drop-on { border-color: var(--ok); box-shadow: inset 0 0 0 2px #1f6b45; }
+.pit-icon img, .slot-frame img { width: 78%; height: 78%; object-fit: contain; image-rendering: pixelated; }
 .make-card img { width: 64px; height: 64px; object-fit: contain; }
 .make-card .need { display: inline-flex; align-items: center; gap: 4px; }
 .make-card .need img { width: 32px; height: 32px; }
@@ -155,7 +167,7 @@ body {
 .pane-body { flex: 1; min-height: 0; overflow: auto; }
 .slot-row { display: grid; justify-items: center; align-items: start; gap: 12px; }
 .slot-frame { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 88px; min-height: 108px; padding: 0; background: none; border: 0; color: var(--ink); }
-.empty-frame { width: 72px; height: 72px; min-height: 72px; background: var(--well); border: 1px solid var(--line); }
+.empty-frame { min-height: 72px; }
 .slot-name { font-family: Silkscreen, monospace; font-size: 11px; line-height: 1.3; text-align: center; }
 .fuse-slot { width: 120px; }
 .fuse-arts { display: flex; gap: 2px; }
@@ -172,7 +184,7 @@ body {
 .pit-icon, .slot-frame, .make-card { cursor: grab; }
 .pit-icon:active, .slot-frame:active, .make-card:active { cursor: grabbing; }
 .pit-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; color: var(--brass-dim); }
-.pit-icon img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
+.pit-icon .risen-mark { right: 8px; bottom: 8px; }
 .pit-name { font-family: Silkscreen, monospace; font-size: 11px; line-height: 1.3; text-align: center; }
 .pit-icon.in-run { color: var(--ink); }
 .pit-icon.in-run img { box-shadow: inset 0 0 0 2px var(--blood), 0 0 0 2px var(--brass); }

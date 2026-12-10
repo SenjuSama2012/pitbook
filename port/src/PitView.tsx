@@ -274,13 +274,15 @@ export function PitView() {
               onPointerDown={(event) => beginDrag(event, id)}
               onMouseDown={(event) => beginDrag(event, id)}
             >
-              {picture(catalog.items.find((item) => item.id === id)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === id)?.image ?? "")} alt="" /> : null}
+              <span className="pit-frame">
+                {picture(catalog.items.find((item) => item.id === id)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === id)?.image ?? "")} alt="" /> : null}
+              </span>
               <span className="slot-name">{displayName(id)}</span>
               {paired.has(id) ? <span className="paired-mark">Paired</span> : null}
             </button>
           ))}
           {Array.from({ length: Math.max(0, cap - mine.length - slots.length) }, (_, index) => (
-            <div key={`${kind}-empty-${index}`} className="empty-frame" data-slot-id="" data-slot-kind={kind} onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }} />
+            <div key={`${kind}-empty-${index}`} className="empty-frame pit-frame" data-slot-id="" data-slot-kind={kind} onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }} />
           ))}
         </div>
       </div>
@@ -498,8 +500,10 @@ export function PitView() {
                   onPointerDown={(event) => beginDrag(event, item.id)}
                   onMouseDown={(event) => beginDrag(event, item.id)}
                 >
-                  {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
-                  {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  <span className="pit-frame">
+                    {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                    {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  </span>
                   <span className="pit-name">{displayName(item.id)}</span>
                   {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
                 </button>
@@ -523,8 +527,10 @@ export function PitView() {
                   onPointerDown={(event) => beginDrag(event, item.id)}
                   onMouseDown={(event) => beginDrag(event, item.id)}
                 >
-                  {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
-                  {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  <span className="pit-frame">
+                    {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                    {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  </span>
                   <span className="pit-name">{displayName(item.id)}</span>
                   {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
                 </button>
