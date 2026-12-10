@@ -75,7 +75,8 @@ body {
 .well-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .well.selected { outline: 2px solid var(--brass); }
 .well.held { box-shadow: inset 0 0 0 3px var(--ok); }
-.slot-frame img, .make-card img { width: 64px; height: 64px; object-fit: contain; }
+.slot-frame img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
+.make-card img { width: 64px; height: 64px; object-fit: contain; }
 .forecast-pic { width: 48px; height: 48px; }
 .risen-mark { position: absolute; right: 8px; bottom: 28px; width: 7px; height: 7px; background: var(--brass); transform: rotate(45deg); }
 .have { color: var(--ok); }
@@ -84,8 +85,10 @@ body {
 .ingredient img { width: 32px; height: 32px; }
 .pit-columns { display: flex; gap: 0; align-items: stretch; }
 .pit-columns > section { flex: 1 1 0; min-width: 140px; }
-.slot-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.slot-frame, .empty-frame { min-height: 72px; background: var(--well); border: 1px solid var(--line); }
+.slot-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot-frame { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 88px; min-height: 108px; padding: 0; background: none; border: 0; color: var(--ink); }
+.empty-frame { width: 72px; height: 72px; min-height: 72px; background: var(--well); border: 1px solid var(--line); }
+.slot-name { font-family: Silkscreen, monospace; font-size: 11px; line-height: 1.3; text-align: center; }
 .make-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--felt); border: 1px solid var(--line); padding: 8px; min-height: 0; }
 .upgrade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .make-split { display: flex; gap: 12px; align-items: flex-start; }

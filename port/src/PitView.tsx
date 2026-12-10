@@ -261,7 +261,7 @@ export function PitView() {
               onMouseDown={(event) => beginDrag(event, id)}
             >
               {picture(catalog.items.find((item) => item.id === id)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === id)?.image ?? "")} alt="" /> : null}
-              {displayName(id)}
+              <span className="slot-name">{displayName(id)}</span>
               {paired.has(id) ? <span className="paired-mark">Paired</span> : null}
             </button>
           ))}

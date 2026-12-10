@@ -33,5 +33,6 @@ Force has no written effect, so the bench and the plaque say The pages list the 
 Ballbearer parks Archer's Effigy under Doesn't fit, with its picture. Standard puts that passive back in a slot.
 The pit pick list is a picture grid. A click on Baby Rattle holds it.
 The make cards sit in a grid. Clicking Misfortune opens that plaque.
+A held slot is 88px wide with a 72px picture. Double-clicking Force drops it.
 
 The update host URL and the minisign public key are still missing.
