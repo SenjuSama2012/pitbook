@@ -463,7 +463,7 @@ export function PitView() {
         <h2>Mark What You Have</h2>
         {fold("pick")}
         {folded.pick ? null : (
-          <div>
+          <div className="pane-body">
             <div className="chip-row" role="group" aria-label="Sort">
               <span>Sort</span>
               <button type="button" aria-pressed={pitSort === "game"} onClick={() => setPitSort("game")}>Game</button>
@@ -478,7 +478,7 @@ export function PitView() {
                 </select>
               </label>
             </div>
-            <div className="max-h-64 overflow-auto">
+            <div>
               {listed.length === 0 ? <p>Nothing named that.</p> : null}
               {listed.some((item) => item.kind === "ball") ? <h3>Balls</h3> : null}
               <div className="pit-matches">
@@ -539,7 +539,7 @@ export function PitView() {
         <h2>In the Pit</h2>
         {fold("hand")}
         {folded.hand ? null : (
-          <div>
+          <div className="pane-body">
             <label>
               Character
               <select value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
@@ -585,7 +585,7 @@ export function PitView() {
         <h2>You Can Make</h2>
         {fold("make")}
         {folded.make ? null : (
-          <div>
+          <div className="pane-body">
             <p>Green is ready. Drop one ball on another to fuse them.</p>
             <div className="chip-row" role="group" aria-label="View">
               <span>View</span>

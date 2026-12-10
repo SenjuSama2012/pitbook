@@ -83,5 +83,6 @@ In the Pit the gutters say Resize mark and slots, and Resize slots and makes. Th
 Standard slots are five columns. Balls and passives each show two filled slots and three empty frames.
 The roster count stays visible at 31. Ball Pit shows 114. Home keeps the count hidden.
 Dropping Bleed on Burn focuses Fuse. Escape closes the dialog and leaves both balls in their slots.
+The pit list scrolls inside the page. The pick pane is 408 pixels tall and still contains Zombie. The tray starts where the columns end.
 
 The update host URL and the minisign public key are still missing.
