@@ -106,7 +106,7 @@ body {
 .ingredient img { width: 32px; height: 32px; }
 .pit-columns { display: flex; gap: 0; align-items: stretch; }
 .pit-columns > section { flex: 1 1 0; min-width: 140px; }
-.slot-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot-row { display: grid; justify-items: center; align-items: start; gap: 12px; }
 .slot-frame { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 88px; min-height: 108px; padding: 0; background: none; border: 0; color: var(--ink); }
 .empty-frame { width: 72px; height: 72px; min-height: 72px; background: var(--well); border: 1px solid var(--line); }
 .slot-name { font-family: Silkscreen, monospace; font-size: 11px; line-height: 1.3; text-align: center; }

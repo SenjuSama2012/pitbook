@@ -240,7 +240,7 @@ export function PitView() {
     return (
       <div key={kind}>
         <h3>{title} {count}/{cap}</h3>
-        <div className="slot-row">
+        <div className="slot-row" style={{ gridTemplateColumns: `repeat(${Math.min(5, cap)}, minmax(0, 1fr))` }}>
           {kind === "ball"
             ? fusions.map((fuse) => (
                 <button
