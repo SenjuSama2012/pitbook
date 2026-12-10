@@ -133,6 +133,10 @@ body {
 .piece-this, .piece-makes { color: var(--brass); }
 .ingredient { display: inline-flex; align-items: center; gap: 4px; }
 .ingredient img { width: 32px; height: 32px; }
+.pit-title { font-family: Silkscreen, monospace; font-size: calc(20px * var(--ts)); font-weight: 400; letter-spacing: 0.02em; color: var(--ink); margin: 0; text-align: center; }
+.pick-title { box-shadow: inset 0 -3px 0 var(--brass); }
+.hand-title { box-shadow: inset 0 -3px 0 var(--ok); }
+.make-title { box-shadow: inset 0 -3px 0 #7eb6ff; }
 .pit-columns { display: flex; gap: 0; align-items: stretch; flex: 1; min-height: 0; min-width: 0; }
 .pit-columns > section { flex: 1 1 0; min-width: 140px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .pane-body { flex: 1; min-height: 0; overflow: auto; }

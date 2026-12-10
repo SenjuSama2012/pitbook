@@ -89,5 +89,6 @@ The count sits in Silkscreen at the dim brass color, with Help after it. The ros
 Settings centers the Update door at 360 pixels. The status line is brass and says the channel is not configured. The tray stays.
 Home is centered inside a gold frame on the wood background. The logo and four doors stay, and the tray stays.
 Each gilt corner has an 8 pixel blood diamond. All four are present, and the four doors stay.
+The pit titles are Silkscreen at 20 pixels. Mark What You Have is underlined in brass, In the Pit in green, and You Can Make in blue.
 
 The update host URL and the minisign public key are still missing.

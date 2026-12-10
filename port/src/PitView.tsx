@@ -460,7 +460,7 @@ export function PitView() {
   return (
     <div className="pit-columns font-['Atkinson']">
       <section style={{ flex: `0 0 ${pickPx}px` }}>
-        <h2>Mark What You Have</h2>
+        <h2 className="pit-title pick-title">Mark What You Have</h2>
         {fold("pick")}
         {folded.pick ? null : (
           <div className="pane-body">
@@ -536,7 +536,7 @@ export function PitView() {
       </section>
       <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize mark and slots" tabIndex={0} onPointerDown={(event) => dragPit(event, pickPx, setPickPx)} onKeyDown={(event) => nudgePit(event, setPickPx)} />
       <section style={{ flex: `0 0 ${handPx}px` }}>
-        <h2>In the Pit</h2>
+        <h2 className="pit-title hand-title">In the Pit</h2>
         {fold("hand")}
         {folded.hand ? null : (
           <div className="pane-body">
@@ -582,7 +582,7 @@ export function PitView() {
       </section>
       <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize slots and makes" tabIndex={0} onPointerDown={(event) => dragPit(event, handPx, setHandPx)} onKeyDown={(event) => nudgePit(event, setHandPx)} />
       <section>
-        <h2>You Can Make</h2>
+        <h2 className="pit-title make-title">You Can Make</h2>
         {fold("make")}
         {folded.make ? null : (
           <div className="pane-body">
