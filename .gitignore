@@ -13,3 +13,5 @@ id_rsa
 *.sqlite
 *.sqlite3
 update.local.json
+node_modules/
+build/
