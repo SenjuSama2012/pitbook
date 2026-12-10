@@ -452,11 +452,13 @@ export function PitView() {
             <div className="max-h-64 overflow-auto">
               {listed.length === 0 ? <p>Nothing named that.</p> : null}
               {listed.some((item) => item.kind === "ball") ? <h3>Balls</h3> : null}
+              <div className="pit-matches">
               {listed.filter((item) => item.kind === "ball").map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   aria-pressed={held.includes(item.id)}
+                  className={held.includes(item.id) ? "pit-icon in-run" : "pit-icon"}
                   onClick={(event) => {
                     if (ateDrag()) return;
                     focusRef.current = item.id;
@@ -469,16 +471,19 @@ export function PitView() {
                 >
                   {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
                   {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
-                  {displayName(item.id)}
+                  <span className="pit-name">{displayName(item.id)}</span>
                   {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
                 </button>
               ))}
+              </div>
               {listed.some((item) => item.kind === "passive") ? <h3>Passives</h3> : null}
+              <div className="pit-matches">
               {listed.filter((item) => item.kind === "passive").map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   aria-pressed={held.includes(item.id)}
+                  className={held.includes(item.id) ? "pit-icon in-run" : "pit-icon"}
                   onClick={(event) => {
                     if (ateDrag()) return;
                     focusRef.current = item.id;
@@ -491,10 +496,11 @@ export function PitView() {
                 >
                   {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
                   {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
-                  {displayName(item.id)}
+                  <span className="pit-name">{displayName(item.id)}</span>
                   {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
                 </button>
               ))}
+              </div>
             </div>
           </div>
         )}
