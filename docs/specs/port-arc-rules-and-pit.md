@@ -1,0 +1,16 @@
+bun run build exit 0
+cargo check exit 0
+bun run emit exit 0
+bun run check exit 0
+cargo test in port/book-logic exit 0
+bun port/book-logic/check.ts prints book logic binding ok
+
+The Rust library answers satisfied, isReady, slotCap, pairStatus, and mustEvolve without spawning Bun. The webview still imports src/book_logic.ts.
+
+In the Pit search zzzz-not-a-ball shows Nothing named that.
+A click on Vampire Lord does not hold it.
+Help opened from In the Pit starts on the In the Pit tab.
+Roster opens The Warrior.
+The bench has Add to Run or Drop.
+
+The update host URL and the minisign public key are still missing.

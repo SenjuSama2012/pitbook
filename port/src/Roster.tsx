@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { characters, guides } from "./data";
 import { useBookState } from "./bookState";
 import { pairStatus } from "./core";
@@ -10,6 +11,9 @@ function shortName(name: string): string {
 
 export function Roster() {
   const { primaryId, secondId, setPrimaryId, setSecondId, query, setQuery, setView, setSelectedId } = useBookState();
+  useEffect(() => {
+    if (!primaryId && characters.some((character) => character.id === "warrior")) setPrimaryId("warrior");
+  }, [primaryId, setPrimaryId]);
   const needle = norm(query.trim());
   const rows = characters
     .filter((row) => !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle))
@@ -82,10 +86,14 @@ export function Roster() {
           <h3>Unlock</h3>
           <p>{primary.unlock ?? ""}</p>
           <h3>Refused</h3>
-          {refused.length === 0 ? <p>No named ban is published for this character.</p> : refused.map((row) => <p key={row.id}>{shortName(row.name)}</p>)}
+          {refused.length === 0 ? <p>No named ban is published for this character.</p> : refused.map((row) => (
+            <button key={row.id} type="button" onClick={() => setSecondId(row.id)}>{shortName(row.name)}</button>
+          ))}
           <p>The False Messiah can never be picked as the second character. As the lead, they only get a partner if the Twitch vote is on.</p>
           <h3>Guides pair this with</h3>
-          {guideRows.length === 0 ? <p>No guide pair is filed for this character.</p> : guideRows.map((row) => <p key={row.id}>{shortName(row.name)}</p>)}
+          {guideRows.length === 0 ? <p>No guide pair is filed for this character.</p> : guideRows.map((row) => (
+            <button key={row.id} type="button" onClick={() => setSecondId(row.id)}>{shortName(row.name)}</button>
+          ))}
           {guideRows.length > 0 ? <p>A guide recommendation. Not a rule about who the game allows.</p> : null}
           <h3>Check a partner</h3>
           <p>{statusLine}</p>

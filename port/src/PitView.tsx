@@ -14,6 +14,7 @@ import {
   itemById,
   kindCount,
   loadoutLine,
+  norm,
   oneAway,
   pairedHeld,
   reachLine,
@@ -100,19 +101,25 @@ export function PitView() {
     held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, pitRank, setPitRank,
     makeView, setMakeView, makeKind, setMakeKind, fuseFrom, setFuseFrom, dropAsk, setDropAsk,
     fusedIds, swapPair, fusePair, fusions, parked, slotNote, runFocus, setRunFocus, splitFusion,
-    restoreParked, noteDrop, hideRisen,
+    restoreParked, noteDrop, hideRisen, query, filter,
   } = state;
   const [folded, setFolded] = useState({ pick: false, hand: false, make: false });
   const [pickPx, setPickPx] = useState(320);
   const [handPx, setHandPx] = useState(360);
   const focusRef = useRef(runFocus);
+  const needle = norm(query.trim());
   const balls = catalog.items.filter((item) => {
+    if (filter === "balls" && item.kind !== "ball") return false;
+    if (filter === "passives" && item.kind !== "passive") return false;
     if (hideRisen && item.dlc) return false;
     const depth = depthOf(item.id);
-    if (pitRank === "base") return depth === 0;
-    if (pitRank === "evolved") return depth === 1;
-    if (pitRank === "deep") return depth >= 2;
-    return true;
+    if (pitRank === "base" && depth !== 0) return false;
+    if (pitRank === "evolved" && depth !== 1) return false;
+    if (pitRank === "deep" && depth >= 2) return true;
+    if (pitRank === "deep") return false;
+    if (!needle) return true;
+    if (norm(item.name).includes(needle) || norm(item.description).includes(needle)) return true;
+    return catalog.recipes.some((recipe) => recipe.result === item.id && recipe.ingredients.some((token) => norm(tokenLabel(token)).includes(needle)));
   });
   const listed = pitSort === "az" ? [...balls].sort((a, b) => a.name.localeCompare(b.name)) : balls;
   const readyRecipes = catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held));
@@ -222,6 +229,7 @@ export function PitView() {
               data-slot-id={id}
               data-slot-kind={kind}
               onClick={() => onSlot(id, kind)}
+              onDoubleClick={() => { if (held.includes(id)) toggleHeld(id); }}
               onPointerDown={(event) => beginDrag(event, id)}
               onMouseDown={(event) => beginDrag(event, id)}
             >
@@ -303,12 +311,40 @@ export function PitView() {
               </label>
             </div>
             <div className="max-h-64 overflow-auto">
-              {listed.map((item) => (
+              {listed.length === 0 ? <p>Nothing named that.</p> : null}
+              {listed.some((item) => item.kind === "ball") ? <h3>Balls</h3> : null}
+              {listed.filter((item) => item.kind === "ball").map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   aria-pressed={held.includes(item.id)}
-                  onClick={() => { focusRef.current = item.id; setRunFocus(item.id); toggleHeld(item.id); }}
+                  onClick={(event) => {
+                    focusRef.current = item.id;
+                    setRunFocus(item.id);
+                    if (depthOf(item.id) >= 2 && !event.shiftKey) return;
+                    toggleHeld(item.id);
+                  }}
+                  onPointerDown={(event) => beginDrag(event, item.id)}
+                  onMouseDown={(event) => beginDrag(event, item.id)}
+                >
+                  {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                  {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  {displayName(item.id)}
+                  {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
+                </button>
+              ))}
+              {listed.some((item) => item.kind === "passive") ? <h3>Passives</h3> : null}
+              {listed.filter((item) => item.kind === "passive").map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={held.includes(item.id)}
+                  onClick={(event) => {
+                    focusRef.current = item.id;
+                    setRunFocus(item.id);
+                    if (depthOf(item.id) >= 2 && !event.shiftKey) return;
+                    toggleHeld(item.id);
+                  }}
                   onPointerDown={(event) => beginDrag(event, item.id)}
                   onMouseDown={(event) => beginDrag(event, item.id)}
                 >

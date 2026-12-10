@@ -25,7 +25,7 @@ function ingredientHeld(token: Ingredient, held: string[]): boolean {
   return ingredientIds(token).some((id) => held.includes(id));
 }
 
-function RecipeList({ recipes, held }: { recipes: Recipe[]; held?: string[] }) {
+function RecipeList({ recipes, held, onPick }: { recipes: Recipe[]; held?: string[]; onPick: (id: string) => void }) {
   if (recipes.length === 0) return <p></p>;
   return (
     <ul>
@@ -37,11 +37,16 @@ function RecipeList({ recipes, held }: { recipes: Recipe[]; held?: string[] }) {
             if (!held) return <span key={`${recipe.id}-${index}`}>{index > 0 ? " + " : ""}{label}</span>;
             const mark = ingredientHeld(token, held) ? "have" : "miss";
             return (
-              <span key={`${recipe.id}-${index}`} className={`ingredient ${mark}`}>
+              <button
+                key={`${recipe.id}-${index}`}
+                type="button"
+                className={`ingredient ${mark}`}
+                onClick={() => { if (typeof token === "string") onPick(token); }}
+              >
                 {index > 0 ? " + " : ""}
                 {src ? <img src={src} alt="" /> : null}
                 {label} {ingredientHeld(token, held) ? "Have" : "Need"}
-              </span>
+              </button>
             );
           })}
           {" → "}
@@ -72,7 +77,7 @@ function stepNames(id: string, seen: Set<string>): string[] {
 }
 
 export function Lookup() {
-  const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held } = useBookState();
+  const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld } = useBookState();
   const [shelfPx, setShelfPx] = useState(480);
   const items = visibleShelf(query, filter, rank, hideRisen, shelfSort);
   const selected = catalog.items.find((item) => item.id === selectedId) ?? null;
@@ -131,7 +136,10 @@ export function Lookup() {
               data-shelf-item={item.id}
               aria-pressed={item.id === selectedId}
               className={`well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}`}
-              onClick={() => setSelectedId(item.id)}
+              onClick={(event) => {
+                if (event.shiftKey) toggleHeld(item.id);
+                else setSelectedId(item.id);
+              }}
             >
               {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
               {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
@@ -193,6 +201,7 @@ export function Lookup() {
         {selected ? (
           <>
             <p className="font-['Besley']">{selected.name}</p>
+            <button type="button" onClick={() => toggleHeld(selected.id)}>{held.includes(selected.id) ? "Drop" : "Add to Run"}</button>
             {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
             <p>{selected.kind}</p>
             <p>{selected.tier}</p>
@@ -205,12 +214,13 @@ export function Lookup() {
               </ol>
             ) : null}
             <h3>Made from</h3>
-            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} />
+            <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={setSelectedId} />
             <h3>Used in</h3>
             <RecipeList
               recipes={catalog.recipes.filter((recipe) =>
                 recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id)),
               )}
+              onPick={setSelectedId}
             />
           </>
         ) : null}

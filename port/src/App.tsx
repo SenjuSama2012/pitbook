@@ -28,7 +28,7 @@ const doors: { view: BookView; name: string; line: string }[] = [
 ];
 
 function Tray() {
-  const { held, clearHeld, fusions, setView, setSelectedId, setRunFocus } = useBookState();
+  const { held, clearHeld, fusions, setView, setSelectedId, setRunFocus, toggleHeld } = useBookState();
   const readySeen = new Set<string>();
   const ready = catalog.recipes.filter((recipe) => {
     if (!isReady(recipe.ingredients, held) || readySeen.has(recipe.result)) return false;
@@ -38,7 +38,7 @@ function Tray() {
   const empty = held.length === 0 && fusions.length === 0;
   return (
     <div className="tray-footer">
-      <p>In the Pit {empty ? "None yet" : held.map((id) => displayName(id)).join(", ")}</p>
+      <p><button type="button" onClick={() => setView("run")}>In the Pit</button> {empty ? "None yet" : held.map((id) => displayName(id)).join(", ")}</p>
       {fusions.map((fuse) => (
         <button key={fuse.id} type="button" onClick={() => setRunFocus(fuse.id)}>
           {displayName(fuse.a)} + {displayName(fuse.b)}
@@ -48,7 +48,10 @@ function Tray() {
         const item = catalog.items.find((entry) => entry.id === id);
         const src = item ? picture(item.image) : "";
         return (
-          <button key={id} type="button" onClick={() => { setSelectedId(id); setRunFocus(id); }}>
+          <button key={id} type="button" onClick={(event) => {
+            if (event.shiftKey) toggleHeld(id);
+            else { setSelectedId(id); setRunFocus(id); }
+          }}>
             {src ? <img src={src} alt="" /> : null}
             {displayName(id)}
           </button>
@@ -132,7 +135,7 @@ function Page() {
         event.preventDefault();
         if (helpOpen) setHelpOpen(false);
         else {
-          setHelpTab("home");
+          setHelpTab(helpTabForView());
           setHelpOpen(true);
         }
         return;
@@ -159,7 +162,7 @@ function Page() {
         event.preventDefault();
         const shelf = document.querySelector("[data-shelf]");
         if (!(shelf instanceof HTMLElement)) return;
-        const buttons = [...shelf.querySelectorAll("[data-shelf-item]")];
+        const buttons = Array.from(shelf.querySelectorAll("[data-shelf-item]"));
         const columns = Math.max(1, Math.round(shelf.offsetWidth / 108) || 1);
         const index = buttons.findIndex((button) => button.getAttribute("data-shelf-item") === selectedId);
         const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" ? -columns : columns;
@@ -184,6 +187,13 @@ function Page() {
     const first = document.querySelector("[data-shelf-item]");
     const id = first instanceof HTMLElement ? first.getAttribute("data-shelf-item") : null;
     setSelectedId(id);
+  }
+
+  function helpTabForView(): "home" | "pit" | "run" | "roster" | "keys" {
+    if (view === "lookup") return "pit";
+    if (view === "run") return "run";
+    if (view === "cast") return "roster";
+    return "home";
   }
 
   function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
@@ -232,7 +242,7 @@ function Page() {
             <button type="button" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
           </span>
           <span className="count">{count}</span>
-          <button ref={helpButton} type="button" onClick={() => { setHelpTab("home"); setHelpOpen(true); }}>Help</button>
+          <button ref={helpButton} type="button" onClick={() => { setHelpTab(helpTabForView()); setHelpOpen(true); }}>Help</button>
           <TextSize />
         </div>
       </header>

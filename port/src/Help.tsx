@@ -29,7 +29,7 @@ export function HelpDialog() {
 
   const dropped = droppedIds();
   return (
-    <div className="help-layer">
+    <div className="help-layer" onClick={(event) => { if (event.target === event.currentTarget) setHelpOpen(false); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="help-title">
       <h2 id="help-title">Help</h2>
       <div>
