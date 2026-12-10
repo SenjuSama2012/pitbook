@@ -111,6 +111,31 @@ body {
 .bench-actions { display: flex; justify-content: center; margin-bottom: 22px; }
 .add-run { font-family: Silkscreen, monospace; font-size: calc(12px * var(--ts)); line-height: 1; border: 2px solid var(--ok); background: #10261a; color: #e8ffe8; padding: 12px 18px; cursor: pointer; }
 .group-label { font-family: Silkscreen, monospace; font-size: calc(13px * var(--ts)); font-weight: 400; letter-spacing: 0; margin: 1.1rem 0 0.55rem; }
+.wiki-eq, .steps { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0 0 18px; }
+.recipe-label { display: block; color: var(--brass); margin-bottom: 8px; font-family: Silkscreen, monospace; }
+.eq-key, .eq-caption { margin: 0 0 10px; font-size: 14px; line-height: 1.4; color: var(--brass-dim); text-align: center; }
+.eq-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; }
+.eq-slot { display: contents; }
+.eq-piece { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; margin: 0; padding: 6px 4px 8px; border: 2px solid #5a4038; background: #140e12; color: inherit; font: inherit; cursor: pointer; }
+.eq-piece.this { cursor: default; border-color: var(--blood); background: #2a1c12; }
+.eq-piece.have { border-color: var(--ok); background: #10261a; }
+.eq-piece.miss { border-color: #c45a6a; background: #2a1218; }
+.eq-piece.makes { border-color: var(--brass); background: #24180f; }
+.eq-piece.compact { width: 72px; padding: 4px 2px 6px; }
+.eq-art { width: 64px; height: 64px; display: grid; place-items: center; }
+.eq-piece.compact .eq-art { width: 48px; height: 48px; }
+.eq-art img { width: 86%; height: 86%; object-fit: contain; image-rendering: pixelated; }
+.eq-name, .eq-flag, .eq-either, .eq-or, .op { font-family: Silkscreen, monospace; }
+.eq-name, .eq-flag, .eq-either, .eq-or { font-size: 11px; line-height: 1.25; text-align: center; }
+.eq-name { color: var(--ink); max-width: 88px; }
+.eq-piece.have .eq-flag { color: var(--ok); }
+.eq-piece.miss .eq-flag { color: var(--miss); }
+.eq-piece.this .eq-flag, .eq-piece.makes .eq-flag { color: var(--brass); }
+.eq-either, .eq-or, .op { color: var(--brass-dim); }
+.eq-or { display: block; margin: -2px 0 8px; }
+.op { font-size: 1.1rem; }
+.step-list { list-style: none; padding: 0; margin: 0; width: 100%; }
+.step-num { font-family: Silkscreen, monospace; color: var(--brass); }
 @media (prefers-reduced-motion: no-preference) {
   .portrait { animation: portrait-settle 180ms cubic-bezier(0.16, 1, 0.3, 1); }
 }
