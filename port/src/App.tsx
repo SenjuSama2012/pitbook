@@ -218,11 +218,11 @@ function Page() {
   }
 
   return (
-    <div className={view === "run" ? "book is-run" : "book"}>
+    <div className={`book${view === "run" ? " is-run" : ""}${view === "home" ? " is-home" : ""}${view === "settings" ? " is-settings" : ""}`}>
       <header className="top">
         <div className="modes" role="group" aria-label="Page">
           {modes.map((mode) => (
-            <button key={mode.view} type="button" aria-pressed={view === mode.view} onClick={() => { setView(mode.view); focusSearch(); }}>
+            <button key={mode.view} type="button" aria-pressed={view === mode.view} onClick={() => { setView(mode.view); if (mode.view !== "home" && mode.view !== "settings") focusSearch(); }}>
               {mode.label}
             </button>
           ))}
@@ -240,6 +240,7 @@ function Page() {
           </label>
         </form>
         <div className="controls">
+          <div className="filters">
           <button type="button" aria-pressed={filter === "all"} onClick={() => { setFilter("all"); focusSearch(); }}>All</button>
           <button type="button" aria-pressed={filter === "balls"} onClick={() => { setFilter("balls"); focusSearch(); }}>Balls</button>
           <button type="button" aria-pressed={filter === "passives"} onClick={() => { setFilter("passives"); focusSearch(); }}>Passives</button>
@@ -258,6 +259,7 @@ function Page() {
             <button type="button" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
           </span>
           <span className="count">{count}</span>
+          </div>
           <button ref={helpButton} type="button" onClick={() => { setHelpTab(helpTabForView()); setHelpOpen(true); }}>Help</button>
           <TextSize />
         </div>
