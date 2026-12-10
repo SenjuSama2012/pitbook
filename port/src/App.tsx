@@ -60,11 +60,16 @@ function Tray() {
       <button type="button" onClick={clearHeld}>Clear</button>
       {ready.length > 0 ? (
         <p>
-          Ready {ready.map((recipe) => (
-            <button key={recipe.id} type="button" onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}>
-              {displayName(recipe.result)}
-            </button>
-          ))}
+          Ready {ready.map((recipe) => {
+            const item = catalog.items.find((entry) => entry.id === recipe.result);
+            const src = item ? picture(item.image) : "";
+            return (
+              <button key={recipe.id} type="button" onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}>
+                {src ? <img src={src} alt="" /> : null}
+                {displayName(recipe.result)}
+              </button>
+            );
+          })}
         </p>
       ) : null}
     </div>
