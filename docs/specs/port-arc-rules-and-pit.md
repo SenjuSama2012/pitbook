@@ -107,5 +107,6 @@ The search box is Silkscreen at 13 pixels with a blood border. Its label is clip
 Compact is the pressed text size. It is Silkscreen with a green border and a green underline. The word Text beside it is Silkscreen.
 A focused home door uses an ink border, a dark fill, and inset rings of brass and blood. The door name turns brass and the line turns the page color.
 Split is blue. Fold has a blood border. In the one-list view, Balls is purple. The make view was put back on Split.
+The page has an inset frame: a line ring, a ground ring, and a blood ring. The header starts 8 pixels in, and the page does not grow a second scrollbar.
 
 The update host URL and the minisign public key are still missing.
