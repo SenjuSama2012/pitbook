@@ -15,3 +15,5 @@ id_rsa
 update.local.json
 node_modules/
 build/
+port/dist/
+port/src-tauri/target/
