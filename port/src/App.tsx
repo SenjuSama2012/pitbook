@@ -85,13 +85,13 @@ function Tray() {
 function SettingsPanel() {
   const { version, updateStatus, checkForUpdate } = useBookState();
   return (
-    <section>
+    <section className="settings-panel">
       <p className="home-ver">{version}</p>
       <button type="button" className="door" onClick={checkForUpdate}>
         <span className="door-name">Update</span>
         <span className="door-line">Get the latest release.</span>
       </button>
-      <p>{updateStatus}</p>
+      <p role="status">{updateStatus}</p>
       <details>
         <summary>Details</summary>
         <p>Status</p>

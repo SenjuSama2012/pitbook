@@ -27,7 +27,11 @@ body {
 }
 .book { min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); }
 .book.is-run, .book.is-lookup, .book.is-cast { height: 100vh; overflow: hidden; }
-.book.is-run main, .book.is-lookup main, .book.is-cast main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.book.is-run main, .book.is-lookup main, .book.is-cast main, .book.is-settings main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.settings-panel { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px; }
+.settings-panel .door { width: min(360px, 100%); }
+.settings-panel [role="status"] { margin: 0; max-width: 36rem; text-align: center; color: var(--brass); }
+.settings-panel details { max-width: 36rem; color: var(--brass-dim); }
 .top { position: sticky; top: 0; z-index: 10; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 8px; background: var(--ground); }
 .modes, .controls, .chip-row, .text-size { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .filters, .show-set { display: contents; }

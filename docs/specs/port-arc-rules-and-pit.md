@@ -86,5 +86,6 @@ Dropping Bleed on Burn focuses Fuse. Escape closes the dialog and leaves both ba
 The pit list scrolls inside the page. The pick pane is 408 pixels tall and still contains Zombie. The tray starts where the columns end.
 Ball Pit and the roster scroll inside the page too. Each list is 459 pixels tall and ends where the tray starts. Zombie and Wallbreaker are still in those lists.
 The count sits in Silkscreen at the dim brass color, with Help after it. The roster still reads 31 and Ball Pit still reads 114.
+Settings centers the Update door at 360 pixels. The status line is brass and says the channel is not configured. The tray stays.
 
 The update host URL and the minisign public key are still missing.
