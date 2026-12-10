@@ -91,7 +91,9 @@ jobs:
           set -eu
           ver="${GITHUB_REF_NAME#v}"
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o "Pit-X-Book-${ver}-windows-amd64.exe" .
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      # v4 of upload-artifact calls GitHub's artifact service and fails on Forgejo.
+      # v3 is the protocol this instance's runner implements. SHA is actions/upload-artifact v3 on data.forgejo.org.
+      - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5
         with:
           name: linux-and-windows
           path: |
@@ -106,9 +108,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      # v3 download. merge-multiple is a v4 input and is not used.
+      - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a
         with:
-          merge-multiple: true
+          name: linux-and-windows
           path: dist
       - name: Checksums and Forgejo release
         env:
@@ -118,19 +122,19 @@ jobs:
         run: |
           set -eu
           cd dist
-          sha256sum * > SHA256SUMS.txt
+          sha256sum pitbook-*.tar.gz pitbook_*_all.deb Pit-X-Book-*-x86_64.AppImage Pit-X-Book-*-windows-amd64.exe > SHA256SUMS.txt
           tag="${GITHUB_REF_NAME}"
           body=$(printf '{"tag_name":"%s","name":"Pit X Book %s","body":"Builds for %s."}' "$tag" "${tag#v}" "$tag")
-          code=$(curl -sS -o release.json -w '%{http_code}' -X POST \
+          code=$(curl -sS -o "$RUNNER_TEMP/release.json" -w '%{http_code}' -X POST \
             -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" \
             -d "$body" \
             "${API}/repos/${REPO}/releases")
           if [ "$code" != "201" ]; then
             curl -fsS -H "Authorization: token ${TOKEN}" \
-              "${API}/repos/${REPO}/releases/tags/${tag}" -o release.json
+              "${API}/repos/${REPO}/releases/tags/${tag}" -o "$RUNNER_TEMP/release.json"
           fi
-          id=$(python3 -c 'import json; print(json.load(open("release.json"))["id"])')
-          for f in *; do
+          id=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"] + "/release.json"))["id"])')
+          for f in pitbook-*.tar.gz pitbook_*_all.deb Pit-X-Book-*-x86_64.AppImage Pit-X-Book-*-windows-amd64.exe SHA256SUMS.txt; do
             curl -fsS -X POST -H "Authorization: token ${TOKEN}" \
               -F "attachment=@${f}" \
               "${API}/repos/${REPO}/releases/${id}/assets?name=${f}"
