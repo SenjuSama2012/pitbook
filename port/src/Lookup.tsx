@@ -205,7 +205,8 @@ export function Lookup() {
       <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize lookup" tabIndex={0} onPointerDown={resize} onKeyDown={nudgeShelf} />
       <div className={selected ? "bench open font-['Atkinson']" : "bench font-['Atkinson']"} data-bench>
         <button type="button" className="narrow-close" onClick={() => setSelectedId(null)}>Close</button>
-        {held.length === 0 ? <p>Click the balls you have. What you can make, and what you are one piece from, shows up here.</p> : (
+        {!selected && held.length === 0 ? <p>Click the balls you have. What you can make, and what you are one piece from, shows up here.</p> : null}
+        {!selected && held.length > 0 ? (
           <div>
             {catalog.recipes.some((recipe) => isReady(recipe.ingredients, held)) ? <h2>Ready Now</h2> : <p>Nothing is ready yet. The next picks are below.</p>}
             {catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => {
@@ -256,15 +257,14 @@ export function Lookup() {
               </p>
             ))}
           </div>
-        )}
+        ) : null}
         {selected ? (
           <>
-            <p className="font-['Besley']">{selected.name}</p>
+            <p className="font-['Besley']">{displayName(selected.id)}{selected.dlc ? " Risen" : ""}</p>
             <button type="button" onClick={() => toggleHeld(selected.id)}>{held.includes(selected.id) ? "Drop" : "Add to Run"}</button>
             {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
-            <p>{selected.kind}</p>
-            <p>{selected.tier}</p>
-            <p>{effectLine(selected.description)}</p>
+            <p>{selected.description.trim() ? effectLine(selected.description) : "The source pages list what this becomes, not what it does on its own."}</p>
+            <p>Level each piece to 3, then take it at a Fusion Reactor.</p>
             {depthOf(selected.id) >= 2 ? (
               <ol>
                 {stepNames(selected.id, new Set()).map((name, index) => (

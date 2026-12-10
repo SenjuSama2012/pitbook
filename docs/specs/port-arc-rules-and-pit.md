@@ -49,5 +49,6 @@ On In the Pit the header count matches that list: 14, then 1.
 From the passive shelf, If You Pick Dark switches to Balls and selects Dark.
 If You Pick Dark also lists Sacrifice. Clicking Sacrifice selects that ball.
 A link to #ghost turns on Balls and selects Ghost. A link to #war-horn turns on Passives and selects War Horn.
+Opening Force hides the forecast and says the source pages list what this becomes, plus the Fusion Reactor line. Beast is marked Risen.
 
 The update host URL and the minisign public key are still missing.
