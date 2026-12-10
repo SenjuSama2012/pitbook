@@ -110,6 +110,7 @@ export function Roster() {
               <li key={character.id}>
                 <button
                   type="button"
+                  aria-pressed={character.id === primaryId}
                   onClick={(event) => {
                     if (event.shiftKey) setSecondId(character.id);
                     else setPrimaryId(character.id);
@@ -144,7 +145,11 @@ export function Roster() {
       </label>
       {primary ? (
         <div>
-          {primary.portrait && picture(primary.portrait) ? <img src={picture(primary.portrait)} alt="" /> : null}
+          {primary.portrait && picture(primary.portrait) ? (
+            <div className="roster-portrait">
+              <img className={primary.portrait.endsWith(".jpg") ? "photo" : undefined} src={picture(primary.portrait)} alt="" />
+            </div>
+          ) : null}
           <h2>{primary.name}</h2>
           <p>{primary.flavor}</p>
           <h3>Does</h3>

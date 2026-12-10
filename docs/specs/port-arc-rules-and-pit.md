@@ -41,5 +41,6 @@ Dropping Cornucopia on a ball slot is refused. Dropping it on Baby Rattle eats t
 H on In the Pit drops the selected Bleed and a second H puts it back. H while the search box is focused leaves it held.
 Enter on Ball Pit with nothing open selects Beast, the first ball in the list.
 A roster search for tact opens The Tactician. A search that matches nobody clears the sheet.
+The sheet portrait is 200px. Clicking Tactician opens The Tactician.
 
 The update host URL and the minisign public key are still missing.
