@@ -602,7 +602,15 @@ export function PitView() {
         )}
       </section>
       {dropAsk ? (
-        <div className="drop-ask" role="dialog" aria-modal="true" aria-labelledby="fuse-title">
+        <div
+          className="drop-ask"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fuse-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setDropAsk(null);
+          }}
+        >
           <div className="drop-ask-sheet">
             <h2 id="fuse-title">Confirm</h2>
             <p>{displayName(dropAsk.first)} on {displayName(dropAsk.second)}. Fuse them, or just swap?</p>

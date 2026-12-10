@@ -72,5 +72,6 @@ The Keys tab names slash, the arrows, Enter, H, Space, Shift, Backspace, Esc, 1,
 The search box turns autocomplete and spellcheck off, and Enter means search. A pit picture uses the grab cursor.
 Ball Bearer says all balls and no passive slots. Switching back to Standard says five and five again.
 Dropping Bleed on Burn opens a fixed confirm dialog. Fuse is green. Cancel leaves both balls in their slots.
+A click on the dim area closes that dialog. A click on the sheet leaves it open. Both balls stay in their slots.
 
 The update host URL and the minisign public key are still missing.
