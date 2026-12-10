@@ -53,7 +53,11 @@ function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
 }
 
 function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: string[]; fusions: Fusion[]; onPick: (id: string) => void }) {
-  if (!focus) return <p>Click a picture to read it. Drop one ball on another and they become one slot.</p>;
+  if (!focus) return (
+    <div className="pit-plaque">
+      <p className="plaque-wait">Click a picture to read it. Drop one ball on another and they become one slot.</p>
+    </div>
+  );
   const fuse = fusions.find((entry) => entry.id === focus);
   if (fuse) {
     return (
@@ -69,7 +73,11 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
     );
   }
   const item = catalog.items.find((entry) => entry.id === focus);
-  if (!item) return <p>Click a picture to read it. Drop one ball on another and they become one slot.</p>;
+  if (!item) return (
+    <div className="pit-plaque">
+      <p className="plaque-wait">Click a picture to read it. Drop one ball on another and they become one slot.</p>
+    </div>
+  );
   const missing = (recipe: Recipe) => recipe.ingredients.filter((token) => !satisfied(token, held)).length;
   const recipes = catalog.recipes
     .filter((recipe) => recipe.result === item.id)
