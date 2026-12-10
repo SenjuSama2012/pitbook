@@ -20,6 +20,7 @@ import {
   pairedHeld,
   reachLine,
   sentence,
+  shortestMissing,
   stepPieces,
   tokenLabel,
 } from "./run";
@@ -331,11 +332,16 @@ export function PitView() {
           <div>
             <h3>Top line</h3>
             <p>More than one fusion. Click one. The steps open in the blue box.</p>
-            {deepHere.map((entry) => (
-              <button key={entry.item.id} type="button" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
-                {displayName(entry.item.id)} {!entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`}
-              </button>
-            ))}
+            {deepHere.map((entry) => {
+              const missing = [...new Set(shortestMissing(entry.item.id, held))];
+              const names = missing.map((id) => displayName(id)).join(", ");
+              const count = !entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`;
+              return (
+                <button key={entry.item.id} type="button" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
+                  {displayName(entry.item.id)} {count}{names ? ` ${names}` : ""}
+                </button>
+              );
+            })}
           </div>
         ) : null}
         {kind === "ball" ? <div><h3>Fuse</h3>{fuseList()}</div> : null}

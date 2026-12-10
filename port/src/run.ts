@@ -173,6 +173,26 @@ function resolveToken(token: Ingredient, held: string[]): string {
   return ranked[0] ?? "";
 }
 
+export function shortestMissing(id: string, held: string[], seen = new Set<string>()): string[] {
+  if (held.includes(id) || seen.has(id)) return [];
+  const item = itemById(id);
+  if (!item) return [];
+  if (item.tier === "base" || recipesOf(id).length === 0) return [id];
+  seen.add(id);
+  let best: string[] | null = null;
+  for (const recipe of recipesOf(id)) {
+    const bag: string[] = [];
+    const branch = new Set(seen);
+    for (const token of recipe.ingredients) {
+      const piece = resolveToken(token, held);
+      if (!piece || held.includes(piece)) continue;
+      bag.push(...shortestMissing(piece, held, branch));
+    }
+    if (!best || bag.length < best.length) best = bag;
+  }
+  return best ?? [];
+}
+
 function roomOk(peakB: number, peakP: number, fusions: number, loadout: string): boolean {
   return peakB + fusions <= slotCap(loadout, "ball") && peakP <= slotCap(loadout, "passive");
 }
