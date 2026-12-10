@@ -632,15 +632,19 @@ export function PitView() {
           )}
         </div>
         {folded.make ? null : (
-          <div className="pane-body">
+          <div className="make-bar">
             <p className="make-note">Green is ready. Drop one ball on another to fuse them.</p>
             {makeView === "one" ? (
-              <div className="chip-row kind-set" role="group" aria-label="Show">
+              <div className="kind-set" role="group" aria-label="Show">
                 <span className="chip-label">Show</span>
                 <button type="button" className="chip kind-chip" aria-pressed={makeKind === "ball"} onClick={() => setMakeKind("ball")}>Balls</button>
                 <button type="button" className="chip kind-chip" aria-pressed={makeKind === "passive"} onClick={() => setMakeKind("passive")}>Passives</button>
               </div>
             ) : null}
+          </div>
+        )}
+        {folded.make ? null : (
+          <div className="pane-body">
             <div className={makeView === "split" ? "make-split" : "make-split is-one"}>
               {makeView === "split" || makeKind === "ball" ? makeColumn("ball", "Balls") : null}
               {makeView === "split" || makeKind === "passive" ? makeColumn("passive", "Passives") : null}

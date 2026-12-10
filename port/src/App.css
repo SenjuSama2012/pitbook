@@ -311,7 +311,9 @@ body {
 .pit-head .pane-fold { position: absolute; left: 8px; top: 6px; }
 .make-head { padding-right: 196px; }
 .view-set { position: absolute; right: 8px; top: 6px; display: flex; align-items: center; gap: 6px; }
-.make-note { margin: 0 0 8px; font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); line-height: 1.5; color: var(--brass); text-align: center; }
+.make-bar { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 0; padding: 4px 28px 12px 40px; }
+.make-note { margin: 0; flex: 0 1 46ch; font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); line-height: 1.5; color: var(--brass); text-align: center; }
+.make-split.is-one .upgrade-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .view-chip { border-color: #7eb6ff; color: #c9d7ea; background: #121826; }
 .view-chip[aria-pressed="true"] { background: #1a3a5c; color: var(--ink); border-color: #7eb6ff; box-shadow: none; }
 .kind-set { padding-left: 10px; border-left: 2px solid var(--line); }
