@@ -134,7 +134,6 @@ export function Roster() {
           ))}
         </select>
       </label>
-      <p>Pair status {status}</p>
       {primary ? (
         <div>
           {primary.portrait && picture(primary.portrait) ? <img src={picture(primary.portrait)} alt="" /> : null}

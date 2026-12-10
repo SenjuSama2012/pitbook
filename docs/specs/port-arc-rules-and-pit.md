@@ -24,5 +24,6 @@ Split lays Balls and Passives side by side. One with Passives shows only the Pas
 With Bleed held, the Reaper card reads 3 still to pick Ghost, Vampire.
 A drag that ends on Bleed leaves it unheld. A click holds it.
 Home and Settings hide the search and the filters. Help and the tray stay, and Ball Pit shows the search again.
+The roster hides the ball filters, keeps the search and the tray, and shows the partner sentence without the raw status word.
 
 The update host URL and the minisign public key are still missing.

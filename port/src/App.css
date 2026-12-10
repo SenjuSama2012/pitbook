@@ -35,7 +35,8 @@ body {
 .is-home form[role="search"],
 .is-settings form[role="search"],
 .is-home .filters,
-.is-settings .filters { display: none; }
+.is-settings .filters,
+.is-cast .filters { display: none; }
 .count { font-family: Silkscreen, monospace; }
 .door {
   display: flex;
