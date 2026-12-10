@@ -306,3 +306,22 @@ export function ballByName(name: string): CatalogItem | undefined {
   const want = name.toLowerCase();
   return catalog.items.find((item) => item.name.toLowerCase() === want);
 }
+
+export function stepList(id: string, seen = new Set<string>()): string[] {
+  if (seen.has(id)) return [];
+  const recipe = catalog.recipes.find((entry) => entry.result === id);
+  if (!recipe) return [];
+  seen.add(id);
+  const names: string[] = [];
+  for (const token of recipe.ingredients) {
+    if (typeof token === "string") {
+      const child = stepList(token, seen);
+      names.push(...child);
+      if (child.length === 0) names.push(tokenLabel(token));
+    } else {
+      names.push(tokenLabel(token));
+    }
+  }
+  names.push(displayName(id));
+  return names;
+}

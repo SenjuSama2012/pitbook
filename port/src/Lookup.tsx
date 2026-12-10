@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { catalog } from "./data";
 import type { Ingredient, Recipe } from "./data";
 import { depthOf } from "./depth";
@@ -33,12 +33,14 @@ function RecipeList({ recipes, held }: { recipes: Recipe[]; held?: string[] }) {
         <li key={recipe.id}>
           {recipe.ingredients.map((token, index) => {
             const label = tokenLabel(token);
+            const src = typeof token === "string" ? picture(catalog.items.find((item) => item.id === token)?.image ?? "") : "";
             if (!held) return <span key={`${recipe.id}-${index}`}>{index > 0 ? " + " : ""}{label}</span>;
-            const color = ingredientHeld(token, held) ? "#7dffb3" : "#ffb4b8";
+            const mark = ingredientHeld(token, held) ? "have" : "miss";
             return (
-              <span key={`${recipe.id}-${index}`} style={{ color }}>
+              <span key={`${recipe.id}-${index}`} className={`ingredient ${mark}`}>
                 {index > 0 ? " + " : ""}
-                {label}
+                {src ? <img src={src} alt="" /> : null}
+                {label} {ingredientHeld(token, held) ? "Have" : "Need"}
               </span>
             );
           })}
@@ -74,6 +76,22 @@ export function Lookup() {
   const [shelfPx, setShelfPx] = useState(480);
   const items = visibleShelf(query, filter, rank, hideRisen, shelfSort);
   const selected = catalog.items.find((item) => item.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const well = document.querySelector(`[data-shelf-item="${CSS.escape(selectedId)}"]`);
+    if (well instanceof HTMLElement) well.scrollIntoView({ block: "nearest" });
+  }, [selectedId]);
+
+  function nudgeShelf(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const delta = event.key === "ArrowLeft" ? -16 : event.key === "ArrowRight" ? 16 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const stage = event.currentTarget.parentElement;
+    const max = stage ? stage.clientWidth - 12 - 200 : Number.POSITIVE_INFINITY;
+    setShelfPx((width) => Math.max(140, Math.min(max, width + delta)));
+  }
 
   function resize(event: ReactPointerEvent<HTMLDivElement>) {
     const stage = event.currentTarget.parentElement;
@@ -117,31 +135,57 @@ export function Lookup() {
             >
               {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
               {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
-              {displayName(item.id)}
+              <span className="well-name">{displayName(item.id)}</span>
             </button>
           ))}
         </div>
       </div>
-      <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize lookup" tabIndex={0} onPointerDown={resize} />
-      <div className="bench font-['Atkinson']" data-bench>
+      <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize lookup" tabIndex={0} onPointerDown={resize} onKeyDown={nudgeShelf} />
+      <div className={selected ? "bench open font-['Atkinson']" : "bench font-['Atkinson']"} data-bench>
+        <button type="button" className="narrow-close" onClick={() => setSelectedId(null)}>Close</button>
         {held.length === 0 ? <p>Click the balls you have. What you can make, and what you are one piece from, shows up here.</p> : (
           <div>
             {catalog.recipes.some((recipe) => isReady(recipe.ingredients, held)) ? <h2>Ready Now</h2> : <p>Nothing is ready yet. The next picks are below.</p>}
-            {catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => (
-              <button key={recipe.id} type="button" onClick={() => setSelectedId(recipe.result)}>{displayName(recipe.result)}</button>
-            ))}
+            {catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held)).map((recipe) => {
+              const src = picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "");
+              return (
+                <button key={recipe.id} type="button" onClick={() => setSelectedId(recipe.result)}>
+                  {src ? <img className="forecast-pic" src={src} alt="" /> : null}
+                  {displayName(recipe.result)}
+                </button>
+              );
+            })}
             {oneAway(held).length > 0 ? <h2>One Away</h2> : null}
-            {oneAway(held).map((group) => (
-              <div key={tokenLabel(group.token)}>
-                <p>If You Pick</p>
-                <button type="button" onClick={() => setSelectedId(typeof group.token === "string" ? group.token : group.token.any[0] ?? "")}>{tokenLabel(group.token)}</button>
-              </div>
-            ))}
+            {oneAway(held).map((group) => {
+              const id = typeof group.token === "string" ? group.token : group.token.any[0] ?? "";
+              const src = typeof group.token === "string" ? picture(catalog.items.find((item) => item.id === id)?.image ?? "") : "";
+              return (
+                <div key={tokenLabel(group.token)}>
+                  <p>If You Pick</p>
+                  <button type="button" onClick={() => setSelectedId(id)}>
+                    {src ? <img className="forecast-pic" src={src} alt="" /> : null}
+                    {tokenLabel(group.token)}
+                  </button>
+                </div>
+              );
+            })}
             {twoAway(held).length > 0 ? <h2>Two Away</h2> : null}
             {twoAway(held).map(({ recipe, missing }) => (
               <p key={recipe.id}>
                 <button type="button" onClick={() => setSelectedId(recipe.result)}>{displayName(recipe.result)}</button>
-                Needs {missing.map((token) => tokenLabel(token)).join(" And ")}
+                Needs {missing.map((token, index) => {
+                  const id = typeof token === "string" ? token : "";
+                  const src = id ? picture(catalog.items.find((item) => item.id === id)?.image ?? "") : "";
+                  return (
+                    <span key={`${recipe.id}-${tokenLabel(token)}`}>
+                      {index > 0 ? " And " : ""}
+                      <span className="miss">
+                        {src ? <img className="forecast-pic" src={src} alt="" style={{ opacity: 0.62 }} /> : null}
+                        {tokenLabel(token)}
+                      </span>
+                    </span>
+                  );
+                })}
               </p>
             ))}
           </div>

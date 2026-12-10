@@ -138,6 +138,7 @@ function Page() {
         return;
       }
       if (helpOpen || typing) return;
+      if (target instanceof HTMLElement && target.getAttribute("role") === "separator") return;
       if (event.key === "/") {
         event.preventDefault();
         setView("lookup");

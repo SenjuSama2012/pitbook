@@ -20,6 +20,7 @@ export function HomeBanner({
   return (
     <div className="home-banner">
       {logo ? <img className="home-logo" src={logo} alt={logoAlt} /> : null}
+      <div className="gilt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       {flies.map((fly) => {
         const src = picture(`images/${fly.id}.png`);
         return src ? <img key={fly.id} className="fly" src={src} alt="" style={{ left: fly.left, top: fly.top }} /> : null;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import { catalog } from "./data";
 import type { Ingredient, Recipe } from "./data";
 import { useBookState } from "./bookState";
@@ -18,6 +18,7 @@ import {
   pairedHeld,
   reachLine,
   sentence,
+  stepList,
   tokenLabel,
 } from "./run";
 import type { Fusion } from "./run";
@@ -76,7 +77,13 @@ function Plaque({ focus, held, fusions }: { focus: string | null; held: string[]
     <div>
       <p>{displayName(item.id)}</p>
       <p>{sentence(item.description)}</p>
-      {depthOf(item.id) >= 2 ? <p>Steps</p> : null}
+      {depthOf(item.id) >= 2 ? (
+        <ol>
+          {stepList(item.id).map((name, index) => (
+            <li key={`${item.id}-${index}`}>{name}</li>
+          ))}
+        </ol>
+      ) : null}
       {recipes.map((recipe) => (
         <p key={recipe.id}>
           {recipe.ingredients.map((token) => `${tokenLabel(token)} ${haveWord(token, held)}`).join(", ")}
@@ -96,6 +103,8 @@ export function PitView() {
     restoreParked, noteDrop, hideRisen,
   } = state;
   const [folded, setFolded] = useState({ pick: false, hand: false, make: false });
+  const [pickPx, setPickPx] = useState(320);
+  const [handPx, setHandPx] = useState(360);
   const focusRef = useRef(runFocus);
   const balls = catalog.items.filter((item) => {
     if (hideRisen && item.dlc) return false;
@@ -262,9 +271,20 @@ export function PitView() {
     );
   }
 
+  function nudgePit(event: ReactKeyboardEvent<HTMLDivElement>, setPx: (update: (value: number) => number) => void) {
+    const narrow = window.matchMedia("(max-width: 1100px)").matches;
+    const delta = narrow
+      ? event.key === "ArrowUp" ? -16 : event.key === "ArrowDown" ? 16 : 0
+      : event.key === "ArrowLeft" ? -16 : event.key === "ArrowRight" ? 16 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setPx((value) => Math.max(140, value + delta));
+  }
+
   return (
     <div className="pit-columns font-['Atkinson']">
-      <section>
+      <section style={{ flex: `0 0 ${pickPx}px` }}>
         <h2>Mark What You Have</h2>
         {fold("pick")}
         {folded.pick ? null : (
@@ -302,7 +322,8 @@ export function PitView() {
           </div>
         )}
       </section>
-      <section>
+      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onKeyDown={(event) => nudgePit(event, setPickPx)} />
+      <section style={{ flex: `0 0 ${handPx}px` }}>
         <h2>In the Pit</h2>
         {fold("hand")}
         {folded.hand ? null : (
@@ -328,7 +349,7 @@ export function PitView() {
                 ))}
               </div>
             ) : null}
-            {slotNote ? <p>{slotNote}</p> : null}
+            {slotNote ? <p className="slot-note">{slotNote}</p> : null}
             <Plaque focus={runFocus} held={held} fusions={fusions} />
             <div>
               {held.map((id) => (
@@ -341,6 +362,7 @@ export function PitView() {
           </div>
         )}
       </section>
+      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onKeyDown={(event) => nudgePit(event, setHandPx)} />
       <section>
         <h2>You Can Make</h2>
         {fold("make")}

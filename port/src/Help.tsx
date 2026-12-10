@@ -33,11 +33,13 @@ export function HelpDialog() {
       <div role="dialog" aria-modal="true" aria-labelledby="help-title">
       <h2 id="help-title">Help</h2>
       <div>
+        <div className="help-tabs">
         {tabs.map((tab) => (
           <button key={tab.id} type="button" aria-pressed={helpTab === tab.id} onClick={() => setHelpTab(tab.id)}>
             {tab.label}
           </button>
         ))}
+        </div>
       </div>
       {helpTab === "home" ? (
         <>
@@ -97,7 +99,7 @@ export function HelpDialog() {
           <li>This help</li>
         </ul>
       ) : null}
-      <button ref={closeRef} type="button" onClick={() => setHelpOpen(false)}>
+      <button ref={closeRef} className="help-close" type="button" onClick={() => setHelpOpen(false)}>
         Close
       </button>
       <p>{dropped.length > 0 ? `Left out ${dropped.length} rows that did not parse into a recipe.` : ""}</p>
