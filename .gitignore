@@ -17,3 +17,4 @@ node_modules/
 build/
 port/dist/
 port/src-tauri/target/
+port/book-logic/target/
