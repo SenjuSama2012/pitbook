@@ -290,6 +290,7 @@ export function Lookup() {
                   recipes={catalog.recipes.filter((recipe) =>
                     recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id)),
                   )}
+                  held={held}
                   onPick={openItem}
                 />
               </>

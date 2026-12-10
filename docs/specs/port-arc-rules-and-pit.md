@@ -51,5 +51,6 @@ If You Pick Dark also lists Sacrifice. Clicking Sacrifice selects that ball.
 A link to #ghost turns on Balls and selects Ghost. A link to #war-horn turns on Passives and selects War Horn.
 Opening Force hides the forecast and says the source pages list what this becomes, plus the Fusion Reactor line. Beast is marked Risen.
 Bleed's bench says This plus that. Sacrifice's bench says These make this.
+On Bleed's recipes, Bleed Have is green and Vampire Need is rose.
 
 The update host URL and the minisign public key are still missing.
