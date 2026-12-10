@@ -155,7 +155,7 @@ export function Roster() {
           <h3 className="cast-kicker">Does</h3>
           <p>{primary.ability}</p>
           <h3 className="cast-kicker">Starts with</h3>
-          <p>{primary.ball ? <button type="button" onClick={openBall}>{primary.ball}</button> : "No starter ball."}</p>
+          <p>{primary.ball ? <button type="button" className="pit-text" onClick={openBall}>{primary.ball}</button> : "No starter ball."}</p>
           <h3 className="cast-kicker">Unlock</h3>
           <p>{primary.unlock ?? ""}</p>
           <h3 className="cast-kicker">Refused</h3>

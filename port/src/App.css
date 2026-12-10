@@ -283,6 +283,7 @@ body {
 .roster-pane { min-height: 0; overflow: auto; }
 .roster-sheet { flex: 1 1 0; min-width: 200px; min-height: 0; overflow: auto; padding: 8px 16px 18px; }
 .roster-sheet p { font-family: Atkinson, sans-serif; font-size: calc(15px * var(--ts)); color: var(--ink); margin: 8px 0 0; }
+.pit-text { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); color: var(--brass); background: none; border: 0; cursor: pointer; }
 .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 18px; list-style: none; padding: 0; margin: 0; }
 .cast-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: var(--brass-dim); cursor: pointer; }
 .cast-card .pit-frame { width: 100%; aspect-ratio: 1; overflow: hidden; }
