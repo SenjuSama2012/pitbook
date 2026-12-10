@@ -249,8 +249,16 @@ body {
 .pit-icon.in-run img { box-shadow: inset 0 0 0 2px var(--blood), 0 0 0 2px var(--brass); }
 .pit-icon.paired img { box-shadow: inset 0 0 0 2px #1f6b45, 0 0 0 2px var(--ok); }
 .slot-note { color: var(--brass-dim); }
-.tray-footer { margin-top: auto; display: flex; gap: 8px; align-items: center; overflow-x: auto; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--felt); }
-.tray-footer img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.tray-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 28px 14px; background: #0e0c0a; box-shadow: inset 0 12px 22px rgb(0 0 0 / 0.45); border-top: 1px solid var(--line); }
+.tray-row { display: flex; align-items: center; gap: 12px; min-height: 58px; }
+.tray-label { width: 4.6rem; flex: none; color: var(--brass); font-size: 0.85rem; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.tray-wells { display: flex; gap: 8px; overflow-x: auto; min-width: 0; flex: 1; align-items: center; padding: 4px 2px; }
+.tray-empty { font-size: 0.68rem; color: var(--brass-dim); }
+.tray-well { width: 48px; height: 48px; flex: none; padding: 0; }
+.tray-well img { width: 78%; height: 78%; object-fit: contain; image-rendering: pixelated; }
+.tray-fuse { display: flex; }
+.tray-fuse img { width: 46%; height: 70%; }
+.text-toggle { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); color: var(--brass-dim); background: none; border: 0; cursor: pointer; }
 .roster { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .roster-columns { display: flex; align-items: stretch; flex: 1; min-height: 0; }
 .roster-pane { min-height: 0; overflow: auto; }

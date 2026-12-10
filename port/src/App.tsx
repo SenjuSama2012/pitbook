@@ -37,48 +37,53 @@ function Tray() {
   });
   const empty = held.length === 0 && fusions.length === 0;
   return (
-    <div className="tray-footer">
-      <p><button type="button" onClick={() => setView("run")}>In the Pit</button> {empty ? "None yet" : held.map((id) => displayName(id)).join(", ")}</p>
-      {fusions.map((fuse) => {
-        const left = picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "");
-        const right = picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "");
-        return (
-          <button key={fuse.id} type="button" onClick={() => { setView("run"); setRunFocus(fuse.id); }}>
-            {left ? <img src={left} alt="" /> : null}
-            {right ? <img src={right} alt="" /> : null}
-            {displayName(fuse.a)} + {displayName(fuse.b)}
-          </button>
-        );
-      })}
-      {held.map((id) => {
-        const item = catalog.items.find((entry) => entry.id === id);
-        const src = item ? picture(item.image) : "";
-        return (
-          <button key={id} type="button" onClick={(event) => {
-            if (event.shiftKey) toggleHeld(id);
-            else { setSelectedId(id); setRunFocus(id); }
-          }}>
-            {src ? <img src={src} alt="" /> : null}
-            {displayName(id)}
-          </button>
-        );
-      })}
-      <button type="button" onClick={clearHeld}>Clear</button>
-      {ready.length > 0 ? (
-        <p>
-          Ready {ready.map((recipe) => {
-            const item = catalog.items.find((entry) => entry.id === recipe.result);
-            const src = item ? picture(item.image) : "";
+    <footer className="tray-footer">
+      <div className="tray-row">
+        <button type="button" className="tray-label" onClick={() => setView("run")}>In the Pit</button>
+        <div className="tray-wells">
+          {empty ? <span className="tray-empty">None yet</span> : null}
+          {fusions.map((fuse) => {
+            const left = picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "");
+            const right = picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "");
             return (
-              <button key={recipe.id} type="button" onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}>
-                {src ? <img src={src} alt="" /> : null}
-                {displayName(recipe.result)}
+              <button key={fuse.id} type="button" className="pit-frame tray-well tray-fuse" aria-label={`${displayName(fuse.a)} + ${displayName(fuse.b)}`} onClick={() => { setView("run"); setRunFocus(fuse.id); }}>
+                {left ? <img src={left} alt="" /> : null}
+                {right ? <img src={right} alt="" /> : null}
               </button>
             );
           })}
-        </p>
+          {held.map((id) => {
+            const item = catalog.items.find((entry) => entry.id === id);
+            const src = item ? picture(item.image) : "";
+            return (
+              <button key={id} type="button" className="pit-frame tray-well" aria-label={displayName(id)} onClick={(event) => {
+                if (event.shiftKey) toggleHeld(id);
+                else { setSelectedId(id); setRunFocus(id); }
+              }}>
+                {src ? <img src={src} alt="" /> : null}
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" className="text-toggle" onClick={clearHeld}>Clear</button>
+      </div>
+      {ready.length > 0 ? (
+        <div className="tray-row">
+          <span className="tray-label">Ready</span>
+          <div className="tray-wells">
+            {ready.map((recipe) => {
+              const item = catalog.items.find((entry) => entry.id === recipe.result);
+              const src = item ? picture(item.image) : "";
+              return (
+                <button key={recipe.id} type="button" className="pit-frame tray-well" aria-label={displayName(recipe.result)} onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}>
+                  {src ? <img src={src} alt="" /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
-    </div>
+    </footer>
   );
 }
 
