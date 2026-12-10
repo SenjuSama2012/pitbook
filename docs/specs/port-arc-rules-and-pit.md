@@ -63,5 +63,6 @@ Bleed's portrait is 196 pixels and pixelated. The name is Besley at 41.6 pixels.
 With Bleed held, Satan is dimmed and Vampire Lord stays full. Holding Vampire gives Vampire Lord the blood outline. Vampire was dropped again.
 Clicking the Bleed slot shows a 72 pixel Bleed picture beside the name.
 Vampire Lord's plaque marks Bleed Have in green and Vampire Need in rose.
+The Vampire Lord card shows a 32 pixel Bleed picture in green and a 32 pixel Vampire picture in rose.
 
 The update host URL and the minisign public key are still missing.

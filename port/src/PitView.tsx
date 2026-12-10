@@ -52,10 +52,6 @@ function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
   return "all";
 }
 
-function haveWord(token: Ingredient, held: string[]): string {
-  return satisfied(token, held) ? "Have" : "Need";
-}
-
 function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: string[]; fusions: Fusion[]; onPick: (id: string) => void }) {
   if (!focus) return <p>Click a picture to read it. Drop one ball on another and they become one slot.</p>;
   const fuse = fusions.find((entry) => entry.id === focus);
@@ -296,7 +292,19 @@ export function PitView() {
         >
           {picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "")} alt="" /> : null}
           {displayName(recipe.result)}
-          {recipe.ingredients.map((token) => ` ${tokenLabel(token)} ${haveWord(token, held)}`).join("")}
+          {recipe.ingredients.map((token, index) => {
+            const ids = typeof token === "string" ? [token] : token.any;
+            const pieceId = ids.find((id) => held.includes(id)) ?? ids[0] ?? "";
+            const src = picture(catalog.items.find((item) => item.id === pieceId)?.image ?? "");
+            const have = satisfied(token, held);
+            return (
+              <span key={`${recipe.id}-${index}`} className={have ? "need have" : "need miss"}>
+                {index > 0 ? " + " : ""}
+                {src ? <img src={src} alt="" /> : null}
+                {tokenLabel(token)} {have ? "Have" : "Need"}
+              </span>
+            );
+          })}
           {` ${reachLine(ready, plan)}`}
         </button>
       );

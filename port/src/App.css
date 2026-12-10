@@ -93,6 +93,8 @@ body {
 .plaque-piece img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
 .slot-frame img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
 .make-card img { width: 64px; height: 64px; object-fit: contain; }
+.make-card .need { display: inline-flex; align-items: center; gap: 4px; }
+.make-card .need img { width: 32px; height: 32px; }
 .forecast-pic { width: 48px; height: 48px; }
 .risen-mark { position: absolute; right: 8px; bottom: 28px; width: 7px; height: 7px; background: var(--brass); transform: rotate(45deg); }
 .have { color: var(--ok); }
