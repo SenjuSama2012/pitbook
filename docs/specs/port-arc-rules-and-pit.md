@@ -38,5 +38,6 @@ The ready tray shows Cornucopia's picture. Clicking it opens Cornucopia on Ball 
 The Bleed + Burn tray button shows both pictures. Clicking it opens the fusion plaque.
 The fused slot shows both pictures. Double-clicking it splits Bleed and Burn back into slots.
 Dropping Cornucopia on a ball slot is refused. Dropping it on Baby Rattle eats the ingredients and leaves Cornucopia.
+H on In the Pit drops the selected Bleed and a second H puts it back. H while the search box is focused leaves it held.
 
 The update host URL and the minisign public key are still missing.

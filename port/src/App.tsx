@@ -170,10 +170,10 @@ function Page() {
       if (event.key === "1") setFilter("all");
       else if (event.key === "2") setFilter("balls");
       else if (event.key === "3") setFilter("passives");
-      else if ((event.key === "h" || event.key === "H" || event.key === " ") && view === "lookup" && selectedId) {
+      else if ((event.key === "h" || event.key === "H" || event.key === " ") && selectedId && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
         toggleHeld(selectedId);
-      } else if (event.key === "Backspace" && query === "" && view === "lookup" && selectedId && held.includes(selectedId)) {
+      } else if (event.key === "Backspace" && query === "" && selectedId && held.includes(selectedId)) {
         event.preventDefault();
         toggleHeld(selectedId);
       } else if (event.key === "Enter" && view === "lookup" && selectedId) {
