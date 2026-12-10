@@ -61,6 +61,24 @@ export function visibleShelf(query: string, filter: string, rank: string, hideRi
   return filtered;
 }
 
+export function visiblePit(query: string, filter: string, rank: string, hideRisen: boolean, sort: string): CatalogItem[] {
+  const needle = norm(query.trim());
+  const filtered = catalog.items.filter((item) => {
+    if (filter === "balls" && item.kind !== "ball") return false;
+    if (filter === "passives" && item.kind !== "passive") return false;
+    if (hideRisen && item.dlc) return false;
+    const depth = depthOf(item.id);
+    if (rank === "base" && depth !== 0) return false;
+    if (rank === "evolved" && depth !== 1) return false;
+    if (rank === "deep" && depth < 2) return false;
+    if (!needle) return true;
+    if (norm(item.name).includes(needle) || norm(item.description).includes(needle)) return true;
+    return catalog.recipes.some((recipe) => recipe.result === item.id && recipe.ingredients.some((token) => norm(tokenLabel(token)).includes(needle)));
+  });
+  if (sort === "az") return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+  return filtered;
+}
+
 export function pairedHeld(held: string[]): string[] {
   const ids: string[] = [];
   for (const recipe of catalog.recipes) {

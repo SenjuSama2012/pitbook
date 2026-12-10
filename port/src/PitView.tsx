@@ -16,13 +16,13 @@ import {
   itemById,
   kindCount,
   loadoutLine,
-  norm,
   oneAway,
   pairedHeld,
   reachLine,
   shortestMissing,
   stepPieces,
   tokenLabel,
+  visiblePit,
 } from "./run";
 import type { Fusion } from "./run";
 
@@ -129,20 +129,7 @@ export function PitView() {
     dragged.current = false;
     return true;
   }
-  const needle = norm(query.trim());
-  const balls = catalog.items.filter((item) => {
-    if (filter === "balls" && item.kind !== "ball") return false;
-    if (filter === "passives" && item.kind !== "passive") return false;
-    if (hideRisen && item.dlc) return false;
-    const depth = depthOf(item.id);
-    if (pitRank === "base" && depth !== 0) return false;
-    if (pitRank === "evolved" && depth !== 1) return false;
-    if (pitRank === "deep" && depth < 2) return false;
-    if (!needle) return true;
-    if (norm(item.name).includes(needle) || norm(item.description).includes(needle)) return true;
-    return catalog.recipes.some((recipe) => recipe.result === item.id && recipe.ingredients.some((token) => norm(tokenLabel(token)).includes(needle)));
-  });
-  const listed = pitSort === "az" ? [...balls].sort((a, b) => a.name.localeCompare(b.name)) : balls;
+  const listed = visiblePit(query, filter, pitRank, hideRisen, pitSort);
   const readyRecipes = catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held));
   const away = oneAway(held).flatMap((group) => group.recipes);
   const further = furtherTargets(held, fusions, loadout);

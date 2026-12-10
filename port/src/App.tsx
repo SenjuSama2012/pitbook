@@ -10,7 +10,7 @@ import { Lookup } from "./Lookup";
 import { PitView } from "./PitView";
 import { Roster } from "./Roster";
 import { HelpDialog, TextSize } from "./Help";
-import { displayName, norm, visibleShelf } from "./run";
+import { displayName, norm, visiblePit, visibleShelf } from "./run";
 import { picture } from "./picture";
 
 const flies = [
@@ -114,7 +114,7 @@ const modes: { view: BookView; label: string }[] = [
 ];
 
 function Page() {
-  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held, dropAsk, setDropAsk } =
+  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held, dropAsk, setDropAsk, pitRank, pitSort } =
     useBookState();
   const helpButton = useRef<HTMLButtonElement>(null);
   const helpWasOpen = useRef(false);
@@ -202,7 +202,9 @@ function Page() {
         const needle = norm(query.trim());
         return !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle);
       }).length
-    : visibleShelf(query, filter, rank, hideRisen, shelfSort).length;
+    : view === "run"
+      ? visiblePit(query, filter, pitRank, hideRisen, pitSort).length
+      : visibleShelf(query, filter, rank, hideRisen, shelfSort).length;
 
   function focusSearch() {
     requestAnimationFrame(() => {

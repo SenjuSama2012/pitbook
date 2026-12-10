@@ -45,5 +45,6 @@ The sheet portrait is 200px. Clicking Tactician opens The Tactician.
 The Tactician's refused chip shows the Itchy Finger portrait. Clicking it sets that character as the second.
 The Tactician's Starts with button opens Iron on Ball Pit, with the Balls filter on.
 Top line shows 14 picks. Searching reaper inside that rank leaves only Reaper.
+On In the Pit the header count matches that list: 14, then 1.
 
 The update host URL and the minisign public key are still missing.
