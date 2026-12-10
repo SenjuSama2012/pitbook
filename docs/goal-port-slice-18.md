@@ -7,7 +7,7 @@ Repo: `$HOME/Projects/pitbook`
 Branch: `rebuild`
 Previous goal: `docs/goal-port-slice-17.md`
 
-This is the last queued slice. No goal file follows it.
+After this report, open `docs/goal-port-slice-19.md` and execute it. Do not wait for a paste.
 
 The Stage 1 page already saves these keys. This slice uses the same keys on the port shell. Run earlier goals first if `held` does not exist. Do not wait for a paste.
 
@@ -34,7 +34,7 @@ Verify in `docs/specs/port-slice-18-report.md` with the usual four commands. Mar
 
 Do not push. Do not open a pull request. Local commits of this slice are allowed.
 
-No further goal file is queued. Stop after the report. The update host URL and the minisign public key are still missing. List every verification gap.
+Then open `docs/goal-port-slice-19.md` and execute it. The update host URL and the minisign public key are still missing. List every verification gap.
 
 ## Out of scope
 
