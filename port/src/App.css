@@ -306,6 +306,9 @@ body {
 .chip { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); line-height: 1; border: 2px solid var(--line); background: var(--well); color: var(--brass); padding: 7px 10px; cursor: pointer; }
 .chip[aria-pressed="true"] { color: var(--ink); border-color: var(--ok); background: #10261a; box-shadow: none; }
 .pane-fold { border-color: var(--blood); }
+.pit-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 4px 84px 8px; min-width: 0; }
+.pit-head .pit-title { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; }
+.pit-head .pane-fold { position: absolute; left: 8px; top: 6px; }
 .view-chip { border-color: #7eb6ff; color: #c9d7ea; background: #121826; }
 .view-chip[aria-pressed="true"] { background: #1a3a5c; color: var(--ink); border-color: #7eb6ff; box-shadow: none; }
 .kind-set { padding-left: 10px; border-left: 2px solid var(--line); }

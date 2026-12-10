@@ -109,5 +109,6 @@ A focused home door uses an ink border, a dark fill, and inset rings of brass an
 Split is blue. Fold has a blood border. In the one-list view, Balls is purple. The make view was put back on Split.
 The page has an inset frame: a line ring, a ground ring, and a blood ring. The header starts 8 pixels in, and the page does not grow a second scrollbar.
 The loadout line reads Five ball slots. Five passive slots. in Silkscreen brass. Clear has a rose border. The loadout stays Standard.
+Each pit title is centered in its row. Fold sits 8 pixels from the left of Mark What You Have, In the Pit, and You Can Make.
 
 The update host URL and the minisign public key are still missing.
