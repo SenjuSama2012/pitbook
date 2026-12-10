@@ -167,6 +167,7 @@ def probe_release(kind: str, cfg: dict, origins: set[tuple[str, str, int]]) -> d
         "excerpt": "",
         "tag": "",
         "tarball": "",
+        "download_headers": headers,
     }
     try:
         raw = fetch(url, origins, headers)
@@ -264,6 +265,7 @@ class BookHandler(SimpleHTTPRequestHandler):
         found = self.lookup(book)
         found.pop("origins", None)
         found.pop("tarball", None)
+        found.pop("download_headers", None)
         self.send_json(200, found)
 
     def lookup(self, book) -> dict:
@@ -313,6 +315,7 @@ class BookHandler(SimpleHTTPRequestHandler):
             "upstream_status": probe["upstream_status"],
             "excerpt": probe["excerpt"],
             "tarball": probe["tarball"],
+            "download_headers": probe.get("download_headers"),
             "origins": origins,
         }
 
@@ -337,7 +340,7 @@ class BookHandler(SimpleHTTPRequestHandler):
             return
         try:
             origins = found["origins"]
-            blob = fetch(found["tarball"], origins)
+            blob = fetch(found["tarball"], origins, found.get("download_headers"))
             with tempfile.TemporaryDirectory() as tmp:
                 archive = Path(tmp) / "release.tar.gz"
                 archive.write_bytes(blob)

@@ -18,25 +18,29 @@ function pitbookStatusText(code) {
   return n + " " + name;
 }
 
-function pitbookUpdateReason(excerpt) {
+function pitbookUpdateReason(excerpt, detail) {
   const text = String(excerpt == null ? "" : excerpt).trim();
-  if (!text || text === "(empty response)") return "No details were returned.";
+  const plainDetail = String(detail == null ? "" : detail).trim();
+  if (!text || text === "(empty response)") return plainDetail || "No details were returned.";
   try {
     const payload = JSON.parse(text);
     if (payload && typeof payload === "object" && !Array.isArray(payload)) {
       if (typeof payload.message === "string" && payload.message.trim()) return payload.message.trim();
+      if (plainDetail) return plainDetail;
     }
   } catch (err) {
-    /* The body is already plain text. */
+    if (text.startsWith("{") || text.startsWith("[")) {
+      return plainDetail || "The release details were not a short message.";
+    }
   }
   return text;
 }
 
-function pitbookDetailLines(statusCode, endpoint, excerpt) {
+function pitbookDetailLines(statusCode, endpoint, excerpt, detail) {
   return {
     status: "Status: " + pitbookStatusText(statusCode),
     endpoint: "Endpoint: " + (endpoint || "(none)"),
-    reason: "Reason: " + pitbookUpdateReason(excerpt),
+    reason: "Reason: " + pitbookUpdateReason(excerpt, detail),
   };
 }
 
@@ -78,8 +82,8 @@ globalThis.pitbookReportIssueUrl = pitbookReportIssueUrl;
     const endpointUrl = body.endpoint || "";
     const statusCode = body.upstream_status === 0 || body.upstream_status ? body.upstream_status : (httpStatus || "none");
     const bodyExcerpt = body.excerpt || "";
-    const lines = pitbookDetailLines(statusCode, endpointUrl, bodyExcerpt);
-    const spokenReason = pitbookUpdateReason(bodyExcerpt);
+    const lines = pitbookDetailLines(statusCode, endpointUrl, bodyExcerpt, body.detail);
+    const spokenReason = pitbookUpdateReason(bodyExcerpt, body.detail);
     if (code) code.textContent = lines.status;
     if (endpoint) endpoint.textContent = lines.endpoint;
     if (reason) reason.textContent = lines.reason;
@@ -140,6 +144,7 @@ globalThis.pitbookReportIssueUrl = pitbookReportIssueUrl;
   }
 
   button.addEventListener("click", async () => {
+    let restarting = false;
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     say("Checking…");
@@ -169,7 +174,9 @@ globalThis.pitbookReportIssueUrl = pitbookReportIssueUrl;
         return;
       }
       if (body.changed) {
-        say("Success. Reloading.");
+        restarting = true;
+        say("Update finished. Restarting…");
+        await new Promise((resolve) => setTimeout(resolve, 1400));
         location.reload();
         return;
       }
@@ -178,8 +185,10 @@ globalThis.pitbookReportIssueUrl = pitbookReportIssueUrl;
       say("Update failed.");
       showDetails({ endpoint: new URL("/api/update", location.href).href, auth: "none", excerpt: String(err) }, 0);
     } finally {
-      button.removeAttribute("aria-busy");
-      if (status.textContent !== "Success. Reloading.") button.disabled = false;
+      if (!restarting) {
+        button.removeAttribute("aria-busy");
+        button.disabled = false;
+      }
     }
   });
 

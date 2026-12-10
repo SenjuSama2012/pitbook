@@ -61,6 +61,73 @@ def test_archive():
     check("symlink skipped", not (dest / "link.txt").exists())
 
 
+def test_archive_download_sends_auth():
+    token = "archive-test-token"
+    tar_url = "http://forgejo.example:3000/senjusama2012/pitbook/archive/v9.tar.gz"
+    calls = []
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w:gz") as tar:
+        info = tarfile.TarInfo("pitbook/VERSION")
+        data = b"9\n"
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+    archive = raw.getvalue()
+
+    def fake_token(base):
+        return token
+
+    def fake_fetch(url, origins, headers=None):
+        calls.append((url, dict(headers or {})))
+        if url.endswith("/releases/latest"):
+            return json.dumps({"tag_name": "v9", "tarball_url": tar_url}).encode()
+        return archive
+
+    orig_token = book.forgejo_token
+    orig_fetch = book.fetch
+    book.forgejo_token = fake_token
+    book.fetch = fake_fetch
+    try:
+        root = Path(tempfile.mkdtemp())
+        (root / "update.json").write_text(json.dumps({
+            "github": {"owner": "SenjuSama2012", "repo": "pitbook"},
+            "forgejo": {"owner": "senjusama2012", "repo": "pitbook"},
+        }))
+        (root / "update.local.json").write_text(json.dumps({
+            "forgejo": "http://forgejo.example:3000",
+            "owner": "senjusama2012",
+            "repo": "pitbook",
+        }))
+        (root / "VERSION").write_text("1.5\n")
+        httpd = book.BookServer(("127.0.0.1", 0), root, "test-token")
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        port = httpd.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        req = urllib.request.Request(
+            base + "/api/update",
+            method="POST",
+            headers={
+                "Origin": base,
+                "Host": f"127.0.0.1:{port}",
+                "X-Pitbook-Token": "test-token",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            body = json.loads(resp.read().decode())
+        httpd.shutdown()
+    finally:
+        book.forgejo_token = orig_token
+        book.fetch = orig_fetch
+
+    downloads = [item for item in calls if item[0] == tar_url]
+    lookups = [item for item in calls if item[0].endswith("/releases/latest")]
+    check("archive requested", len(downloads) == 1 and "AppImage" not in downloads[0][0])
+    check("archive auth", downloads[0][1].get("Authorization") == "token " + token)
+    check("same auth", lookups and downloads[0][1].get("Authorization") == lookups[0][1].get("Authorization"))
+    check("installed", body.get("ok") is True and body.get("changed") is True)
+    check("token hidden", token not in json.dumps(body))
+
+
 def test_server():
     root = Path(tempfile.mkdtemp())
     (root / "update.json").write_text(json.dumps({
@@ -107,5 +174,6 @@ def test_server():
 if __name__ == "__main__":
     test_guards()
     test_archive()
+    test_archive_download_sends_auth()
     test_server()
     print("book server ok")

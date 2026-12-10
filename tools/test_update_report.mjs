@@ -47,4 +47,15 @@ const plain = context.pitbookDetailLines(0, "", "<urlopen error Connection refus
 if (plain.status !== "Status: 0 Could not connect") throw new Error("connect status " + plain.status);
 if (!plain.reason.includes("Connection refused")) throw new Error("plain reason " + plain.reason);
 if (plain.reason.includes("{")) throw new Error("plain reason looks like JSON");
+const truncated = '{"tag_name":"v1.7","body":"Builds for v1.7."';
+for (const latestEndpoint of [
+  "http://forgejo.example:3000/api/v1/repos/senjusama2012/pitbook/releases/latest",
+  "https://api.github.com/repos/SenjuSama2012/pitbook/releases/latest",
+]) {
+  const latest = context.pitbookDetailLines(200, latestEndpoint, truncated, "You're on the latest.");
+  if (latest.reason !== "Reason: You're on the latest.") throw new Error("latest reason " + latest.reason);
+  if (latest.reason.includes("{") || latest.reason.includes("tag_name")) {
+    throw new Error("latest reason still contains raw JSON");
+  }
+}
 console.log("detail lines ok");
