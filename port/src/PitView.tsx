@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import { catalog } from "./data";
 import type { Ingredient, Recipe } from "./data";
@@ -302,26 +302,33 @@ export function PitView() {
         <button
           key={recipe.id}
           type="button"
-          className={`make-card${ready ? " ready" : ""}${runFocus === recipe.result ? " on" : ""}`}
+          className={`upgrade${ready ? " ready" : ""}${runFocus === recipe.result ? " on" : ""}`}
           onClick={() => { if (ateDrag()) return; setRunFocus(runFocus === recipe.result ? null : recipe.result); }}
           onPointerDown={(event) => beginDrag(event, recipe.result)}
           onMouseDown={(event) => beginDrag(event, recipe.result)}
         >
-          {picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "")} alt="" /> : null}
-          {displayName(recipe.result)}
-          {recipe.ingredients.map((token, index) => {
-            const ids = typeof token === "string" ? [token] : token.any;
-            const pieceId = ids.find((id) => held.includes(id)) ?? ids[0] ?? "";
-            const src = picture(catalog.items.find((item) => item.id === pieceId)?.image ?? "");
-            const have = satisfied(token, held);
-            return (
-              <span key={`${recipe.id}-${index}`} className={have ? "need have" : "need miss"}>
-                {index > 0 ? " + " : ""}
-                {src ? <img src={src} alt="" /> : null}
-                {tokenLabel(token)} {have ? "Have" : "Need"}
-              </span>
-            );
-          })}
+          <span className="pit-frame art">
+            {picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "")} alt="" /> : null}
+          </span>
+          <span className="upgrade-name">{displayName(recipe.result)}</span>
+          <span className="pair-line">
+            {recipe.ingredients.map((token, index) => {
+              const ids = typeof token === "string" ? [token] : token.any;
+              const pieceId = ids.find((id) => held.includes(id)) ?? ids[0] ?? "";
+              const src = picture(catalog.items.find((item) => item.id === pieceId)?.image ?? "");
+              const have = satisfied(token, held);
+              return (
+                <Fragment key={`${recipe.id}-${index}`}>
+                  {index > 0 ? <span className="plus">+</span> : null}
+                  <span className={have ? "need have" : "need miss"}>
+                    <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
+                    <span className="pit-name">{tokenLabel(token)}</span>
+                    <span className="pit-name">{have ? "Have" : "Need"}</span>
+                  </span>
+                </Fragment>
+              );
+            })}
+          </span>
           <span className="reach">{reachLine(ready, plan)}</span>
         </button>
       );
@@ -387,17 +394,23 @@ export function PitView() {
               const missing = [...new Set(shortestMissing(entry.item.id, held))];
               const count = !entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`;
               return (
-                <button key={entry.item.id} type="button" className={`make-card${runFocus === entry.item.id ? " on" : ""}`} onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
-                  {displayName(entry.item.id)} {count}
-                  {missing.map((id) => {
-                    const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");
-                    return (
-                      <span key={id}>
-                        {src ? <img src={src} alt="" /> : null}
-                        {displayName(id)}
-                      </span>
-                    );
-                  })}
+                <button key={entry.item.id} type="button" className={`upgrade further${runFocus === entry.item.id ? " on" : ""}`} onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
+                  <span className="pit-frame art">
+                    {picture(entry.item.image) ? <img src={picture(entry.item.image)} alt="" /> : null}
+                  </span>
+                  <span className="upgrade-name">{displayName(entry.item.id)}</span>
+                  <span className="reach">{count}</span>
+                  <span className="pair-line">
+                    {missing.map((id) => {
+                      const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");
+                      return (
+                        <span key={id} className="need miss">
+                          <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
+                          <span className="pit-name">{displayName(id)}</span>
+                        </span>
+                      );
+                    })}
+                  </span>
                 </button>
               );
             })}

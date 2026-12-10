@@ -96,5 +96,6 @@ A shelf picture sits in an 84 pixel frame with brass corner ticks. Bleed, which 
 A pit slot and an empty slot are 72 pixel frames with brass ticks on every corner and a line border. A held pick uses a brass border.
 The bench portrait is a 196 pixel frame with brass ticks, and the name sits under it. Add to Run is Silkscreen with a green border. Shelf groups such as Base Balls are Silkscreen at 13 pixels.
 The Warrior's roster portrait is a 200 pixel frame with brass ticks. The selected card uses a brass border. Does is Silkscreen at 18 pixels in brass.
+Sacrifice is a centered upgrade tile. Its picture is square, each piece sits in a 36 pixel frame, and the line reads Reach 78% in Silkscreen.
 
 The update host URL and the minisign public key are still missing.

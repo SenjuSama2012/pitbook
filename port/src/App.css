@@ -156,9 +156,24 @@ body {
 .slot-frame .pit-frame, .empty-frame { width: 72px; height: 72px; }
 .slot-frame.drop-on .pit-frame, .empty-frame.drop-on { border-color: var(--ok); box-shadow: inset 0 0 0 2px #1f6b45; }
 .pit-icon img, .slot-frame img { width: 78%; height: 78%; object-fit: contain; image-rendering: pixelated; }
-.make-card img { width: 64px; height: 64px; object-fit: contain; }
-.make-card .need { display: inline-flex; align-items: center; gap: 4px; }
-.make-card .need img { width: 32px; height: 32px; }
+.upgrade { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 8px 6px 12px; border: 0; background: none; color: var(--ink); cursor: grab; min-height: 220px; }
+.upgrade .art { width: 100%; aspect-ratio: 1; }
+.upgrade .art img { width: 70%; height: 70%; object-fit: contain; image-rendering: pixelated; }
+.upgrade-name { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); line-height: 1.3; text-align: center; min-height: 2.6em; }
+.upgrade.ready { background: #10261a; outline: 2px solid var(--ok); }
+.upgrade.ready .art { border-color: var(--ok); box-shadow: inset 0 0 0 2px #1f6b45; }
+.upgrade.ready .reach { color: var(--ok); }
+.upgrade.on .art { border-color: var(--brass); }
+.pair-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 4px; width: 100%; }
+.plus { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); color: var(--brass-dim); align-self: center; }
+.need { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 48px; flex: 0 0 48px; }
+.need .pit-frame { width: 36px; height: 36px; overflow: hidden; }
+.need img { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; }
+.need.have .pit-name { color: var(--ok); }
+.need.miss .pit-name { color: var(--miss); }
+.need.have .pit-frame { border-color: var(--ok); box-shadow: inset 0 0 0 2px #1f6b45; }
+.need.miss .pit-frame { border-color: #c45a6a; box-shadow: inset 0 0 0 2px #5a2430; }
+.reach { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); color: var(--brass); }
 .forecast-pic { width: 48px; height: 48px; image-rendering: pixelated; }
 .risen-mark { position: absolute; right: 8px; bottom: 28px; width: 7px; height: 7px; background: var(--brass); transform: rotate(45deg); }
 .have { color: var(--ok); }
@@ -186,23 +201,19 @@ body {
 .fuse-arts { display: flex; gap: 2px; }
 .fuse-arts img { width: 48px; height: 48px; }
 .make-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--felt); border: 1px solid var(--line); padding: 8px; min-height: 0; }
-.make-card.ready { background: #10261a; outline: 2px solid var(--ok); }
-.make-card.ready .reach { color: var(--ok); }
-.make-card.on { box-shadow: inset 0 0 0 2px var(--brass); }
 .upgrade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .make-split { display: flex; gap: 12px; align-items: flex-start; }
 .make-split.is-one { display: block; }
 .make-col { flex: 1 1 0; min-width: 0; }
 .pit-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
-.pit-icon, .slot-frame, .make-card { cursor: grab; }
-.pit-icon:active, .slot-frame:active, .make-card:active { cursor: grabbing; }
+.pit-icon, .slot-frame, .make-card, .upgrade { cursor: grab; }
+.pit-icon:active, .slot-frame:active, .make-card:active, .upgrade:active { cursor: grabbing; }
 .pit-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; color: var(--brass-dim); }
 .pit-icon .risen-mark { right: 8px; bottom: 8px; }
 .pit-name { font-family: Silkscreen, monospace; font-size: 11px; line-height: 1.3; text-align: center; }
 .pit-icon.in-run { color: var(--ink); }
 .pit-icon.in-run img { box-shadow: inset 0 0 0 2px var(--blood), 0 0 0 2px var(--brass); }
 .pit-icon.paired img { box-shadow: inset 0 0 0 2px #1f6b45, 0 0 0 2px var(--ok); }
-.make-col img { width: 32px; height: 32px; object-fit: contain; }
 .slot-note { color: var(--brass-dim); }
 .tray-footer { margin-top: auto; display: flex; gap: 8px; align-items: center; overflow-x: auto; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--felt); }
 .tray-footer img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
