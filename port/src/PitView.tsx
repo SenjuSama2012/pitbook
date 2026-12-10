@@ -9,6 +9,7 @@ import { isReady, mustEvolve, satisfied, slotCap } from "./core";
 import { picture } from "./picture";
 import {
   analyze,
+  canFreeFuse,
   displayName,
   furtherTargets,
   itemById,
@@ -476,6 +477,35 @@ export function PitView() {
                 </button>
               ))}
             </div>
+            {makeView === "one" && makeKind === "passive" ? null : (
+              <div>
+                <h3>Fuse</h3>
+                {(() => {
+                  const balls = held.map((id) => itemById(id)).filter((item) => item !== undefined && item.kind === "ball");
+                  const pairs: { a: string; b: string }[] = [];
+                  for (let i = 0; i < balls.length; i += 1) {
+                    for (let j = i + 1; j < balls.length; j += 1) {
+                      const left = balls[i];
+                      const right = balls[j];
+                      if (!left || !right || !canFreeFuse(left.id, right.id)) continue;
+                      pairs.push({ a: left.id, b: right.id });
+                    }
+                  }
+                  if (balls.length < 2) return <p>Drop one ball on the other. They become one slot. A fused ball cannot fuse again.</p>;
+                  if (pairs.length === 0) return <p>These two have an evolution. Take that. Drop is for two balls with no evolution together.</p>;
+                  return (
+                    <div>
+                      <p>Drop one ball on the other in the slots. They become one, and a slot opens.</p>
+                      {pairs.map((pair) => (
+                        <button key={`${pair.a}+${pair.b}`} type="button" className="make-card" onClick={() => fusePair(pair.a, pair.b)}>
+                          {displayName(pair.a)} + {displayName(pair.b)} Opens a slot
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         )}
       </section>
