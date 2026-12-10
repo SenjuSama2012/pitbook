@@ -77,5 +77,6 @@ The Ball Pit door puts the cursor in the search. The Settings door does not.
 Bleed's shelf picture and its tray picture are pixelated.
 Home flies are 36 pixels with a gold glow. The logo is 640 pixels wide. The tray stays on Home.
 The Ball Pit door name is Silkscreen. It is 20 pixels at Compact and 23 pixels at Game. Compact was restored.
+The text control is labeled Text. Large makes the page 22.44 pixels. Compact restores 17 pixels.
 
 The update host URL and the minisign public key are still missing.
