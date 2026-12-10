@@ -602,12 +602,16 @@ export function PitView() {
         )}
       </section>
       {dropAsk ? (
-        <div role="dialog" aria-modal="true" aria-labelledby="fuse-title">
-          <h2 id="fuse-title">Confirm</h2>
-          <p>{displayName(dropAsk.first)} on {displayName(dropAsk.second)}. Fuse them, or just swap?</p>
-          <button type="button" onClick={() => fusePair(dropAsk.first, dropAsk.second)}>Fuse</button>
-          <button type="button" onClick={() => swapPair(dropAsk.first, dropAsk.second)}>Swap</button>
-          <button type="button" onClick={() => setDropAsk(null)}>Cancel</button>
+        <div className="drop-ask" role="dialog" aria-modal="true" aria-labelledby="fuse-title">
+          <div className="drop-ask-sheet">
+            <h2 id="fuse-title">Confirm</h2>
+            <p>{displayName(dropAsk.first)} on {displayName(dropAsk.second)}. Fuse them, or just swap?</p>
+            <div className="drop-ask-actions">
+              <button type="button" data-ask="fuse" onClick={() => fusePair(dropAsk.first, dropAsk.second)}>Fuse</button>
+              <button type="button" data-ask="swap" onClick={() => swapPair(dropAsk.first, dropAsk.second)}>Swap</button>
+              <button type="button" data-ask="cancel" onClick={() => setDropAsk(null)}>Cancel</button>
+            </div>
+          </div>
         </div>
       ) : null}
     </div>
