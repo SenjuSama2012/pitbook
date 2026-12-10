@@ -20,5 +20,6 @@ Slash focuses the search box and selects its text. Backspace drops a held select
 Dragging the first pit gutter moves the pick column from 320px to 400px.
 Dragging the roster gutter moves the portrait column from 360px to 440px, and the sheet still shows The Warrior.
 Bleed and Vampire show the evolution sentence. Bleed and Burn show Opens a slot, and clicking it leaves a fused slot and the note Fused. One ball slot opened.
+Split lays Balls and Passives side by side. One with Passives shows only the Passives column.
 
 The update host URL and the minisign public key are still missing.

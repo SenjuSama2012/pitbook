@@ -262,8 +262,8 @@ export function PitView() {
     );
   }
 
-  function cards(recipes: Recipe[], ready: boolean) {
-    const filtered = recipes.filter((recipe) => makeView === "split" || recipe.kind === makeKind);
+  function cards(recipes: Recipe[], ready: boolean, kind: "ball" | "passive") {
+    const filtered = recipes.filter((recipe) => recipe.kind === kind);
     const seen = new Set<string>();
     return filtered.filter((recipe) => {
       if (seen.has(recipe.result)) return false;
@@ -287,6 +287,60 @@ export function PitView() {
         </button>
       );
     });
+  }
+
+  function fuseList() {
+    const balls = held.map((id) => itemById(id)).filter((item) => item !== undefined && item.kind === "ball");
+    const pairs: { a: string; b: string }[] = [];
+    for (let i = 0; i < balls.length; i += 1) {
+      for (let j = i + 1; j < balls.length; j += 1) {
+        const left = balls[i];
+        const right = balls[j];
+        if (!left || !right || !canFreeFuse(left.id, right.id)) continue;
+        pairs.push({ a: left.id, b: right.id });
+      }
+    }
+    if (balls.length < 2) return <p>Drop one ball on the other. They become one slot. A fused ball cannot fuse again.</p>;
+    if (pairs.length === 0) return <p>These two have an evolution. Take that. Drop is for two balls with no evolution together.</p>;
+    return (
+      <div>
+        <p>Drop one ball on the other in the slots. They become one, and a slot opens.</p>
+        {pairs.map((pair) => (
+          <button key={`${pair.a}+${pair.b}`} type="button" className="make-card" onClick={() => fusePair(pair.a, pair.b)}>
+            {displayName(pair.a)} + {displayName(pair.b)} Opens a slot
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  function makeColumn(kind: "ball" | "passive", title: string) {
+    const readyHere = readyRecipes.filter((recipe) => recipe.kind === kind);
+    const awayHere = away.filter((recipe) => recipe.kind === kind);
+    const deepHere = further.filter((entry) => entry.item.kind === kind);
+    const empty = readyHere.length === 0 && awayHere.length === 0 && deepHere.length === 0;
+    return (
+      <div className="make-col" key={kind}>
+        <h3>{title}</h3>
+        {empty ? <p>{kind === "ball" ? "No ball pairs yet." : "No passive pairs yet."}</p> : null}
+        {readyHere.length > 0 ? <h3>Ready</h3> : null}
+        {readyHere.length > 0 ? <div>{cards(readyHere, true, kind)}</div> : null}
+        {awayHere.length > 0 ? <h3>One Piece Away</h3> : null}
+        {awayHere.length > 0 ? <div>{cards(awayHere, false, kind)}</div> : null}
+        {deepHere.length > 0 ? (
+          <div>
+            <h3>Top line</h3>
+            <p>More than one fusion. Click one. The steps open in the blue box.</p>
+            {deepHere.map((entry) => (
+              <button key={entry.item.id} type="button" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
+                {displayName(entry.item.id)} {!entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {kind === "ball" ? <div><h3>Fuse</h3>{fuseList()}</div> : null}
+      </div>
+    );
   }
 
   function fold(which: "pick" | "hand" | "make") {
@@ -464,48 +518,10 @@ export function PitView() {
                 <button type="button" aria-pressed={makeKind === "passive"} onClick={() => setMakeKind("passive")}>Passives</button>
               </div>
             ) : null}
-            <h3>Ready</h3>
-            <div>{cards(readyRecipes, true)}</div>
-            <h3>One Piece Away</h3>
-            <div>{cards(away, false)}</div>
-            <h3>Top line</h3>
-            <p>More than one fusion. Click one. The steps open in the blue box.</p>
-            <div>
-              {further.filter((entry) => makeView === "split" || entry.item.kind === makeKind).map((entry) => (
-                <button key={entry.item.id} type="button" onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
-                  {displayName(entry.item.id)} {!entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`}
-                </button>
-              ))}
+            <div className={makeView === "split" ? "make-split" : "make-split is-one"}>
+              {makeView === "split" || makeKind === "ball" ? makeColumn("ball", "Balls") : null}
+              {makeView === "split" || makeKind === "passive" ? makeColumn("passive", "Passives") : null}
             </div>
-            {makeView === "one" && makeKind === "passive" ? null : (
-              <div>
-                <h3>Fuse</h3>
-                {(() => {
-                  const balls = held.map((id) => itemById(id)).filter((item) => item !== undefined && item.kind === "ball");
-                  const pairs: { a: string; b: string }[] = [];
-                  for (let i = 0; i < balls.length; i += 1) {
-                    for (let j = i + 1; j < balls.length; j += 1) {
-                      const left = balls[i];
-                      const right = balls[j];
-                      if (!left || !right || !canFreeFuse(left.id, right.id)) continue;
-                      pairs.push({ a: left.id, b: right.id });
-                    }
-                  }
-                  if (balls.length < 2) return <p>Drop one ball on the other. They become one slot. A fused ball cannot fuse again.</p>;
-                  if (pairs.length === 0) return <p>These two have an evolution. Take that. Drop is for two balls with no evolution together.</p>;
-                  return (
-                    <div>
-                      <p>Drop one ball on the other in the slots. They become one, and a slot opens.</p>
-                      {pairs.map((pair) => (
-                        <button key={`${pair.a}+${pair.b}`} type="button" className="make-card" onClick={() => fusePair(pair.a, pair.b)}>
-                          {displayName(pair.a)} + {displayName(pair.b)} Opens a slot
-                        </button>
-                      ))}
-                    </div>
-                  );
-                })()}
-              </div>
-            )}
           </div>
         )}
       </section>

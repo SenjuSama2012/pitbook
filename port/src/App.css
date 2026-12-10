@@ -81,6 +81,9 @@ body {
 .slot-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .slot-frame, .empty-frame { min-height: 72px; background: var(--well); border: 1px solid var(--line); }
 .make-card { display: block; text-align: left; background: var(--felt); border: 1px solid var(--line); margin: 4px 0; }
+.make-split { display: flex; gap: 12px; align-items: flex-start; }
+.make-split.is-one { display: block; }
+.make-col { flex: 1 1 0; min-width: 0; }
 .slot-note { color: var(--brass-dim); }
 .tray-footer { margin-top: auto; display: flex; gap: 8px; align-items: center; overflow-x: auto; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--felt); }
 .tray-footer img { width: 48px; height: 48px; object-fit: contain; }
