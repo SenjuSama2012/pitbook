@@ -13,12 +13,20 @@ function shortName(name: string): string {
 export function Roster() {
   const { primaryId, secondId, setPrimaryId, setSecondId, query, setQuery, setView, setSelectedId } = useBookState();
   useEffect(() => {
+    if (query.trim()) return;
     if (!primaryId && characters.some((character) => character.id === "warrior")) setPrimaryId("warrior");
-  }, [primaryId, setPrimaryId]);
+  }, [primaryId, query, setPrimaryId]);
   const needle = norm(query.trim());
   const rows = characters
     .filter((row) => !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle))
     .sort((a, b) => a.name.localeCompare(b.name));
+  const rowKey = rows.map((row) => row.id).join("\n");
+  useEffect(() => {
+    if (!needle) return;
+    if (rows.some((row) => row.id === primaryId)) return;
+    const next = rows[0];
+    setPrimaryId(next ? next.id : null);
+  }, [needle, primaryId, rowKey, rows, setPrimaryId]);
   const primary = characters.find((character) => character.id === primaryId);
   const second = characters.find((character) => character.id === secondId);
   const status = pairStatus(primary, second);
