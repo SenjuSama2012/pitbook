@@ -100,11 +100,6 @@ export function Roster() {
 
   return (
     <div className="font-['Atkinson']">
-      <label>
-        Find a character
-        <input value={query} placeholder="Type a character" onChange={(event) => { setQuery(event.currentTarget.value); setSelectedId(null); }} />
-      </label>
-      <p>{rows.length}</p>
       <div className="roster-columns">
         <div className="roster-pane" data-roster style={{ width: rosterPx, flex: `0 0 ${rosterPx}px` }}>
           <ul className="roster-grid">
