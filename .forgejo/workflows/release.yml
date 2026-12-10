@@ -1,0 +1,137 @@
+# Tag builds that an Ubuntu runner can produce.
+# macOS is built on GitHub only. This Forgejo instance had no Actions runner
+# when this workflow was added, so it will not run until one labeled ubuntu-latest exists.
+# Build Pit X Book when a version tag (v*) is pushed.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Source tarball
+        run: |
+          set -eu
+          ver="${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="pitbook-${ver}/" -o "pitbook-${ver}.tar.gz" HEAD
+      - name: Debian package
+        run: |
+          set -eu
+          ver="${GITHUB_REF_NAME#v}"
+          root="$RUNNER_TEMP/deb"
+          share="$root/usr/share/pitbook"
+          mkdir -p "$share" "$root/usr/bin" "$root/usr/share/applications" "$root/DEBIAN"
+          cp -a index.html app.css app.js catalog.js characters.js text.js store.js pitbook.svg bin data fonts images characters "$share/"
+          ln -s ../share/pitbook/bin/pitbook "$root/usr/bin/pitbook"
+          cat > "$root/usr/share/applications/pitbook.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Pit X Book
+          Comment=Ball x Pit codex
+          Exec=pitbook
+          Icon=pitbook
+          Terminal=false
+          Categories=Game;
+          EOF
+          sed -i 's/^          //' "$root/usr/share/applications/pitbook.desktop"
+          cat > "$root/DEBIAN/control" <<EOF
+          Package: pitbook
+          Version: ${ver}
+          Section: games
+          Priority: optional
+          Architecture: all
+          Maintainer: SenjuSama2012 <93818171+SenjuSama2012@users.noreply.github.com>
+          Description: Local Ball x Pit codex
+           Look up balls, passives, and evolution recipes.
+          EOF
+          sed -i 's/^          //' "$root/DEBIAN/control"
+          dpkg-deb --root-owner-group --build "$root" "pitbook_${ver}_all.deb"
+      - name: AppImage
+        run: |
+          set -eu
+          ver="${GITHUB_REF_NAME#v}"
+          app="$RUNNER_TEMP/PitXBook.AppDir"
+          mkdir -p "$app/usr/bin" "$app/usr/share/pitbook"
+          cp -a index.html app.css app.js catalog.js characters.js text.js store.js pitbook.svg bin data fonts images characters "$app/usr/share/pitbook/"
+          cp images/logo-pit.png "$app/pitbook.png"
+          cat > "$app/pitbook.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Pit X Book
+          Exec=pitbook
+          Icon=pitbook
+          Categories=Game;
+          EOF
+          sed -i 's/^          //' "$app/pitbook.desktop"
+          cat > "$app/AppRun" <<'EOF'
+          #!/bin/sh
+          HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+          exec "$HERE/usr/share/pitbook/bin/pitbook"
+          EOF
+          chmod +x "$app/AppRun" "$app/usr/share/pitbook/bin/pitbook"
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" "$app" "Pit-X-Book-${ver}-x86_64.AppImage"
+      - name: Windows exe
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: "1.22.x"
+      - name: Build Windows exe
+        run: |
+          set -eu
+          ver="${GITHUB_REF_NAME#v}"
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o "Pit-X-Book-${ver}-windows-amd64.exe" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-and-windows
+          path: |
+            pitbook-*.tar.gz
+            pitbook_*_all.deb
+            Pit-X-Book-*-x86_64.AppImage
+            Pit-X-Book-*-windows-amd64.exe
+
+  publish:
+    needs: [linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          merge-multiple: true
+          path: dist
+      - name: Checksums and Forgejo release
+        env:
+          TOKEN: ${{ github.token }}
+          API: ${{ github.server_url }}/api/v1
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          tag="${GITHUB_REF_NAME}"
+          body=$(printf '{"tag_name":"%s","name":"Pit X Book %s","body":"Builds for %s."}' "$tag" "${tag#v}" "$tag")
+          code=$(curl -sS -o release.json -w '%{http_code}' -X POST \
+            -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" \
+            -d "$body" \
+            "${API}/repos/${REPO}/releases")
+          if [ "$code" != "201" ]; then
+            curl -fsS -H "Authorization: token ${TOKEN}" \
+              "${API}/repos/${REPO}/releases/tags/${tag}" -o release.json
+          fi
+          id=$(python3 -c 'import json; print(json.load(open("release.json"))["id"])')
+          for f in *; do
+            curl -fsS -X POST -H "Authorization: token ${TOKEN}" \
+              -F "attachment=@${f}" \
+              "${API}/repos/${REPO}/releases/${id}/assets?name=${f}"
+          done
