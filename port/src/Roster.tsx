@@ -107,14 +107,17 @@ export function Roster() {
               <li key={character.id}>
                 <button
                   type="button"
+                  className={character.id === primaryId ? "cast-card on" : "cast-card"}
                   aria-pressed={character.id === primaryId}
                   onClick={(event) => {
                     if (event.shiftKey) setSecondId(character.id);
                     else setPrimaryId(character.id);
                   }}
                 >
-                  {character.portrait && picture(character.portrait) ? <img src={picture(character.portrait)} alt="" /> : null}
-                  {shortName(character.name)}
+                  <span className="pit-frame">
+                    {character.portrait && picture(character.portrait) ? <img src={picture(character.portrait)} alt="" /> : null}
+                  </span>
+                  <span className="cast-name">{shortName(character.name)}</span>
                 </button>
               </li>
             ))}
@@ -143,35 +146,43 @@ export function Roster() {
       {primary ? (
         <div>
           {primary.portrait && picture(primary.portrait) ? (
-            <div className="roster-portrait">
+            <div className="roster-portrait pit-frame">
               <img className={primary.portrait.endsWith(".jpg") ? "photo" : undefined} src={picture(primary.portrait)} alt="" />
             </div>
           ) : null}
-          <h2>{primary.name}</h2>
+          <h2 className="pit-title">{primary.name}</h2>
           <p>{primary.flavor}</p>
-          <h3>Does</h3>
+          <h3 className="cast-kicker">Does</h3>
           <p>{primary.ability}</p>
-          <h3>Starts with</h3>
+          <h3 className="cast-kicker">Starts with</h3>
           <p>{primary.ball ? <button type="button" onClick={openBall}>{primary.ball}</button> : "No starter ball."}</p>
-          <h3>Unlock</h3>
+          <h3 className="cast-kicker">Unlock</h3>
           <p>{primary.unlock ?? ""}</p>
-          <h3>Refused</h3>
-          {refused.length === 0 ? <p>No named ban is published for this character.</p> : refused.map((row) => (
-            <button key={row.id} type="button" className="pair-chip" onClick={() => setSecondId(row.id)}>
-              {row.portrait && picture(row.portrait) ? <img src={picture(row.portrait)} alt="" /> : null}
-              {shortName(row.name)}
-            </button>
-          ))}
+          <h3 className="cast-kicker">Refused</h3>
+          {refused.length === 0 ? <p>No named ban is published for this character.</p> : (
+            <div className="pair-row">
+              {refused.map((row) => (
+                <button key={row.id} type="button" className="pair-chip" onClick={() => setSecondId(row.id)}>
+                  <span className="pit-frame">{row.portrait && picture(row.portrait) ? <img src={picture(row.portrait)} alt="" /> : null}</span>
+                  <span className="cast-name">{shortName(row.name)}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <p>The False Messiah can never be picked as the second character. As the lead, they only get a partner if the Twitch vote is on.</p>
-          <h3>Guides pair this with</h3>
-          {guideRows.length === 0 ? <p>No guide pair is filed for this character.</p> : guideRows.map((row) => (
-            <button key={row.id} type="button" className="pair-chip" onClick={() => setSecondId(row.id)}>
-              {row.portrait && picture(row.portrait) ? <img src={picture(row.portrait)} alt="" /> : null}
-              {shortName(row.name)}
-            </button>
-          ))}
+          <h3 className="cast-kicker">Guides pair this with</h3>
+          {guideRows.length === 0 ? <p>No guide pair is filed for this character.</p> : (
+            <div className="pair-row">
+              {guideRows.map((row) => (
+                <button key={row.id} type="button" className="pair-chip" onClick={() => setSecondId(row.id)}>
+                  <span className="pit-frame">{row.portrait && picture(row.portrait) ? <img src={picture(row.portrait)} alt="" /> : null}</span>
+                  <span className="cast-name">{shortName(row.name)}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {guideRows.length > 0 ? <p>A guide recommendation. Not a rule about who the game allows.</p> : null}
-          <h3>Check a partner</h3>
+          <h3 className="cast-kicker">Check a partner</h3>
           <p>{statusLine}</p>
         </div>
       ) : null}
