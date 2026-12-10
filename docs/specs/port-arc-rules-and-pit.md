@@ -116,5 +116,6 @@ An empty pit plaque is a blue box. The waiting line is Silkscreen in pale blue: 
 The roster gutter is 10 pixels wide, dark brown, with a line-colored edge. Scrollbars are thin and brown.
 The Warrior's line, A wandering warrior, is Atkinson at 15 pixels. The sheet is padded 8 pixels.
 The starter ball Bleed is Silkscreen at 11 pixels in brass.
+Under 1100 pixels the roster gutter lies across the page. It is 10 pixels tall, the cursor is a row resize, and the line borders sit on the top and bottom.
 
 The update host URL and the minisign public key are still missing.
