@@ -134,6 +134,9 @@ body {
 .ingredient { display: inline-flex; align-items: center; gap: 4px; }
 .ingredient img { width: 32px; height: 32px; }
 .pit-title { font-family: Silkscreen, monospace; font-size: calc(20px * var(--ts)); font-weight: 400; letter-spacing: 0.02em; color: var(--ink); margin: 0; text-align: center; }
+.pit-kicker { font-family: Silkscreen, monospace; font-size: calc(11px * var(--ts)); color: var(--brass-dim); margin: 14px 0 8px; }
+.pit-kicker.pane-kind { font-size: calc(13px * var(--ts)); color: var(--ink); margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--line); }
+.slot-kicker { font-family: Silkscreen, monospace; font-size: calc(16px * var(--ts)); color: var(--ink); margin: 0 0 14px; }
 .pick-title { box-shadow: inset 0 -3px 0 var(--brass); }
 .hand-title { box-shadow: inset 0 -3px 0 var(--ok); }
 .make-title { box-shadow: inset 0 -3px 0 #7eb6ff; }

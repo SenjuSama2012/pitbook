@@ -241,7 +241,7 @@ export function PitView() {
     const count = kindCount(held, kind, fusions);
     return (
       <div key={kind}>
-        <h3>{title} {count}/{cap}</h3>
+        <h3 className="slot-kicker">{title} {count}/{cap}</h3>
         <div className="slot-row" style={{ gridTemplateColumns: `repeat(${Math.min(5, cap)}, minmax(0, 1fr))` }}>
           {kind === "ball"
             ? fusions.map((fuse) => (
@@ -355,7 +355,7 @@ export function PitView() {
     if (slotCap(loadout, kind) === 0) {
       return (
         <div className="make-col" key={kind}>
-          <h3>{title}</h3>
+          <h3 className="pit-kicker pane-kind">{title}</h3>
           <p>{kind === "ball" ? "This character has no ball slots." : "This character has no passive slots."}</p>
         </div>
       );
@@ -366,7 +366,7 @@ export function PitView() {
     const empty = readyHere.length === 0 && awayHere.length === 0 && deepHere.length === 0;
     return (
       <div className="make-col" key={kind}>
-        <h3>{title}</h3>
+        <h3 className="pit-kicker pane-kind">{title}</h3>
         {empty ? <p>{held.length === 0 && fusions.length === 0
           ? (kind === "ball" ? "Mark what you are holding." : "Passives show up here.")
           : readyRecipes.length === 0 && away.length === 0 && further.length === 0
@@ -480,7 +480,7 @@ export function PitView() {
             </div>
             <div>
               {listed.length === 0 ? <p>Nothing named that.</p> : null}
-              {listed.some((item) => item.kind === "ball") ? <h3>Balls</h3> : null}
+              {listed.some((item) => item.kind === "ball") ? <h3 className="pit-kicker">Balls</h3> : null}
               <div className="pit-matches">
               {listed.filter((item) => item.kind === "ball").map((item) => (
                 <button
@@ -505,7 +505,7 @@ export function PitView() {
                 </button>
               ))}
               </div>
-              {listed.some((item) => item.kind === "passive") ? <h3>Passives</h3> : null}
+              {listed.some((item) => item.kind === "passive") ? <h3 className="pit-kicker">Passives</h3> : null}
               <div className="pit-matches">
               {listed.filter((item) => item.kind === "passive").map((item) => (
                 <button
