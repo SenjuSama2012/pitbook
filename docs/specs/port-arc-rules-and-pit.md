@@ -92,5 +92,6 @@ Each gilt corner has an 8 pixel blood diamond. All four are present, and the fou
 The pit titles are Silkscreen at 20 pixels. Mark What You Have is underlined in brass, In the Pit in green, and You Can Make in blue.
 The pick list says Balls in 11 pixel dim brass. The slot line says Balls 2/5 in 16 pixel ink. The make column says Balls in 13 pixel ink.
 One Piece Away and Fuse are 22 pixels in the page color. Top line is the same size in gold.
+A shelf picture sits in an 84 pixel frame with brass corner ticks. Bleed, which is held, draws a brass inset ring.
 
 The update host URL and the minisign public key are still missing.

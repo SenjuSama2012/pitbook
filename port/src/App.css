@@ -104,15 +104,23 @@ body {
 @keyframes portrait-settle { from { transform: scale(0.96); } }
 .gutter { flex: 0 0 12px; cursor: col-resize; background: var(--line); }
 .shelf-scroll { flex: 1; min-height: 0; overflow: auto; }
-.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, 108px); gap: 8px; }
-.well { position: relative; width: 108px; background: var(--well); color: var(--brass); border: 1px solid transparent; }
-.well img { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; }
-.well-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.well.selected { outline: 2px solid var(--brass); }
-.well.held { box-shadow: inset 0 0 0 3px var(--ok); }
-.well.dim { opacity: 0.62; }
-.well.ready { box-shadow: 0 0 0 2px var(--blood); }
-.well.held.ready { box-shadow: inset 0 0 0 3px var(--ok), 0 0 0 2px var(--blood); }
+.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 16px 12px; }
+.ball { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: var(--brass); text-align: center; min-width: 0; cursor: pointer; }
+.ball .well-frame {
+  display: block; width: 84px; height: 84px; position: relative; overflow: hidden; background-color: var(--well);
+  background-image: linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass));
+  background-size: 8px 2px, 2px 8px, 8px 2px, 2px 8px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0;
+  background-repeat: no-repeat;
+}
+.ball img { display: block; width: 78%; height: 78%; margin: 11%; object-fit: contain; image-rendering: pixelated; }
+.ball .well-name { font-size: 0.78rem; line-height: 1.2; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ball.dim { opacity: 0.62; }
+.ball.selected .well-frame { box-shadow: 0 0 0 2px var(--ink), inset 0 10px 16px rgba(0, 0, 0, 0.55); }
+.ball.held .well-frame { box-shadow: inset 0 0 0 3px var(--brass), inset 0 10px 16px rgba(0, 0, 0, 0.4); }
+.ball.ready .well-frame { box-shadow: 0 0 0 2px var(--blood), inset 0 10px 16px rgba(0, 0, 0, 0.5); }
+.ball.held.ready .well-frame, .ball.held.selected .well-frame { box-shadow: 0 0 0 2px var(--blood), inset 0 0 0 3px var(--brass); }
+.ball .risen-mark { right: 8px; bottom: 8px; }
 .plaque-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
 .plaque-art { width: 72px; height: 72px; flex: none; display: grid; place-items: center; }
 .plaque-art img { width: 78%; height: 78%; object-fit: contain; image-rendering: pixelated; }

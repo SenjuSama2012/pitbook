@@ -133,7 +133,7 @@ export function Lookup() {
   function shelfClass(item: CatalogItem): string {
     const dim = reach !== null && !reach.has(item.id);
     const ready = readyIds.has(item.id);
-    return `well${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}${dim ? " dim" : ""}${ready ? " ready" : ""}`;
+    return `ball${item.id === selectedId ? " selected" : ""}${held.includes(item.id) ? " held" : ""}${dim ? " dim" : ""}${ready ? " ready" : ""}`;
   }
   const bands: { label: string; test: (item: CatalogItem) => boolean }[] = [
     { label: "Ready Now", test: (item) => readyIds.has(item.id) },
@@ -220,8 +220,10 @@ export function Lookup() {
                     else setSelectedId(item.id);
                   }}
                 >
-                  {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
-                  {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  <span className="well-frame">
+                    {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                    {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                  </span>
                   <span className="well-name">{displayName(item.id)}</span>
                 </button>
               ))}
@@ -245,8 +247,10 @@ export function Lookup() {
                         else setSelectedId(item.id);
                       }}
                     >
-                      {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
-                      {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                      <span className="well-frame">
+                        {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                        {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
+                      </span>
                       <span className="well-name">{displayName(item.id)}</span>
                     </button>
                   ))}
