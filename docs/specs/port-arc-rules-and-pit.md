@@ -69,5 +69,6 @@ Bleed's picture has a blood inset and a brass ring while it is held. With Vampir
 The Bleed slot gets the same green ring while Vampire is held, and loses it when Vampire is dropped.
 Dragging Bleed toward the Burn slot turns that slot green, and letting go off the slot clears the ring without asking to fuse.
 The Keys tab names slash, the arrows, Enter, H, Space, Shift, Backspace, Esc, 1, 2, 3, and question mark. Those names are brass.
+The search box turns autocomplete and spellcheck off, and Enter means search. A pit picture uses the grab cursor.
 
 The update host URL and the minisign public key are still missing.

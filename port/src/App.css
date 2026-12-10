@@ -122,6 +122,8 @@ body {
 .make-split.is-one { display: block; }
 .make-col { flex: 1 1 0; min-width: 0; }
 .pit-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.pit-icon, .slot-frame, .make-card { cursor: grab; }
+.pit-icon:active, .slot-frame:active, .make-card:active { cursor: grabbing; }
 .pit-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; color: var(--brass-dim); }
 .pit-icon img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
 .pit-name { font-family: Silkscreen, monospace; font-size: 11px; line-height: 1.3; text-align: center; }

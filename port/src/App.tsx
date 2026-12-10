@@ -248,6 +248,9 @@ function Page() {
             <input
               id="book-search"
               type="search"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="search"
               placeholder={view === "cast" ? "Type a character" : "Type a ball"}
               value={query}
               onChange={(event) => {
