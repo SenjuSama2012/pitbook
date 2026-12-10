@@ -87,5 +87,6 @@ The pit list scrolls inside the page. The pick pane is 408 pixels tall and still
 Ball Pit and the roster scroll inside the page too. Each list is 459 pixels tall and ends where the tray starts. Zombie and Wallbreaker are still in those lists.
 The count sits in Silkscreen at the dim brass color, with Help after it. The roster still reads 31 and Ball Pit still reads 114.
 Settings centers the Update door at 360 pixels. The status line is brass and says the channel is not configured. The tray stays.
+Home is centered inside a gold frame on the wood background. The logo and four doors stay, and the tray stays.
 
 The update host URL and the minisign public key are still missing.
