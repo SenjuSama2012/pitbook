@@ -82,6 +82,7 @@ type BookState = {
   splitFusion: (id: string) => void;
   restoreParked: (id: string) => void;
   noteDrop: (dragId: string, targetKind: "ball" | "passive", targetId: string) => void;
+  placeHeld: (dragId: string, targetKind: "ball" | "passive", targetId: string) => void;
   takeReady: (resultId: string, anchorId: string) => boolean;
 };
 
@@ -347,6 +348,45 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     setSlotNote("");
   }
 
+  function placeHeld(dragId: string, targetKind: "ball" | "passive", targetId: string) {
+    if (dragId.startsWith("fuse:") || targetId.startsWith("fuse:")) {
+      noteDrop(dragId, targetKind, targetId);
+      return;
+    }
+    const item = catalog.items.find((entry) => entry.id === dragId);
+    if (!item) return;
+    if (item.kind !== targetKind) {
+      setSlotNote("Balls go in the ball row. Passives go in the passive row.");
+      return;
+    }
+    const order = [...held];
+    const from = order.indexOf(dragId);
+    const to = targetId ? order.indexOf(targetId) : -1;
+    if (from >= 0 && to >= 0) {
+      const left = order[from];
+      const right = order[to];
+      if (left === undefined || right === undefined) return;
+      order[from] = right;
+      order[to] = left;
+    } else if (to >= 0) {
+      order[to] = dragId;
+    } else if (from < 0) {
+      const cap = slotCap(loadout, item.kind);
+      if (kindCount(held, item.kind, fusions) >= cap) {
+        setSlotNote(cap === 0
+          ? (item.kind === "ball" ? "This character has no ball slots." : "This character has no passive slots.")
+          : (item.kind === "ball" ? "Ball slots are full." : "Passive slots are full."));
+        return;
+      }
+      order.push(dragId);
+    } else {
+      return;
+    }
+    setHeld(order);
+    setSlotNote("");
+    setRunFocus(dragId);
+  }
+
   function noteDrop(dragId: string, targetKind: "ball" | "passive", targetId: string) {
     if (dragId.startsWith("fuse:") && targetKind !== "ball") {
       setSlotNote("Fusions go in a ball slot.");
@@ -435,6 +475,7 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         splitFusion,
         restoreParked,
         noteDrop,
+        placeHeld,
         takeReady,
       }}
     >

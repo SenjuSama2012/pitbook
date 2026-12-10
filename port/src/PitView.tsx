@@ -101,7 +101,7 @@ export function PitView() {
     held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, pitRank, setPitRank,
     makeView, setMakeView, makeKind, setMakeKind, fuseFrom, setFuseFrom, dropAsk, setDropAsk,
     fusedIds, swapPair, fusePair, fusions, parked, slotNote, runFocus, setRunFocus, splitFusion,
-    restoreParked, noteDrop, takeReady, hideRisen, query, filter,
+    restoreParked, noteDrop, placeHeld, takeReady, hideRisen, query, filter,
   } = state;
   const [folded, setFolded] = useState({ pick: false, hand: false, make: false });
   const [pickPx, setPickPx] = useState(320);
@@ -178,14 +178,14 @@ export function PitView() {
       if (kindAttr !== "ball" && kindAttr !== "passive") return;
       if (slotId === id) return;
       if (takeReady(id, slotId)) return;
-      if (!slotId) return;
+      if (kindAttr !== "ball" && kindAttr !== "passive") return;
       const dragItem = itemById(id);
-      if (dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
+      if (slotId && dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
         setFuseFrom(null);
         setDropAsk({ first: id, second: slotId });
         return;
       }
-      noteDrop(id, kindAttr, slotId);
+      placeHeld(id, kindAttr, slotId);
     }
     handle.addEventListener("pointerup", finish);
     handle.addEventListener("mouseup", finish);
@@ -433,7 +433,7 @@ export function PitView() {
             <div>
               {further.filter((entry) => makeView === "split" || entry.item.kind === makeKind).map((entry) => (
                 <button key={entry.item.id} type="button" onClick={() => setRunFocus(entry.item.id)}>
-                  {displayName(entry.item.id)} {entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`}
+                  {displayName(entry.item.id)} {!entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`}
                 </button>
               ))}
             </div>
