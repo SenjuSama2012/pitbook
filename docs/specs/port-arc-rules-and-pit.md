@@ -12,5 +12,6 @@ A click on Vampire Lord does not hold it.
 Help opened from In the Pit starts on the In the Pit tab.
 Roster opens The Warrior.
 The bench has Add to Run or Drop.
+Dropping the ready Vampire Lord card onto the Bleed slot leaves Vampire Lord held, Balls 1/5, and removes Bleed and Vampire.
 
 The update host URL and the minisign public key are still missing.

@@ -295,6 +295,25 @@ export function refit(held: string[], parked: string[], fusions: Fusion[], loado
   return { held: nextHeld, parked: parkedNext, fusions: nextFusions };
 }
 
+export function eatReady(resultId: string, anchorId: string, held: string[]): string[] | null {
+  const recipe = catalog.recipes.find((entry) => entry.result === resultId && missingTokens(entry, held).length === 0);
+  if (!recipe) return null;
+  const eat: string[] = [];
+  for (const token of recipe.ingredients) {
+    const choices = typeof token === "string" ? [token] : token.any;
+    const have = choices.find((id) => held.includes(id));
+    if (have && !eat.includes(have)) eat.push(have);
+  }
+  if (eat.length < 2 && recipe.ingredients.length > 1) return null;
+  if (eat.length === 0) return null;
+  const anchor = eat.includes(anchorId) ? anchorId : eat[0] ?? "";
+  const anchorAt = held.indexOf(anchor);
+  const kept = held.filter((id) => !eat.includes(id) && id !== resultId);
+  const place = anchorAt < 0 ? kept.length : held.filter((id, index) => index < anchorAt && !eat.includes(id)).length;
+  kept.splice(place, 0, resultId);
+  return kept;
+}
+
 export function canFreeFuse(a: string, b: string): boolean {
   const left = itemById(a);
   const right = itemById(b);

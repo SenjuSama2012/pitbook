@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { catalog, characters } from "./data";
 import { mustEvolve, slotCap } from "./core";
-import { canFreeFuse, fusionFrom, kindCount, refit } from "./run";
+import { canFreeFuse, eatReady, fusionFrom, kindCount, refit } from "./run";
 import type { Fusion } from "./run";
 import "../../src/store.ts";
 
@@ -82,6 +82,7 @@ type BookState = {
   splitFusion: (id: string) => void;
   restoreParked: (id: string) => void;
   noteDrop: (dragId: string, targetKind: "ball" | "passive", targetId: string) => void;
+  takeReady: (resultId: string, anchorId: string) => boolean;
 };
 
 const BookStateContext = createContext<BookState | null>(null);
@@ -365,6 +366,17 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function takeReady(resultId: string, anchorId: string) {
+    const next = eatReady(resultId, anchorId, held);
+    if (!next) return false;
+    setHeld(next);
+    setFusedIds((current) => (current.includes(resultId) ? current : [...current, resultId]));
+    setSlotNote("");
+    setFuseFrom(null);
+    setDropAsk(null);
+    return true;
+  }
+
   return (
     <BookStateContext.Provider
       value={{
@@ -423,6 +435,7 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         splitFusion,
         restoreParked,
         noteDrop,
+        takeReady,
       }}
     >
       {children}

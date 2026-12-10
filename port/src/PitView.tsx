@@ -101,7 +101,7 @@ export function PitView() {
     held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, pitRank, setPitRank,
     makeView, setMakeView, makeKind, setMakeKind, fuseFrom, setFuseFrom, dropAsk, setDropAsk,
     fusedIds, swapPair, fusePair, fusions, parked, slotNote, runFocus, setRunFocus, splitFusion,
-    restoreParked, noteDrop, hideRisen, query, filter,
+    restoreParked, noteDrop, takeReady, hideRisen, query, filter,
   } = state;
   const [folded, setFolded] = useState({ pick: false, hand: false, make: false });
   const [pickPx, setPickPx] = useState(320);
@@ -176,7 +176,9 @@ export function PitView() {
       const slotId = slot.getAttribute("data-slot-id") ?? "";
       const kindAttr = slot.getAttribute("data-slot-kind");
       if (kindAttr !== "ball" && kindAttr !== "passive") return;
-      if (!slotId || slotId === id) return;
+      if (slotId === id) return;
+      if (takeReady(id, slotId)) return;
+      if (!slotId) return;
       const dragItem = itemById(id);
       if (dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
         setFuseFrom(null);
@@ -256,7 +258,14 @@ export function PitView() {
     }).map((recipe) => {
       const plan = analyze(recipe.result, held, fusions, loadout);
       return (
-        <button key={recipe.id} type="button" className="make-card" onClick={() => setRunFocus(recipe.result)}>
+        <button
+          key={recipe.id}
+          type="button"
+          className="make-card"
+          onClick={() => setRunFocus(recipe.result)}
+          onPointerDown={(event) => beginDrag(event, recipe.result)}
+          onMouseDown={(event) => beginDrag(event, recipe.result)}
+        >
           {picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "")} alt="" /> : null}
           {displayName(recipe.result)}
           {recipe.ingredients.map((token) => ` ${tokenLabel(token)} ${haveWord(token, held)}`).join("")}
