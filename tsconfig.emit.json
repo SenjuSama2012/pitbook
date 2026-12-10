@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "build/emit",
+    "rootDir": "src"
+  },
+  "include": ["src/types/global.d.ts", "src/text.ts", "src/store.ts", "src/update.ts"]
+}
