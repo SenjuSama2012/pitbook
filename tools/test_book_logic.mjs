@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "pitbook-logic-"));
-execFileSync("bun", [
-  "./node_modules/typescript/bin/tsc",
+execFileSync("npx", [
+  "tsc",
   "--pretty",
   "false",
   "--module",
