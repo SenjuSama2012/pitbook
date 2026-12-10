@@ -103,7 +103,7 @@ const modes: { view: BookView; label: string }[] = [
 ];
 
 function Page() {
-  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, dropAsk, setDropAsk } =
+  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held, dropAsk, setDropAsk } =
     useBookState();
   const helpButton = useRef<HTMLButtonElement>(null);
   const helpWasOpen = useRef(false);
@@ -146,14 +146,23 @@ function Page() {
         event.preventDefault();
         setView("lookup");
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => document.getElementById("book-search")?.focus());
+          requestAnimationFrame(() => {
+            const box = document.getElementById("book-search");
+            if (box instanceof HTMLInputElement) {
+              box.focus();
+              box.select();
+            }
+          });
         });
         return;
       }
       if (event.key === "1") setFilter("all");
       else if (event.key === "2") setFilter("balls");
       else if (event.key === "3") setFilter("passives");
-      else if ((event.key === "h" || event.key === "H" || event.key === " " || event.key === "Backspace") && query === "" && view === "lookup" && selectedId) {
+      else if ((event.key === "h" || event.key === "H" || event.key === " ") && view === "lookup" && selectedId) {
+        event.preventDefault();
+        toggleHeld(selectedId);
+      } else if (event.key === "Backspace" && query === "" && view === "lookup" && selectedId && held.includes(selectedId)) {
         event.preventDefault();
         toggleHeld(selectedId);
       } else if (event.key === "Enter" && view === "lookup" && selectedId) {
@@ -173,7 +182,7 @@ function Page() {
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dropAsk, helpOpen, query, selectedId, setDropAsk, setFilter, setHelpOpen, setHelpTab, setQuery, setSelectedId, setView, toggleHeld, view]);
+  }, [dropAsk, held, helpOpen, query, selectedId, setDropAsk, setFilter, setHelpOpen, setHelpTab, setQuery, setSelectedId, setView, toggleHeld, view]);
 
   const count = view === "cast"
     ? characters.filter((row) => {
@@ -181,6 +190,13 @@ function Page() {
         return !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle);
       }).length
     : visibleShelf(query, filter, rank, hideRisen, shelfSort).length;
+
+  function focusSearch() {
+    requestAnimationFrame(() => {
+      const box = document.getElementById("book-search");
+      if (box instanceof HTMLInputElement) box.focus();
+    });
+  }
 
   function submitSearch(event: FormEvent) {
     event.preventDefault();
@@ -206,7 +222,7 @@ function Page() {
       <header className="top">
         <div className="modes" role="group" aria-label="Page">
           {modes.map((mode) => (
-            <button key={mode.view} type="button" aria-pressed={view === mode.view} onClick={() => setView(mode.view)}>
+            <button key={mode.view} type="button" aria-pressed={view === mode.view} onClick={() => { setView(mode.view); focusSearch(); }}>
               {mode.label}
             </button>
           ))}
@@ -224,9 +240,9 @@ function Page() {
           </label>
         </form>
         <div className="controls">
-          <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All</button>
-          <button type="button" aria-pressed={filter === "balls"} onClick={() => setFilter("balls")}>Balls</button>
-          <button type="button" aria-pressed={filter === "passives"} onClick={() => setFilter("passives")}>Passives</button>
+          <button type="button" aria-pressed={filter === "all"} onClick={() => { setFilter("all"); focusSearch(); }}>All</button>
+          <button type="button" aria-pressed={filter === "balls"} onClick={() => { setFilter("balls"); focusSearch(); }}>Balls</button>
+          <button type="button" aria-pressed={filter === "passives"} onClick={() => { setFilter("passives"); focusSearch(); }}>Passives</button>
           <button type="button" aria-pressed={hideRisen} onClick={() => setHideRisen(!hideRisen)}>Hide Risen</button>
           <label>
             Rank
