@@ -147,6 +147,8 @@ export function PitView() {
 
   useEffect(() => {
     if (!dropAsk) return;
+    const fuse = document.querySelector(".drop-ask [data-ask=\"fuse\"]");
+    if (fuse instanceof HTMLButtonElement) fuse.focus();
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setDropAsk(null);
     }

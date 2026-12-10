@@ -82,5 +82,6 @@ Ball Pit has a Show group and a Wiki sort group labeled Sort. In the Pit has its
 In the Pit the gutters say Resize mark and slots, and Resize slots and makes. The make controls say View. One adds Show. Split was restored. The roster gutter says Resize characters.
 Standard slots are five columns. Balls and passives each show two filled slots and three empty frames.
 The roster count stays visible at 31. Ball Pit shows 114. Home keeps the count hidden.
+Dropping Bleed on Burn focuses Fuse. Escape closes the dialog and leaves both balls in their slots.
 
 The update host URL and the minisign public key are still missing.
