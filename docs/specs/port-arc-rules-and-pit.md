@@ -79,5 +79,6 @@ Home flies are 36 pixels with a gold glow. The logo is 640 pixels wide. The tray
 The Ball Pit door name is Silkscreen. It is 20 pixels at Compact and 23 pixels at Game. Compact was restored.
 The text control is labeled Text. Large makes the page 22.44 pixels. Compact restores 17 pixels.
 Ball Pit has a Show group and a Wiki sort group labeled Sort. In the Pit has its own Sort group.
+In the Pit the gutters say Resize mark and slots, and Resize slots and makes. The make controls say View. One adds Show. Split was restored. The roster gutter says Resize characters.
 
 The update host URL and the minisign public key are still missing.

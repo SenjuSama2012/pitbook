@@ -120,7 +120,7 @@ export function Roster() {
             ))}
           </ul>
         </div>
-        <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize roster" tabIndex={0} onPointerDown={dragRoster} onKeyDown={nudgeRoster} />
+        <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize characters" tabIndex={0} onPointerDown={dragRoster} onKeyDown={nudgeRoster} />
         <div className="roster-sheet">
       <label>
         Primary

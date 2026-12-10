@@ -532,7 +532,7 @@ export function PitView() {
           </div>
         )}
       </section>
-      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onPointerDown={(event) => dragPit(event, pickPx, setPickPx)} onKeyDown={(event) => nudgePit(event, setPickPx)} />
+      <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize mark and slots" tabIndex={0} onPointerDown={(event) => dragPit(event, pickPx, setPickPx)} onKeyDown={(event) => nudgePit(event, setPickPx)} />
       <section style={{ flex: `0 0 ${handPx}px` }}>
         <h2>In the Pit</h2>
         {fold("hand")}
@@ -578,19 +578,21 @@ export function PitView() {
           </div>
         )}
       </section>
-      <div className="gutter pit-gutter" role="separator" aria-label="Resize pit" tabIndex={0} onPointerDown={(event) => dragPit(event, handPx, setHandPx)} onKeyDown={(event) => nudgePit(event, setHandPx)} />
+      <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize slots and makes" tabIndex={0} onPointerDown={(event) => dragPit(event, handPx, setHandPx)} onKeyDown={(event) => nudgePit(event, setHandPx)} />
       <section>
         <h2>You Can Make</h2>
         {fold("make")}
         {folded.make ? null : (
           <div>
             <p>Green is ready. Drop one ball on another to fuse them.</p>
-            <div>
+            <div className="chip-row" role="group" aria-label="View">
+              <span>View</span>
               <button type="button" aria-pressed={makeView === "split"} onClick={() => setMakeView("split")}>Split</button>
               <button type="button" aria-pressed={makeView === "one"} onClick={() => setMakeView("one")}>One</button>
             </div>
             {makeView === "one" ? (
-              <div>
+              <div className="chip-row" role="group" aria-label="Show">
+                <span>Show</span>
                 <button type="button" aria-pressed={makeKind === "ball"} onClick={() => setMakeKind("ball")}>Balls</button>
                 <button type="button" aria-pressed={makeKind === "passive"} onClick={() => setMakeKind("passive")}>Passives</button>
               </div>
