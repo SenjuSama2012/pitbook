@@ -293,9 +293,9 @@ export function Lookup() {
         ) : null}
         {selected ? (
           <>
-            <p className="font-['Besley']">{displayName(selected.id)}{selected.dlc ? " Risen" : ""}</p>
+            <p className="bench-name">{displayName(selected.id)}{selected.dlc ? " Risen" : ""}</p>
             <button type="button" aria-pressed={held.includes(selected.id)} onClick={() => toggleHeld(selected.id)}>{held.includes(selected.id) ? "Drop" : "Add to Run"}</button>
-            {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
+            {picture(selected.image) ? <img key={selected.id} className="portrait" src={picture(selected.image)} alt="" /> : null}
             <p>{selected.description.trim() ? effectLine(selected.description) : "The source pages list what this becomes, not what it does on its own."}</p>
             <p>Level each piece to 3, then take it at a Fusion Reactor.</p>
             {depthOf(selected.id) >= 2 || catalog.recipes.some((recipe) => recipe.result === selected.id) || catalog.recipes.some((recipe) => recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id))) ? (

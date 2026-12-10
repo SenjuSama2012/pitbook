@@ -67,6 +67,12 @@ body {
 .stage { display: flex; align-items: stretch; min-height: 420px; }
 .shelf-wrap { min-width: 140px; }
 .bench { flex: 1 1 auto; min-width: 200px; }
+.portrait { width: 196px; height: 196px; margin-bottom: 16px; object-fit: contain; image-rendering: pixelated; }
+.bench-name { font-family: Besley, serif; font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 560; letter-spacing: -0.03em; margin: 0 0 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .portrait { animation: portrait-settle 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+}
+@keyframes portrait-settle { from { transform: scale(0.96); } }
 .gutter { flex: 0 0 12px; cursor: col-resize; background: var(--line); }
 .shelf-scroll { max-height: 70vh; overflow: auto; }
 .shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, 108px); gap: 8px; }
