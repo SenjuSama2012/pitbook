@@ -2,7 +2,7 @@
 name = "pitbook-book-logic"
 version = "0.1.0"
 edition = "2024"
-description = "Sidecar wrapper around the existing TypeScript book core"
+description = "Rust book rules for the port, matching the Stage 1 PitBook checks"
 publish = false
 
 [lib]
