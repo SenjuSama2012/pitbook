@@ -122,6 +122,13 @@ export function PitView() {
   const [pickPx, setPickPx] = useState(320);
   const [handPx, setHandPx] = useState(360);
   const focusRef = useRef(runFocus);
+  const dragged = useRef(false);
+
+  function ateDrag() {
+    if (!dragged.current) return false;
+    dragged.current = false;
+    return true;
+  }
   const needle = norm(query.trim());
   const balls = catalog.items.filter((item) => {
     if (filter === "balls" && item.kind !== "ball") return false;
@@ -173,6 +180,8 @@ export function PitView() {
   function beginDrag(event: ReactPointerEvent<HTMLButtonElement> | ReactMouseEvent<HTMLButtonElement>, id: string) {
     if (!(event.currentTarget instanceof HTMLButtonElement)) return;
     const handle = event.currentTarget;
+    const startX = event.clientX;
+    const startY = event.clientY;
     if ("pointerId" in event) {
       try {
         handle.setPointerCapture(event.pointerId);
@@ -184,6 +193,7 @@ export function PitView() {
       handle.removeEventListener("pointerup", finish);
       handle.removeEventListener("mouseup", finish);
       const point = ev instanceof MouseEvent ? ev : null;
+      if (point && (Math.abs(point.clientX - startX) > 4 || Math.abs(point.clientY - startY) > 4)) dragged.current = true;
       if (!point) return;
       const hit = document.elementsFromPoint(point.clientX, point.clientY).find((node) => node instanceof Element && node.closest("[data-slot-id]"));
       const slot = hit instanceof Element ? hit.closest("[data-slot-id]") : null;
@@ -231,7 +241,7 @@ export function PitView() {
                   className="slot-frame"
                   data-slot-id={fuse.id}
                   data-slot-kind="ball"
-                  onClick={() => onSlot(fuse.id, "ball")}
+                  onClick={() => { if (ateDrag()) return; onSlot(fuse.id, "ball"); }}
                   onDoubleClick={() => splitFusion(fuse.id)}
                 >
                   {displayName(fuse.a)} + {displayName(fuse.b)}
@@ -245,7 +255,7 @@ export function PitView() {
               className="slot-frame"
               data-slot-id={id}
               data-slot-kind={kind}
-              onClick={() => onSlot(id, kind)}
+              onClick={() => { if (ateDrag()) return; onSlot(id, kind); }}
               onDoubleClick={() => { if (held.includes(id)) toggleHeld(id); }}
               onPointerDown={(event) => beginDrag(event, id)}
               onMouseDown={(event) => beginDrag(event, id)}
@@ -277,7 +287,7 @@ export function PitView() {
           key={recipe.id}
           type="button"
           className="make-card"
-          onClick={() => setRunFocus(runFocus === recipe.result ? null : recipe.result)}
+          onClick={() => { if (ateDrag()) return; setRunFocus(runFocus === recipe.result ? null : recipe.result); }}
           onPointerDown={(event) => beginDrag(event, recipe.result)}
           onMouseDown={(event) => beginDrag(event, recipe.result)}
         >
@@ -428,6 +438,7 @@ export function PitView() {
                   type="button"
                   aria-pressed={held.includes(item.id)}
                   onClick={(event) => {
+                    if (ateDrag()) return;
                     focusRef.current = item.id;
                     setRunFocus(item.id);
                     if (depthOf(item.id) >= 2 && !event.shiftKey) return;
@@ -449,6 +460,7 @@ export function PitView() {
                   type="button"
                   aria-pressed={held.includes(item.id)}
                   onClick={(event) => {
+                    if (ateDrag()) return;
                     focusRef.current = item.id;
                     setRunFocus(item.id);
                     if (depthOf(item.id) >= 2 && !event.shiftKey) return;

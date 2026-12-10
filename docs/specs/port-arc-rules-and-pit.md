@@ -22,5 +22,6 @@ Dragging the roster gutter moves the portrait column from 360px to 440px, and th
 Bleed and Vampire show the evolution sentence. Bleed and Burn show Opens a slot, and clicking it leaves a fused slot and the note Fused. One ball slot opened.
 Split lays Balls and Passives side by side. One with Passives shows only the Passives column.
 With Bleed held, the Reaper card reads 3 still to pick Ghost, Vampire.
+A drag that ends on Bleed leaves it unheld. A click holds it.
 
 The update host URL and the minisign public key are still missing.
