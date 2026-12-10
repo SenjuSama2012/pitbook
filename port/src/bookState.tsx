@@ -186,6 +186,18 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    function applyHash() {
+      const hash = location.hash.replace(/^#/, "");
+      if (!hash || !catalog.items.some((item) => item.id === hash)) return;
+      setView("lookup");
+      setSelectedId(hash);
+    }
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dataset.textSize = textSize;
   }, [textSize]);
 

@@ -27,8 +27,10 @@ export function HelpDialog() {
 
   if (!helpOpen) return null;
 
+  const dropped = droppedIds();
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div className="help-layer">
+      <div role="dialog" aria-modal="true" aria-labelledby="help-title">
       <h2 id="help-title">Help</h2>
       <div>
         {tabs.map((tab) => (
@@ -98,7 +100,8 @@ export function HelpDialog() {
       <button ref={closeRef} type="button" onClick={() => setHelpOpen(false)}>
         Close
       </button>
-      <p>{droppedIds().length > 0 ? `Left out ${droppedIds().length} rows that did not parse into a recipe.` : ""}</p>
+      <p>{dropped.length > 0 ? `Left out ${dropped.length} rows that did not parse into a recipe.` : ""}</p>
+      </div>
     </div>
   );
 }

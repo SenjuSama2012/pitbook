@@ -38,6 +38,38 @@ export function searchRank(item: CatalogItem, query: string): number {
   return 3;
 }
 
+export function visibleShelf(query: string, filter: string, rank: string, hideRisen: boolean, sort: string): CatalogItem[] {
+  const needle = norm(query.trim());
+  const filtered = catalog.items.filter((item) => {
+    if (filter === "balls" && item.kind !== "ball") return false;
+    if (filter === "passives" && item.kind !== "passive") return false;
+    if (hideRisen && item.dlc) return false;
+    const depth = depthOf(item.id);
+    if (rank === "base" && depth !== 0) return false;
+    if (rank === "evolved" && depth !== 1) return false;
+    if (rank === "deep" && depth < 2) return false;
+    if (!needle) return true;
+    if (norm(item.name).includes(needle) || norm(item.description).includes(needle)) return true;
+    return catalog.recipes.some((recipe) => recipe.result === item.id && recipe.ingredients.some((token) => norm(tokenLabel(token)).includes(needle)));
+  });
+  if (needle) return [...filtered].sort((a, b) => searchRank(a, needle) - searchRank(b, needle) || a.name.localeCompare(b.name));
+  if (sort === "az") return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+  return filtered;
+}
+
+export function pairedHeld(held: string[]): string[] {
+  const ids: string[] = [];
+  for (const recipe of catalog.recipes) {
+    if (missingTokens(recipe, held).length !== 0) continue;
+    for (const token of recipe.ingredients) {
+      const choices = typeof token === "string" ? [token] : token.any;
+      const have = choices.find((id) => held.includes(id));
+      if (have && !ids.includes(have)) ids.push(have);
+    }
+  }
+  return ids;
+}
+
 export function loadoutLine(loadout: string): string {
   if (loadout === "ballbearer") return "All balls. No passive slots.";
   if (loadout === "hoary") return "Two ball slots. The rest are passive.";

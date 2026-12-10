@@ -1,5 +1,6 @@
 import { useBookState } from "./bookState";
 import type { BookView } from "./bookState";
+import { picture } from "./picture";
 
 type FlyLayout = { id: string; left: string; top: string };
 type DoorLayout = { view: BookView; name: string; line: string };
@@ -14,25 +15,24 @@ export function HomeBanner({
   doors: DoorLayout[];
 }) {
   const { version, setView } = useBookState();
+  const logo = picture("images/logo-pit.png");
 
   return (
-    <div className="relative min-h-32">
-      <p>{logoAlt}</p>
-      {flies.map((fly) => (
-        <span key={fly.id} className="absolute" style={{ left: fly.left, top: fly.top }}>
-          {fly.id}
-        </span>
-      ))}
-      <p className="font-['Silkscreen']">{version}</p>
-      {doors.map((door) => (
-        <button key={door.view} type="button" onClick={() => setView(door.view)}>
-          <span className="font-['Besley']">{door.name}</span>
-          <span className="font-['Atkinson']">{door.line}</span>
-        </button>
-      ))}
-      <button type="button" className="font-['Atkinson']" onClick={() => setView("home")}>
-        Home
-      </button>
+    <div className="home-banner">
+      {logo ? <img className="home-logo" src={logo} alt={logoAlt} /> : null}
+      {flies.map((fly) => {
+        const src = picture(`images/${fly.id}.png`);
+        return src ? <img key={fly.id} className="fly" src={src} alt="" style={{ left: fly.left, top: fly.top }} /> : null;
+      })}
+      <p className="home-ver">{version}</p>
+      <div className="doors">
+        {doors.map((door) => (
+          <button key={door.view} type="button" className="door" onClick={() => setView(door.view)}>
+            <span className="door-name">{door.name}</span>
+            <span className="door-line">{door.line}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

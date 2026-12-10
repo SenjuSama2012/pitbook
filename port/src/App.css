@@ -1,8 +1,63 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
-:root { --ts: 1.15; }
+:root {
+  --ground: #1a1216;
+  --felt: #24181c;
+  --ink: #fff1ff;
+  --brass: #f7b57f;
+  --brass-dim: #c9a8a0;
+  --line: #a1652f;
+  --blood: #c1742c;
+  --well: #181315;
+  --ok: #7dffb3;
+  --miss: #ffb4b8;
+  --ts: 1.15;
+}
 html[data-text-size="compact"] { --ts: 1; }
 html[data-text-size="game"] { --ts: 1.15; }
 html[data-text-size="large"] { --ts: 1.32; }
-body { font-size: calc(17px * var(--ts)); }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: Atkinson, sans-serif;
+  font-size: calc(17px * var(--ts));
+}
+.book { min-height: 100vh; display: flex; flex-direction: column; background: var(--ground); color: var(--ink); }
+.top { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 0; }
+.modes, .controls, .chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.is-run .wiki-sort { display: none; }
+.count { font-family: Silkscreen, monospace; }
+.door-name { font-family: Besley, serif; display: block; }
+.door-line, .home-ver { font-family: Atkinson, sans-serif; }
+.home-ver { font-family: Silkscreen, monospace; }
+.home-banner { position: relative; min-height: 280px; }
+.home-logo { display: block; max-width: 280px; }
+.fly { position: absolute; width: 72px; height: 72px; }
+.stage { display: flex; align-items: stretch; min-height: 420px; }
+.shelf-wrap { min-width: 140px; }
+.bench { flex: 1 1 auto; min-width: 200px; }
+.gutter { flex: 0 0 12px; cursor: col-resize; background: var(--line); }
+.gutter:focus { outline: 2px solid var(--brass); }
+.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, 108px); gap: 8px; max-height: 70vh; overflow: auto; }
+.well { width: 108px; background: var(--well); color: var(--ink); border: 1px solid var(--line); }
+.well.selected { outline: 2px solid var(--brass); }
+.well.held { outline: 2px solid var(--ok); }
+.well img, .slot-frame img, .make-card img, .tray-footer img { width: 64px; height: 64px; object-fit: contain; }
+.risen-mark { display: inline-block; width: 8px; height: 8px; background: var(--blood); }
+.have { color: var(--ok); }
+.miss { color: var(--miss); }
+.pit-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.slot-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.slot-frame, .empty-frame { min-height: 72px; background: var(--well); border: 1px solid var(--line); }
+.make-card { display: block; text-align: left; background: var(--felt); border: 1px solid var(--line); margin: 4px 0; }
+.tray-footer { margin-top: auto; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--felt); }
+.roster-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 360px); gap: 16px; }
+.roster-grid { display: grid; grid-template-columns: repeat(auto-fill, 96px); gap: 8px; }
+.help-layer { position: fixed; inset: 0; z-index: 20; background: rgb(26 18 22 / 0.72); overflow: auto; }
+.help-layer [role="dialog"] { max-width: 40rem; margin: 10vh auto; background: var(--ground); padding: 16px; border: 1px solid var(--line); }
+.paired-mark { color: var(--ok); font-family: Silkscreen, monospace; font-size: 10px; }
+@media (max-width: 1100px) {
+  .pit-columns, .roster-columns { grid-template-columns: 1fr; }
+}

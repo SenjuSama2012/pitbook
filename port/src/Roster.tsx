@@ -45,7 +45,7 @@ export function Roster() {
   }
 
   return (
-    <div className="font-['Atkinson']">
+    <div className="roster-columns font-['Atkinson']">
       <label>
         Find a character
         <input value={query} placeholder="Type a character" onChange={(event) => setQuery(event.currentTarget.value)} />
@@ -91,7 +91,7 @@ export function Roster() {
           <p>{statusLine}</p>
         </div>
       ) : null}
-      <ul className="max-h-64 overflow-auto">
+      <ul className="roster-grid">
         {rows.map((character) => (
           <li key={character.id}>
             <button

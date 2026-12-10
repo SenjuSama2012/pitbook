@@ -1,16 +1,16 @@
 import { useEffect, useRef } from "react";
+import type { FormEvent } from "react";
 import "./App.css";
-import { catalog } from "./data";
+import { catalog, characters } from "./data";
 import { isReady } from "./core";
 import { BookStateProvider, useBookState } from "./bookState";
 import type { BookView } from "./bookState";
 import { HomeBanner } from "./HomeBanner";
-import { Shelf } from "./Shelf";
 import { Lookup } from "./Lookup";
 import { PitView } from "./PitView";
 import { Roster } from "./Roster";
 import { HelpDialog, TextSize } from "./Help";
-import { displayName } from "./run";
+import { displayName, norm, visibleShelf } from "./run";
 import { picture } from "./picture";
 
 const flies = [
@@ -37,7 +37,7 @@ function Tray() {
   });
   const empty = held.length === 0 && fusions.length === 0;
   return (
-    <div>
+    <div className="tray-footer">
       <p>In the Pit {empty ? "None yet" : held.map((id) => displayName(id)).join(", ")}</p>
       {fusions.map((fuse) => (
         <button key={fuse.id} type="button" onClick={() => setRunFocus(fuse.id)}>
@@ -68,8 +68,39 @@ function Tray() {
   );
 }
 
+function SettingsPanel() {
+  const { version, updateStatus, checkForUpdate } = useBookState();
+  return (
+    <section>
+      <p className="home-ver">{version}</p>
+      <button type="button" className="door" onClick={checkForUpdate}>
+        <span className="door-name">Update</span>
+        <span className="door-line">Get the latest release.</span>
+      </button>
+      <p>{updateStatus}</p>
+      <details>
+        <summary>Details</summary>
+        <p>Status</p>
+        <p>Update channel is not configured.</p>
+        <p>Endpoint</p>
+        <p>No update host on record.</p>
+        <p>Reason</p>
+        <p>Missing the update host URL and the minisign public key.</p>
+      </details>
+    </section>
+  );
+}
+
+const modes: { view: BookView; label: string }[] = [
+  { view: "home", label: "Home" },
+  { view: "lookup", label: "Ball Pit" },
+  { view: "run", label: "In the Pit" },
+  { view: "cast", label: "Roster" },
+  { view: "settings", label: "Settings" },
+];
+
 function Page() {
-  const { view, setView, updateStatus, checkForUpdate, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, selectedId, setSelectedId, toggleHeld, dropAsk, setDropAsk } =
+  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, dropAsk, setDropAsk } =
     useBookState();
   const helpButton = useRef<HTMLButtonElement>(null);
   const helpWasOpen = useRef(false);
@@ -140,38 +171,78 @@ function Page() {
     return () => document.removeEventListener("keydown", onKey);
   }, [dropAsk, helpOpen, query, selectedId, setDropAsk, setFilter, setHelpOpen, setHelpTab, setQuery, setSelectedId, setView, toggleHeld, view]);
 
+  const count = view === "cast"
+    ? characters.filter((row) => {
+        const needle = norm(query.trim());
+        return !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle);
+      }).length
+    : visibleShelf(query, filter, rank, hideRisen, shelfSort).length;
+
+  function submitSearch(event: FormEvent) {
+    event.preventDefault();
+    const first = document.querySelector("[data-shelf-item]");
+    const id = first instanceof HTMLElement ? first.getAttribute("data-shelf-item") : null;
+    setSelectedId(id);
+  }
+
+  function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
+    if (value === "base" || value === "evolved" || value === "deep") return value;
+    return "all";
+  }
+
   return (
-    <div className="min-h-screen bg-[#1a1216] text-[#fff1ff]">
-      <h1>Pit X Book</h1>
-      <p className="whitespace-normal break-words" style={{ fontFamily: "Besley", fontWeight: 400 }}>Besley</p>
-      <p className="whitespace-normal break-words" style={{ fontFamily: "Silkscreen", fontWeight: 400 }}>Silkscreen</p>
-      <p className="whitespace-normal break-words" style={{ fontFamily: "Atkinson", fontWeight: 400 }}>Atkinson</p>
-      <p className="whitespace-normal break-words" style={{ fontFamily: "Atkinson", fontWeight: 700 }}>Atkinson Bold</p>
-      <TextSize />
-      <button ref={helpButton} type="button" onClick={() => { setHelpTab("home"); setHelpOpen(true); }}>
-        Help
-      </button>
-      <HomeBanner logoAlt="BALL x PIT" flies={flies} doors={doors} />
-      <Shelf />
+    <div className={view === "run" ? "book is-run" : "book"}>
+      <header className="top">
+        <div className="modes" role="group" aria-label="Page">
+          {modes.map((mode) => (
+            <button key={mode.view} type="button" aria-pressed={view === mode.view} onClick={() => setView(mode.view)}>
+              {mode.label}
+            </button>
+          ))}
+        </div>
+        <form role="search" onSubmit={submitSearch}>
+          <label>
+            Find a ball or passive
+            <input
+              id="book-search"
+              type="search"
+              placeholder={view === "cast" ? "Type a character" : "Type a ball"}
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+            />
+          </label>
+        </form>
+        <div className="controls">
+          <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All</button>
+          <button type="button" aria-pressed={filter === "balls"} onClick={() => setFilter("balls")}>Balls</button>
+          <button type="button" aria-pressed={filter === "passives"} onClick={() => setFilter("passives")}>Passives</button>
+          <button type="button" aria-pressed={hideRisen} onClick={() => setHideRisen(!hideRisen)}>Hide Risen</button>
+          <label>
+            Rank
+            <select value={rank} onChange={(event) => setRank(rankOf(event.currentTarget.value))}>
+              <option value="all">All ranks</option>
+              <option value="base">Base</option>
+              <option value="evolved">Evolved</option>
+              <option value="deep">Top line</option>
+            </select>
+          </label>
+          <span className="chip-row wiki-sort">
+            <button type="button" aria-pressed={shelfSort === "game"} onClick={() => setShelfSort("game")}>Game</button>
+            <button type="button" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
+          </span>
+          <span className="count">{count}</span>
+          <button ref={helpButton} type="button" onClick={() => { setHelpTab("home"); setHelpOpen(true); }}>Help</button>
+          <TextSize />
+        </div>
+      </header>
+      <main>
+        {view === "home" ? <HomeBanner logoAlt="BALL x PIT" flies={flies} doors={doors} /> : null}
+        {view === "lookup" ? <Lookup /> : null}
+        {view === "run" ? <PitView /> : null}
+        {view === "cast" ? <Roster /> : null}
+        {view === "settings" ? <SettingsPanel /> : null}
+      </main>
       <Tray />
-      {view === "lookup" ? <Lookup /> : null}
-      {view === "run" ? <PitView /> : null}
-      {view === "cast" ? <Roster /> : null}
-      <p className="font-['Atkinson']">View: {view}</p>
-      {view === "settings" ? (
-        <>
-          <p>{updateStatus}</p>
-          <button type="button" onClick={checkForUpdate}>
-            Update
-          </button>
-          <p>Status</p>
-          <p>Update channel is not configured.</p>
-          <p>Endpoint</p>
-          <p>No update host on record.</p>
-          <p>Reason</p>
-          <p>Missing the update host URL and the minisign public key.</p>
-        </>
-      ) : null}
       <HelpDialog />
     </div>
   );

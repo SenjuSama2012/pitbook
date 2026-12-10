@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import { catalog } from "./data";
 import type { Ingredient, Recipe } from "./data";
 import { useBookState } from "./bookState";
@@ -10,9 +11,11 @@ import {
   analyze,
   displayName,
   furtherTargets,
+  itemById,
   kindCount,
   loadoutLine,
   oneAway,
+  pairedHeld,
   reachLine,
   sentence,
   tokenLabel,
@@ -106,6 +109,7 @@ export function PitView() {
   const readyRecipes = catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held));
   const away = oneAway(held).flatMap((group) => group.recipes);
   const further = furtherTargets(held, fusions, loadout);
+  const paired = new Set(pairedHeld(held));
 
   useEffect(() => {
     if (!dropAsk) return;
@@ -135,6 +139,40 @@ export function PitView() {
     setDropAsk({ first: fuseFrom, second: id });
   }
 
+  function beginDrag(event: ReactPointerEvent<HTMLButtonElement> | ReactMouseEvent<HTMLButtonElement>, id: string) {
+    if (!(event.currentTarget instanceof HTMLButtonElement)) return;
+    const handle = event.currentTarget;
+    if ("pointerId" in event) {
+      try {
+        handle.setPointerCapture(event.pointerId);
+      } catch {
+        /* A synthetic pointer has no capture. */
+      }
+    }
+    function finish(ev: Event) {
+      handle.removeEventListener("pointerup", finish);
+      handle.removeEventListener("mouseup", finish);
+      const point = ev instanceof MouseEvent ? ev : null;
+      if (!point) return;
+      const hit = document.elementsFromPoint(point.clientX, point.clientY).find((node) => node instanceof Element && node.closest("[data-slot-id]"));
+      const slot = hit instanceof Element ? hit.closest("[data-slot-id]") : null;
+      if (!(slot instanceof HTMLElement)) return;
+      const slotId = slot.getAttribute("data-slot-id") ?? "";
+      const kindAttr = slot.getAttribute("data-slot-kind");
+      if (kindAttr !== "ball" && kindAttr !== "passive") return;
+      if (!slotId || slotId === id) return;
+      const dragItem = itemById(id);
+      if (dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
+        setFuseFrom(null);
+        setDropAsk({ first: id, second: slotId });
+        return;
+      }
+      noteDrop(id, kindAttr, slotId);
+    }
+    handle.addEventListener("pointerup", finish);
+    handle.addEventListener("mouseup", finish);
+  }
+
   function onSlot(id: string, kind: "ball" | "passive") {
     const from = focusRef.current;
     if (from && from !== id) noteDrop(from, kind, id);
@@ -151,22 +189,40 @@ export function PitView() {
     return (
       <div key={kind}>
         <h3>{title} {count}/{cap}</h3>
-        <div>
+        <div className="slot-row">
           {kind === "ball"
             ? fusions.map((fuse) => (
-                <button key={fuse.id} type="button" onClick={() => onSlot(fuse.id, "ball")} onDoubleClick={() => splitFusion(fuse.id)}>
+                <button
+                  key={fuse.id}
+                  type="button"
+                  className="slot-frame"
+                  data-slot-id={fuse.id}
+                  data-slot-kind="ball"
+                  onClick={() => onSlot(fuse.id, "ball")}
+                  onDoubleClick={() => splitFusion(fuse.id)}
+                >
                   {displayName(fuse.a)} + {displayName(fuse.b)}
                 </button>
               ))
             : null}
           {mine.map((id) => (
-            <button key={id} type="button" onClick={() => onSlot(id, kind)}>
+            <button
+              key={id}
+              type="button"
+              className="slot-frame"
+              data-slot-id={id}
+              data-slot-kind={kind}
+              onClick={() => onSlot(id, kind)}
+              onPointerDown={(event) => beginDrag(event, id)}
+              onMouseDown={(event) => beginDrag(event, id)}
+            >
               {picture(catalog.items.find((item) => item.id === id)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === id)?.image ?? "")} alt="" /> : null}
               {displayName(id)}
+              {paired.has(id) ? <span className="paired-mark">Paired</span> : null}
             </button>
           ))}
           {Array.from({ length: Math.max(0, cap - mine.length - slots.length) }, (_, index) => (
-            <div key={`${kind}-empty-${index}`} onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }}> </div>
+            <div key={`${kind}-empty-${index}`} className="empty-frame" data-slot-id="" data-slot-kind={kind} onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }} />
           ))}
         </div>
       </div>
@@ -183,7 +239,8 @@ export function PitView() {
     }).map((recipe) => {
       const plan = analyze(recipe.result, held, fusions, loadout);
       return (
-        <button key={recipe.id} type="button" onClick={() => setRunFocus(recipe.result)}>
+        <button key={recipe.id} type="button" className="make-card" onClick={() => setRunFocus(recipe.result)}>
+          {picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "")} alt="" /> : null}
           {displayName(recipe.result)}
           {recipe.ingredients.map((token) => ` ${tokenLabel(token)} ${haveWord(token, held)}`).join("")}
           {` ${reachLine(ready, plan)}`}
@@ -206,7 +263,7 @@ export function PitView() {
   }
 
   return (
-    <div className="font-['Atkinson']">
+    <div className="pit-columns font-['Atkinson']">
       <section>
         <h2>Mark What You Have</h2>
         {fold("pick")}
@@ -227,10 +284,18 @@ export function PitView() {
             </div>
             <div className="max-h-64 overflow-auto">
               {listed.map((item) => (
-                <button key={item.id} type="button" aria-pressed={held.includes(item.id)} onClick={() => { focusRef.current = item.id; setRunFocus(item.id); toggleHeld(item.id); }}>
-                  {item.dlc ? <span title="Risen Ballbylon"></span> : null}
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={held.includes(item.id)}
+                  onClick={() => { focusRef.current = item.id; setRunFocus(item.id); toggleHeld(item.id); }}
+                  onPointerDown={(event) => beginDrag(event, item.id)}
+                  onMouseDown={(event) => beginDrag(event, item.id)}
+                >
+                  {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
                   {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
                   {displayName(item.id)}
+                  {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
                 </button>
               ))}
             </div>
