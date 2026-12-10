@@ -72,6 +72,15 @@ type UpdateLines = {
   reason: string;
 };
 
+type PitBookApi = {
+  satisfied: (token: RecipeIngredient, held: Set<string>) => boolean;
+  isReady: (ingredients: RecipeIngredient[], held: Set<string>) => boolean;
+  slotCap: (loadout: string, kind: CatalogKind) => number;
+  pairStatus: (primary: Character | undefined, second: Character | undefined) => string;
+  mustEvolve: (recipes: Recipe[], a: string, b: string) => boolean;
+};
+
+declare var PitBook: PitBookApi;
 declare var PitText: PitTextApi;
 declare var PitStore: PitStoreApi;
 declare function pitbookStatusText(code: unknown): string;

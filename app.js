@@ -1,4 +1,58 @@
 "use strict";
+function satisfied(token, held) {
+    if (typeof token === "object")
+        return token.any.some((id) => held.has(id));
+    return held.has(token);
+}
+function isReady(ingredients, held) {
+    return ingredients.every((token) => satisfied(token, held));
+}
+function slotCap(loadout, kind) {
+    const table = {
+        standard: { ball: 5, passive: 5 },
+        ballbearer: { ball: 10, passive: 0 },
+        hoary: { ball: 2, passive: 8 },
+    };
+    const layout = table[loadout] ?? table.standard;
+    return layout[kind];
+}
+function pairStatus(primary, second) {
+    if (!primary || !second || primary.id === second.id)
+        return "";
+    if (second.neverPartner)
+        return "refused";
+    if (primary.partnerOnlyByVote)
+        return "vote";
+    if ((primary.bans || []).includes(second.id) || (second.bans || []).includes(primary.id))
+        return "refused";
+    if (primary.allowsAllExcept && !primary.allowsAllExcept.includes(second.id))
+        return "works";
+    if (second.allowsAllExcept && !second.allowsAllExcept.includes(primary.id))
+        return "works";
+    return "unknown";
+}
+function tokenIds(token) {
+    return typeof token === "object" ? token.any : [token];
+}
+function mustEvolve(recipes, a, b) {
+    if (!a || !b || a === b)
+        return true;
+    for (const recipe of recipes) {
+        if (recipe.kind !== "ball" || recipe.ingredients.length !== 2)
+            continue;
+        const t0 = recipe.ingredients[0];
+        const t1 = recipe.ingredients[1];
+        if (!t0 || !t1)
+            continue;
+        const hit = (token, id) => tokenIds(token).includes(id);
+        if ((hit(t0, a) && hit(t1, b)) || (hit(t0, b) && hit(t1, a)))
+            return true;
+    }
+    return false;
+}
+globalThis.PitBook = { satisfied, isReady, slotCap, pairStatus, mustEvolve };
+
+"use strict";
 (function () {
     const catalog = window.CATALOG;
     if (!catalog) {
@@ -114,9 +168,7 @@
         return (text || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
     }
     function satisfied(token) {
-        if (token && typeof token === "object")
-            return token.any.some((id) => state.held.has(id));
-        return state.held.has(token);
+        return PitBook.satisfied(token, state.held);
     }
     function tokenIds(token) {
         return token && typeof token === "object" ? token.any : [token];
@@ -166,7 +218,7 @@
         return catalog.recipes.filter((recipe) => recipe.ingredients.some((token) => tokenIds(token).includes(id)));
     }
     function isReady(recipe) {
-        return recipe.ingredients.every(satisfied);
+        return PitBook.isReady(recipe.ingredients, state.held);
     }
     function missingCount(recipe) {
         return recipe.ingredients.filter((token) => !satisfied(token)).length;
@@ -698,8 +750,7 @@
         return Math.max(1, Math.min(99, Math.round(score)));
     }
     function slotCap(kind) {
-        const layout = LOADOUTS[state.loadout] || LOADOUTS.standard;
-        return layout[kind];
+        return PitBook.slotCap(state.loadout, kind);
     }
     function roomOk(peakB, peakP) {
         return peakB + state.fusions.length <= slotCap("ball") && peakP <= slotCap("passive");
@@ -714,17 +765,7 @@
         return displayName(items.get(fuse.a)) + " + " + displayName(items.get(fuse.b));
     }
     function mustEvolve(a, b) {
-        if (!a || !b || a === b)
-            return true;
-        for (const recipe of catalog.recipes) {
-            if (recipe.kind !== "ball" || recipe.ingredients.length !== 2)
-                continue;
-            const [t0, t1] = recipe.ingredients;
-            const hit = (token, id) => tokenIds(token).includes(id);
-            if ((hit(t0, a) && hit(t1, b)) || (hit(t0, b) && hit(t1, a)))
-                return true;
-        }
-        return false;
+        return PitBook.mustEvolve(catalog.recipes, a, b);
     }
     function unfusedBalls() {
         return [...state.held].map((id) => items.get(id)).filter((item) => !!item && item.kind === "ball");
@@ -1121,19 +1162,7 @@
     const castBook = window.CHARACTERS || { characters: [], guides: [] };
     const castById = new Map(castBook.characters.map((row) => [row.id, row]));
     function pairStatus(primary, second) {
-        if (!primary || !second || primary.id === second.id)
-            return "";
-        if (second.neverPartner)
-            return "refused";
-        if (primary.partnerOnlyByVote)
-            return "vote";
-        if ((primary.bans || []).includes(second.id) || (second.bans || []).includes(primary.id))
-            return "refused";
-        if (primary.allowsAllExcept && !primary.allowsAllExcept.includes(second.id))
-            return "works";
-        if (second.allowsAllExcept && !second.allowsAllExcept.includes(primary.id))
-            return "works";
-        return "unknown";
+        return PitBook.pairStatus(primary, second);
     }
     function castArt(row) {
         const src = row && safeSrc(row.portrait);

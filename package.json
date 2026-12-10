@@ -1,5 +1,9 @@
 {
   "private": true,
+  "scripts": {
+    "check": "tsc --noEmit && tsc -p tsconfig.emit.json --noEmit && node tools/check_seams.mjs && node tools/check_data_shape.mjs && node tools/test_update_report.mjs && node tools/test_book_logic.mjs && python3 tools/test_book_server.py",
+    "emit": "tsc -p tsconfig.emit.json && node tools/emit_scripts.mjs"
+  },
   "devDependencies": {
     "typescript": "5.7.2"
   }

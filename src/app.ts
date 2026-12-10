@@ -144,8 +144,7 @@
   }
 
   function satisfied(token: RecipeIngredient) {
-    if (token && typeof token === "object") return token.any.some((id) => state.held.has(id));
-    return state.held.has(token);
+    return PitBook.satisfied(token, state.held);
   }
 
   function tokenIds(token: RecipeIngredient): string[] {
@@ -202,7 +201,7 @@
   }
 
   function isReady(recipe: Recipe) {
-    return recipe.ingredients.every(satisfied);
+    return PitBook.isReady(recipe.ingredients, state.held);
   }
 
   function missingCount(recipe: Recipe) {
@@ -716,8 +715,7 @@
   }
 
   function slotCap(kind: CatalogKind) {
-    const layout = LOADOUTS[state.loadout] || LOADOUTS.standard;
-    return layout[kind];
+    return PitBook.slotCap(state.loadout, kind);
   }
 
   function roomOk(peakB: number, peakP: number) {
@@ -737,14 +735,7 @@
   }
 
   function mustEvolve(a: string, b: string) {
-    if (!a || !b || a === b) return true;
-    for (const recipe of catalog.recipes) {
-      if (recipe.kind !== "ball" || recipe.ingredients.length !== 2) continue;
-      const [t0, t1] = recipe.ingredients;
-      const hit = (token: RecipeIngredient, id: string) => tokenIds(token).includes(id);
-      if ((hit(t0, a) && hit(t1, b)) || (hit(t0, b) && hit(t1, a))) return true;
-    }
-    return false;
+    return PitBook.mustEvolve(catalog.recipes, a, b);
   }
 
   function unfusedBalls() {
@@ -1135,13 +1126,7 @@
   const castById = new Map(castBook.characters.map((row) => [row.id, row]));
 
   function pairStatus(primary: Character, second: Character | undefined) {
-    if (!primary || !second || primary.id === second.id) return "";
-    if (second.neverPartner) return "refused";
-    if (primary.partnerOnlyByVote) return "vote";
-    if ((primary.bans || []).includes(second.id) || (second.bans || []).includes(primary.id)) return "refused";
-    if (primary.allowsAllExcept && !primary.allowsAllExcept.includes(second.id)) return "works";
-    if (second.allowsAllExcept && !second.allowsAllExcept.includes(primary.id)) return "works";
-    return "unknown";
+    return PitBook.pairStatus(primary, second);
   }
 
   function castArt(row: Character) {
