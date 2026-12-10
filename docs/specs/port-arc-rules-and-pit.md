@@ -56,5 +56,6 @@ The Vampire Lord result on that row is a button. Clicking it opens Vampire Lord.
 Switching from War Horn to Balls opens Beast, the first ball still on the shelf.
 The roster has one search. Its placeholder is Type a character. Typing tact opens The Tactician. Ball Pit still says Type a ball.
 From Home, the Bleed + Burn tray button opens In the Pit and the plaque says it keeps both effects. Split puts both balls back.
+Virus lists its other recipes with or. Nosferatu says to do the steps in order, and the Bleed step opens Bleed with Drop pressed.
 
 The update host URL and the minisign public key are still missing.

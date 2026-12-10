@@ -6,7 +6,7 @@ import { depthOf } from "./depth";
 import { isReady } from "./core";
 import { useBookState } from "./bookState";
 import { picture } from "./picture";
-import { displayName, effectLine, norm, oneAway, twoAway, visibleShelf } from "./run";
+import { displayName, effectLine, norm, oneAway, stepPieces, twoAway, visibleShelf } from "./run";
 
 function ingredientIds(token: Ingredient): string[] {
   return typeof token === "string" ? [token] : token.any;
@@ -25,12 +25,13 @@ function ingredientHeld(token: Ingredient, held: string[]): boolean {
   return ingredientIds(token).some((id) => held.includes(id));
 }
 
-function RecipeList({ recipes, held, onPick }: { recipes: Recipe[]; held?: string[]; onPick: (id: string) => void }) {
+function RecipeList({ recipes, held, onPick, orBetween }: { recipes: Recipe[]; held?: string[]; onPick: (id: string) => void; orBetween?: boolean }) {
   if (recipes.length === 0) return <p></p>;
   return (
     <ul>
-      {recipes.map((recipe) => (
+      {recipes.map((recipe, recipeIndex) => (
         <li key={recipe.id}>
+          {orBetween && recipeIndex > 0 ? "or " : null}
           {recipe.ingredients.map((token, index) => {
             const label = tokenLabel(token);
             const src = typeof token === "string" ? picture(catalog.items.find((item) => item.id === token)?.image ?? "") : "";
@@ -58,25 +59,6 @@ function RecipeList({ recipes, held, onPick }: { recipes: Recipe[]; held?: strin
       ))}
     </ul>
   );
-}
-
-function stepNames(id: string, seen: Set<string>): string[] {
-  if (seen.has(id)) return [];
-  const recipe = catalog.recipes.find((entry) => entry.result === id);
-  if (!recipe) return [];
-  seen.add(id);
-  const names: string[] = [];
-  for (const token of recipe.ingredients) {
-    if (typeof token === "string") {
-      const child = stepNames(token, seen);
-      names.push(...child);
-      if (child.length === 0) names.push(tokenLabel(token));
-    } else {
-      names.push(tokenLabel(token));
-    }
-  }
-  names.push(resultName(id));
-  return names;
 }
 
 export function Lookup() {
@@ -268,7 +250,7 @@ export function Lookup() {
         {selected ? (
           <>
             <p className="font-['Besley']">{displayName(selected.id)}{selected.dlc ? " Risen" : ""}</p>
-            <button type="button" onClick={() => toggleHeld(selected.id)}>{held.includes(selected.id) ? "Drop" : "Add to Run"}</button>
+            <button type="button" aria-pressed={held.includes(selected.id)} onClick={() => toggleHeld(selected.id)}>{held.includes(selected.id) ? "Drop" : "Add to Run"}</button>
             {picture(selected.image) ? <img src={picture(selected.image)} alt="" /> : null}
             <p>{selected.description.trim() ? effectLine(selected.description) : "The source pages list what this becomes, not what it does on its own."}</p>
             <p>Level each piece to 3, then take it at a Fusion Reactor.</p>
@@ -276,17 +258,23 @@ export function Lookup() {
               <p>Green is in this run. Rose is not. This is the ball above.</p>
             ) : null}
             {depthOf(selected.id) >= 2 ? (
-              <ol>
-                {stepNames(selected.id, new Set()).map((name, index) => (
-                  <li key={`${selected.id}-step-${index}`}>{name}</li>
-                ))}
-              </ol>
+              <>
+                <h3>Steps</h3>
+                <p>Do these in order. The last line is this ball.</p>
+                <ol>
+                  {stepPieces(selected.id).map((piece, index) => (
+                    <li key={`${selected.id}-step-${index}`}>
+                      <button type="button" onClick={() => openItem(piece.id)}>{piece.name}</button>
+                    </li>
+                  ))}
+                </ol>
+              </>
             ) : null}
             {catalog.recipes.some((recipe) => recipe.result === selected.id) && depthOf(selected.id) < 2 ? (
               <>
                 <h3>These make this</h3>
                 <p>The two on the left make the ball above.</p>
-                <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} />
+                <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} orBetween />
               </>
             ) : null}
             {catalog.recipes.some((recipe) => recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id))) ? (
