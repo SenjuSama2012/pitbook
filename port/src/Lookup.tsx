@@ -231,7 +231,7 @@ export function Lookup() {
           ) : (
             shelfGroups.map((band) => (
               <div key={band.label}>
-                <h2>{band.label}</h2>
+                <h2 className="group-label">{band.label}</h2>
                 <div className="shelf-grid">
                   {band.group.map((item) => (
                     <button
@@ -318,11 +318,17 @@ export function Lookup() {
         ) : null}
         {selected ? (
           <>
-            <p className="bench-name">{displayName(selected.id)}{selected.dlc ? " Risen" : ""}</p>
-            <button type="button" aria-pressed={held.includes(selected.id)} onClick={() => toggleHeld(selected.id)}>{held.includes(selected.id) ? "Drop" : "Add to Run"}</button>
-            {picture(selected.image) ? <img key={selected.id} className="portrait" src={picture(selected.image)} alt="" /> : null}
-            <p>{selected.description.trim() ? effectLine(selected.description) : "The source pages list what this becomes, not what it does on its own."}</p>
-            <p>Level each piece to 3, then take it at a Fusion Reactor.</p>
+            {picture(selected.image) ? (
+              <span key={selected.id} className="portrait">
+                <img src={picture(selected.image)} alt="" />
+              </span>
+            ) : null}
+            <h2 className="bench-name">{displayName(selected.id)}{selected.dlc ? <span className="risen-word">Risen</span> : null}</h2>
+            <p className="bench-desc">{selected.description.trim() ? effectLine(selected.description) : "The source pages list what this becomes, not what it does on its own."}</p>
+            <div className="bench-actions">
+              <button type="button" className="add-run" aria-pressed={held.includes(selected.id)} onClick={() => toggleHeld(selected.id)}>{held.includes(selected.id) ? "Drop" : "Add to Run"}</button>
+            </div>
+            <p className="bench-desc quiet">Level each piece to 3, then take it at a Fusion Reactor.</p>
             {depthOf(selected.id) >= 2 || catalog.recipes.some((recipe) => recipe.result === selected.id) || catalog.recipes.some((recipe) => recipe.ingredients.some((token) => ingredientIds(token).includes(selected.id))) ? (
               <p>Green is in this run. Rose is not. This is the ball above.</p>
             ) : null}

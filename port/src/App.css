@@ -95,9 +95,22 @@ body {
 .fly { position: absolute; width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 6px #e8c872); }
 .stage { display: flex; align-items: stretch; flex: 1; min-height: 0; }
 .shelf-wrap { min-width: 140px; min-height: 0; display: flex; flex-direction: column; }
-.bench { flex: 1 1 auto; min-width: 200px; min-height: 0; overflow: auto; }
-.portrait { width: 196px; height: 196px; margin-bottom: 16px; object-fit: contain; image-rendering: pixelated; }
-.bench-name { font-family: Besley, serif; font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 560; letter-spacing: -0.03em; margin: 0 0 8px; }
+.bench { flex: 1 1 auto; min-width: 200px; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.portrait {
+  flex: 0 0 196px; width: 196px; height: 196px; min-height: 196px; margin-bottom: 16px; display: block; position: relative; overflow: hidden; background-color: var(--well);
+  background-image: linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass)), linear-gradient(var(--brass), var(--brass));
+  background-size: 8px 2px, 2px 8px, 8px 2px, 2px 8px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0;
+  background-repeat: no-repeat;
+}
+.portrait img { display: block; width: 78%; height: 78%; margin: 11%; object-fit: contain; image-rendering: pixelated; }
+.bench-name { font-family: Besley, serif; font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 560; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 8px; }
+.risen-word { font-family: Atkinson, sans-serif; font-size: 0.85rem; color: var(--brass); letter-spacing: 0.04em; margin-left: 8px; vertical-align: 8px; }
+.bench-desc { margin: 0 0 18px; max-width: 38ch; }
+.bench-desc.quiet { color: var(--brass-dim); }
+.bench-actions { display: flex; justify-content: center; margin-bottom: 22px; }
+.add-run { font-family: Silkscreen, monospace; font-size: calc(12px * var(--ts)); line-height: 1; border: 2px solid var(--ok); background: #10261a; color: #e8ffe8; padding: 12px 18px; cursor: pointer; }
+.group-label { font-family: Silkscreen, monospace; font-size: calc(13px * var(--ts)); font-weight: 400; letter-spacing: 0; margin: 1.1rem 0 0.55rem; }
 @media (prefers-reduced-motion: no-preference) {
   .portrait { animation: portrait-settle 180ms cubic-bezier(0.16, 1, 0.3, 1); }
 }

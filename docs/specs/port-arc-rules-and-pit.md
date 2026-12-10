@@ -94,5 +94,6 @@ The pick list says Balls in 11 pixel dim brass. The slot line says Balls 2/5 in 
 One Piece Away and Fuse are 22 pixels in the page color. Top line is the same size in gold.
 A shelf picture sits in an 84 pixel frame with brass corner ticks. Bleed, which is held, draws a brass inset ring.
 A pit slot and an empty slot are 72 pixel frames with brass ticks on every corner and a line border. A held pick uses a brass border.
+The bench portrait is a 196 pixel frame with brass ticks, and the name sits under it. Add to Run is Silkscreen with a green border. Shelf groups such as Base Balls are Silkscreen at 13 pixels.
 
 The update host URL and the minisign public key are still missing.
