@@ -39,11 +39,17 @@ function Tray() {
   return (
     <div className="tray-footer">
       <p><button type="button" onClick={() => setView("run")}>In the Pit</button> {empty ? "None yet" : held.map((id) => displayName(id)).join(", ")}</p>
-      {fusions.map((fuse) => (
-        <button key={fuse.id} type="button" onClick={() => setRunFocus(fuse.id)}>
-          {displayName(fuse.a)} + {displayName(fuse.b)}
-        </button>
-      ))}
+      {fusions.map((fuse) => {
+        const left = picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "");
+        const right = picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "");
+        return (
+          <button key={fuse.id} type="button" onClick={() => setRunFocus(fuse.id)}>
+            {left ? <img src={left} alt="" /> : null}
+            {right ? <img src={right} alt="" /> : null}
+            {displayName(fuse.a)} + {displayName(fuse.b)}
+          </button>
+        );
+      })}
       {held.map((id) => {
         const item = catalog.items.find((entry) => entry.id === id);
         const src = item ? picture(item.image) : "";
