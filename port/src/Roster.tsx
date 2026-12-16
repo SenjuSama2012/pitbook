@@ -162,7 +162,7 @@ export function Roster() {
           {refused.length === 0 ? <p>No named ban is published for this character.</p> : (
             <div className="pair-row">
               {refused.map((row) => (
-                <button key={row.id} type="button" className="pair-chip" onClick={() => setSecondId(row.id)}>
+                <button key={row.id} type="button" className="pair-chip refused" onClick={() => setSecondId(row.id)}>
                   <span className="pit-frame">{row.portrait && picture(row.portrait) ? <img src={picture(row.portrait)} alt="" /> : null}</span>
                   <span className="cast-name">{shortName(row.name)}</span>
                 </button>

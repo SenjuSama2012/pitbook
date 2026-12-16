@@ -75,10 +75,13 @@ export function HelpDialog() {
           <h3>You Can Make</h3>
           <p>View sits on the title line. Split shows balls and passives together. One fills the pane with a single list. Show, under the title, switches Balls and Passives. Those two switches are different colors on purpose.</p>
           <p>A green card is ready. Drag it onto a slot of the same kind. Both pieces leave. The result stays. A green border means you have that piece. A rose border means you still need it.</p>
+          <p>The blue box under the slots is the description. Click a card, a slot, or a picture on the left, and it lands there. A top-line ball lists every step, with the pictures, in that box. You Can Make also lists the top-line balls you have already started, and the pieces still missing. Reach is whether the pair fits the slots, not how often it drops.</p>
           <h3>Fuse</h3>
-          <p>Drop one ball on another in the slots. A window asks if that is a fusion or a swap. Cancel, or Escape, leaves them where they are. A fused ball cannot fuse again. Double-click it to split it in this book. The game does not split it.</p>
+          <p>Drop one ball on another in the slots. If those two evolve, they swap. Otherwise a window asks if that is a fusion or a swap. Cancel, or Escape, leaves them where they are. A fused ball cannot fuse again. Double-click it to split it in this book. The game does not split it.</p>
           <h3>Character</h3>
           <p>Standard is five and five. Ball Bearer is all balls, no passives. Hoary Hoarder is two balls, and the rest of the slots are passive. Balls that do not fit wait under the slots. Switch back and they return if a slot is open.</p>
+          <h3>Fold</h3>
+          <p>Fold collapses that pane to a strip. Open is at the top of the strip.</p>
         </>
       ) : null}
       {helpTab === "roster" ? (

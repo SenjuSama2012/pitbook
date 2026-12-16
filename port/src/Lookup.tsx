@@ -154,8 +154,9 @@ export function Lookup() {
   const items = visibleShelf(query, filter, rank, hideRisen, shelfSort);
   const visibleKey = items.map((item) => item.id).join("\n");
   useEffect(() => {
-    if (!selectedId) return;
-    if (items.some((item) => item.id === selectedId)) return;
+    if (selectedId && items.some((item) => item.id === selectedId)) return;
+    const hash = location.hash.replace(/^#/, "");
+    if (!selectedId && catalog.items.some((item) => item.id === hash)) return;
     const pick = items.find((item) => item.image) ?? items[0];
     if (pick) setSelectedId(pick.id);
   }, [items, selectedId, setSelectedId, visibleKey]);

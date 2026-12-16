@@ -119,7 +119,7 @@ const modes: { view: BookView; label: string }[] = [
 ];
 
 function Page() {
-  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held, dropAsk, setDropAsk, pitRank, pitSort } =
+  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held, dropAsk, setDropAsk, pitSort } =
     useBookState();
   const helpButton = useRef<HTMLButtonElement>(null);
   const helpWasOpen = useRef(false);
@@ -208,7 +208,7 @@ function Page() {
         return !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle);
       }).length
     : view === "run"
-      ? visiblePit(query, filter, pitRank, hideRisen, pitSort).length
+      ? visiblePit(query, filter, rank, hideRisen, pitSort).length
       : visibleShelf(query, filter, rank, hideRisen, shelfSort).length;
 
   function focusSearch() {

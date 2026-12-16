@@ -61,8 +61,6 @@ type BookState = {
   setHelpTab: (tab: HelpTab) => void;
   pitSort: ShelfSort;
   setPitSort: (sort: ShelfSort) => void;
-  pitRank: Rank;
-  setPitRank: (rank: Rank) => void;
   makeView: MakeView;
   setMakeView: (view: MakeView) => void;
   makeKind: MakeKind;
@@ -71,6 +69,7 @@ type BookState = {
   setFuseFrom: (id: string | null) => void;
   dropAsk: DropAsk | null;
   setDropAsk: (ask: DropAsk | null) => void;
+  askOrSwap: (first: string, second: string) => void;
   fusedIds: string[];
   swapPair: (first: string, second: string) => void;
   fusePair: (first: string, second: string) => void;
@@ -148,7 +147,6 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTab, setHelpTab] = useState<HelpTab>("home");
   const [pitSort, setPitSort] = useState<ShelfSort>("game");
-  const [pitRank, setPitRank] = useState<Rank>("all");
   const [makeView, setMakeView] = useState<MakeView>("split");
   const [makeKind, setMakeKind] = useState<MakeKind>("ball");
   const [fuseFrom, setFuseFrom] = useState<string | null>(null);
@@ -272,6 +270,16 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     setDropAsk(null);
     setSlotNote("");
     setRunFocus(null);
+  }
+
+  function askOrSwap(first: string, second: string) {
+    const ballRecipes = catalog.recipes.filter((recipe) => recipe.kind === "ball");
+    if (held.includes(first) && held.includes(second) && mustEvolve(ballRecipes, first, second)) {
+      swapPair(first, second);
+      return;
+    }
+    setFuseFrom(null);
+    setDropAsk({ first, second });
   }
 
   function swapPair(first: string, second: string) {
@@ -456,8 +464,6 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         setHelpTab,
         pitSort,
         setPitSort,
-        pitRank,
-        setPitRank,
         makeView,
         setMakeView,
         makeKind,
@@ -466,6 +472,7 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         setFuseFrom,
         dropAsk,
         setDropAsk,
+        askOrSwap,
         fusedIds,
         swapPair,
         fusePair,

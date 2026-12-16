@@ -47,9 +47,44 @@ export function readyNames(held: string[], recipes: Recipe[]): string[] {
   return names;
 }
 
+function madeFrom(id: string): string {
+  return catalog.recipes
+    .filter((recipe) => recipe.result === id)
+    .slice(0, 2)
+    .map((recipe) => recipe.ingredients.map((token) => tokenLabel(token)).join(" + "))
+    .join(" or ");
+}
+
 function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
   if (value === "base" || value === "evolved" || value === "deep") return value;
   return "all";
+}
+
+function FuseHalf({ id, onPick }: { id: string; onPick: (id: string) => void }) {
+  const item = catalog.items.find((entry) => entry.id === id);
+  const src = picture(item?.image ?? "");
+  const from = madeFrom(id);
+  const steps = depthOf(id) >= 2 ? stepPieces(id) : [];
+  return (
+    <div className="plaque-piece have">
+      <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
+      <span className="plaque-copy">
+        <strong>{displayName(id)}</strong>
+        <span className="plaque-flag">In the fuse</span>
+        <p>{effectLine(item?.description ?? "")}</p>
+        {from ? <p>Made from {from}.</p> : null}
+      </span>
+      {steps.length > 0 ? (
+        <ol>
+          {steps.map((piece, index) => (
+            <li key={`${id}-${index}`}>
+              <button type="button" data-step={piece.id} onClick={() => onPick(piece.id)}>{piece.name}</button>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
+  );
 }
 
 function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: string[]; fusions: Fusion[]; onPick: (id: string) => void }) {
@@ -65,10 +100,8 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
         <p>{displayName(fuse.a)} + {displayName(fuse.b)}</p>
         <p>Keeps both effects. A fused ball cannot fuse again. The open slot can take another ball, and that one can still evolve.</p>
         <p>In the fuse</p>
-        <p>{displayName(fuse.a)}</p>
-        <p>{effectLine(catalog.items.find((item) => item.id === fuse.a)?.description ?? "")}</p>
-        <p>{displayName(fuse.b)}</p>
-        <p>{effectLine(catalog.items.find((item) => item.id === fuse.b)?.description ?? "")}</p>
+        <FuseHalf id={fuse.a} onPick={onPick} />
+        <FuseHalf id={fuse.b} onPick={onPick} />
       </div>
     );
   }
@@ -131,7 +164,7 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
 export function PitView() {
   const state = useBookState();
   const {
-    held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, pitRank, setPitRank,
+    held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, rank, setRank, askOrSwap,
     makeView, setMakeView, makeKind, setMakeKind, fuseFrom, setFuseFrom, dropAsk, setDropAsk,
     fusedIds, swapPair, fusePair, fusions, parked, slotNote, runFocus, setRunFocus, splitFusion,
     restoreParked, noteDrop, placeHeld, takeReady, hideRisen, query, filter,
@@ -147,7 +180,7 @@ export function PitView() {
     dragged.current = false;
     return true;
   }
-  const listed = visiblePit(query, filter, pitRank, hideRisen, pitSort);
+  const listed = visiblePit(query, filter, rank, hideRisen, pitSort);
   const readyRecipes = catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held));
   const away = oneAway(held).flatMap((group) => group.recipes);
   const further = furtherTargets(held, fusions, loadout);
@@ -180,7 +213,7 @@ export function PitView() {
       setFuseFrom(null);
       return;
     }
-    setDropAsk({ first: fuseFrom, second: id });
+    askOrSwap(fuseFrom, id);
   }
 
   function beginDrag(event: ReactPointerEvent<HTMLButtonElement> | ReactMouseEvent<HTMLButtonElement>, id: string) {
@@ -222,8 +255,7 @@ export function PitView() {
       const dragItem = itemById(id);
       if (dragItem?.kind === kindAttr && takeReady(id, slotId)) return;
       if (slotId && dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
-        setFuseFrom(null);
-        setDropAsk({ first: id, second: slotId });
+        askOrSwap(id, slotId);
         return;
       }
       placeHeld(id, kindAttr, slotId);
@@ -510,7 +542,7 @@ export function PitView() {
               <button type="button" className="chip" aria-pressed={pitSort === "az"} onClick={() => setPitSort("az")}>A to Z</button>
               <label className="chip-label">
                 Rank
-                <select className="chip" value={pitRank} onChange={(event) => setPitRank(rankOf(event.currentTarget.value))}>
+                <select className="chip" value={rank} onChange={(event) => setRank(rankOf(event.currentTarget.value))}>
                   <option value="all">All ranks</option>
                   <option value="base">Base</option>
                   <option value="evolved">Evolved</option>
