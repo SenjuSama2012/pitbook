@@ -88,11 +88,11 @@ function Tray() {
 }
 
 function SettingsPanel() {
-  const { version, updateStatus, checkForUpdate } = useBookState();
+  const { version, updateStatus, updateBusy, updateEndpoint, checkForUpdate } = useBookState();
   return (
     <section className="settings-panel">
       <p className="home-ver">{version}</p>
-      <button type="button" className="door" onClick={checkForUpdate}>
+      <button type="button" className="door" onClick={checkForUpdate} disabled={updateBusy} aria-busy={updateBusy}>
         <span className="door-name">Update</span>
         <span className="door-line">Get the latest release.</span>
       </button>
@@ -100,11 +100,11 @@ function SettingsPanel() {
       <details>
         <summary>Details</summary>
         <p>Status</p>
-        <p>Update channel is not configured.</p>
+        <p>{updateStatus}</p>
         <p>Endpoint</p>
-        <p>No update host on record.</p>
+        <p>{updateEndpoint}</p>
         <p>Reason</p>
-        <p>Missing the update host URL and the minisign public key.</p>
+        <p>The installed app downloads a release signed with the public key.</p>
       </details>
     </section>
   );
