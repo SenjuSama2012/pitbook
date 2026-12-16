@@ -52,8 +52,8 @@ body {
 .modes .mode { font-family: Silkscreen, monospace; font-size: calc(16px * var(--ts)); letter-spacing: 0; text-align: center; padding: 14px 8px; border: 2px solid var(--line); }
 .modes .mode[aria-pressed="true"] { color: var(--ink); border-color: var(--brass); box-shadow: none; }
 .is-run .wiki-sort { display: none; }
-.is-home form[role="search"],
-.is-settings form[role="search"],
+.is-home .top form[role="search"],
+.is-settings .top form[role="search"],
 .is-home .filters,
 .is-settings .filters,
 .is-home .count,
@@ -367,4 +367,166 @@ button:focus-visible, input:focus-visible, select:focus-visible, .gutter:focus-v
 @media (prefers-reduced-motion: reduce) {
   .bench { transform: none; }
   .fly { animation: none; }
+}
+
+/* --- Codex Vault Home Page Overhaul & Settings --- */
+.vault-shell {
+  position: relative;
+  z-index: 3;
+  width: min(1040px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: stretch;
+}
+.vault-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 18px;
+  background: linear-gradient(180deg, rgba(20, 14, 16, 0.88) 0%, rgba(28, 18, 20, 0.94) 100%);
+  border: 2px solid #e8c872;
+  box-shadow: inset 0 0 0 4px #140e10, inset 0 0 0 6px var(--line), 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+.vault-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.vault-fallback-title {
+  margin: 0;
+  font-family: Silkscreen, monospace;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  color: var(--brass);
+  letter-spacing: 0.08em;
+  text-shadow: 0 3px 0 #3a1c14;
+}
+.vault-version-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  font-family: Silkscreen, monospace;
+  font-size: calc(11px * var(--ts));
+  color: var(--brass);
+  background: #140e10;
+  border: 2px solid var(--line);
+}
+.vault-search {
+  display: flex;
+  gap: 8px;
+  width: min(620px, 100%);
+}
+.vault-search-label {
+  flex: 1;
+  min-width: 0;
+}
+.vault-search-input {
+  width: 100%;
+  appearance: none;
+  background: var(--well);
+  border: 2px solid var(--blood);
+  padding: 11px 14px;
+  font-family: Silkscreen, monospace;
+  font-size: calc(12px * var(--ts));
+  color: var(--ink);
+  caret-color: var(--brass);
+}
+.vault-search-input::placeholder { color: var(--brass-dim); }
+.vault-search-input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; border-color: var(--brass); }
+.vault-search-btn {
+  padding: 10px 18px;
+  border: 2px solid var(--brass);
+  background: #2a1814;
+  color: var(--ink);
+  font-family: Silkscreen, monospace;
+  font-size: calc(12px * var(--ts));
+  cursor: pointer;
+}
+.vault-search-btn:hover, .vault-search-btn:focus-visible {
+  background: var(--blood);
+  color: #140e10;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.vault-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #10261a;
+  border: 2px solid var(--ok);
+  box-shadow: inset 0 0 0 2px #1a472f;
+}
+.vault-resume-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: Silkscreen, monospace;
+  font-size: calc(12px * var(--ts));
+  color: var(--ink);
+}
+.vault-resume-dot { color: var(--ok); }
+.vault-sep { color: var(--brass-dim); }
+.vault-ready-pill { color: var(--ok); }
+.vault-muted-pill { color: var(--brass-dim); }
+.vault-resume-btn {
+  padding: 8px 16px;
+  border: 2px solid var(--ok);
+  background: #173d28;
+  color: var(--ink);
+  font-family: Silkscreen, monospace;
+  font-size: calc(12px * var(--ts));
+  cursor: pointer;
+}
+.vault-resume-btn:hover, .vault-resume-btn:focus-visible {
+  background: var(--ok);
+  color: #0e1a12;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.vault-doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.vault-door {
+  align-items: center;
+  text-align: center;
+  min-height: 120px;
+  padding: 16px 20px;
+  gap: 6px;
+}
+.door-meta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: Silkscreen, monospace;
+  font-size: calc(11px * var(--ts));
+  color: var(--brass);
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  width: min(760px, 100%);
+}
+.settings-install {
+  border-color: var(--ok);
+  box-shadow: inset 0 0 0 4px #10261a, inset 0 0 0 6px var(--ok);
+  background: #10261a;
+}
+.status-ok { color: var(--ok) !important; }
+.status-error { color: var(--miss) !important; }
+@media (max-width: 720px) {
+  .vault-doors { grid-template-columns: 1fr; }
+  .vault-search { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly { display: none; }
 }

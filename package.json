@@ -1,10 +1,10 @@
 {
   "private": true,
   "scripts": {
-    "check": "bun ./node_modules/typescript/bin/tsc --noEmit && bun ./node_modules/typescript/bin/tsc -p tsconfig.emit.json --noEmit && bun tools/check_seams.mjs && bun tools/check_data_shape.mjs && bun tools/test_update_report.mjs && bun tools/test_book_logic.mjs && python3 tools/test_book_server.py",
-    "emit": "bun ./node_modules/typescript/bin/tsc -p tsconfig.emit.json && bun tools/emit_scripts.ts"
-  },
-  "devDependencies": {
-    "typescript": "5.7.2"
+    "dev": "bun run --cwd port dev",
+    "build": "bun run --cwd port build && bun run --cwd port verify:dist",
+    "check": "bun run --cwd port check",
+    "test": "bun run --cwd port test",
+    "verify:dist": "bun run --cwd port verify:dist"
   }
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "port",
+  "productName": "Pit X Book",
   "version": "2.0.0",
   "identifier": "app.pitbook.shell",
   "build": {

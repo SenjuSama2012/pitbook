@@ -1,40 +1,26 @@
 import { useEffect, useRef } from "react";
 import type { FormEvent } from "react";
 import "./App.css";
-import { catalog, characters } from "./data";
-import { isReady } from "./core";
+import { byId, catalog, characters, picture } from "./assets";
 import { BookStateProvider, useBookState } from "./bookState";
 import type { BookView } from "./bookState";
+import { displayName, norm, rankOf, readyRecipes, visibleItems } from "./engine";
 import { HomeBanner } from "./HomeBanner";
 import { Lookup } from "./Lookup";
 import { PitView } from "./PitView";
 import { Roster } from "./Roster";
 import { HelpDialog, TextSize } from "./Help";
-import { displayName, norm, visiblePit, visibleShelf } from "./run";
-import { picture } from "./picture";
 
 const flies = [
-  { id: "bleed", left: "22%", top: "18%" },
-  { id: "burn", left: "68%", top: "28%" },
-  { id: "iron", left: "40%", top: "62%" },
-  { id: "ghost", left: "74%", top: "70%" },
-];
-
-const doors: { view: BookView; name: string; line: string }[] = [
-  { view: "lookup", name: "Ball Pit", line: "Look up a ball or a passive." },
-  { view: "run", name: "In the Pit", line: "What you are holding, and what you can make." },
-  { view: "cast", name: "Roster", line: "Who they are, and who they can run with." },
-  { view: "settings", name: "Settings", line: "Update this book." },
+  { id: "bleed", left: "10%", top: "16%" },
+  { id: "burn", left: "86%", top: "18%" },
+  { id: "iron", left: "8%", top: "76%" },
+  { id: "ghost", left: "88%", top: "74%" },
 ];
 
 function Tray() {
   const { held, clearHeld, fusions, setView, setSelectedId, setRunFocus, toggleHeld } = useBookState();
-  const readySeen = new Set<string>();
-  const ready = catalog.recipes.filter((recipe) => {
-    if (!isReady(recipe.ingredients, held) || readySeen.has(recipe.result)) return false;
-    readySeen.add(recipe.result);
-    return true;
-  });
+  const ready = readyRecipes(catalog, held);
   const empty = held.length === 0 && fusions.length === 0;
   return (
     <footer className="tray-footer">
@@ -43,23 +29,35 @@ function Tray() {
         <div className="tray-wells">
           {empty ? <span className="tray-empty">None yet</span> : null}
           {fusions.map((fuse) => {
-            const left = picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "");
-            const right = picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "");
+            const left = picture(byId.get(fuse.a)?.image ?? "");
+            const right = picture(byId.get(fuse.b)?.image ?? "");
             return (
-              <button key={fuse.id} type="button" className="pit-frame tray-well tray-fuse" aria-label={`${displayName(fuse.a)} + ${displayName(fuse.b)}`} onClick={() => { setView("run"); setRunFocus(fuse.id); }}>
+              <button
+                key={fuse.id}
+                type="button"
+                className="pit-frame tray-well tray-fuse"
+                aria-label={`${displayName(catalog, fuse.a)} + ${displayName(catalog, fuse.b)}`}
+                onClick={() => { setView("run"); setRunFocus(fuse.id); }}
+              >
                 {left ? <img src={left} alt="" /> : null}
                 {right ? <img src={right} alt="" /> : null}
               </button>
             );
           })}
           {held.map((id) => {
-            const item = catalog.items.find((entry) => entry.id === id);
+            const item = byId.get(id);
             const src = item ? picture(item.image) : "";
             return (
-              <button key={id} type="button" className="pit-frame tray-well" aria-label={displayName(id)} onClick={(event) => {
-                if (event.shiftKey) toggleHeld(id);
-                else { setSelectedId(id); setRunFocus(id); }
-              }}>
+              <button
+                key={id}
+                type="button"
+                className="pit-frame tray-well"
+                aria-label={displayName(catalog, id)}
+                onClick={(event) => {
+                  if (event.shiftKey) toggleHeld(id);
+                  else { setSelectedId(id); setRunFocus(id); }
+                }}
+              >
                 {src ? <img src={src} alt="" /> : null}
               </button>
             );
@@ -72,10 +70,16 @@ function Tray() {
           <span className="tray-label">Ready</span>
           <div className="tray-wells">
             {ready.map((recipe) => {
-              const item = catalog.items.find((entry) => entry.id === recipe.result);
+              const item = byId.get(recipe.result);
               const src = item ? picture(item.image) : "";
               return (
-                <button key={recipe.id} type="button" className="pit-frame tray-well" aria-label={displayName(recipe.result)} onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}>
+                <button
+                  key={recipe.id}
+                  type="button"
+                  className="pit-frame tray-well"
+                  aria-label={displayName(catalog, recipe.result)}
+                  onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}
+                >
                   {src ? <img src={src} alt="" /> : null}
                 </button>
               );
@@ -88,15 +92,25 @@ function Tray() {
 }
 
 function SettingsPanel() {
-  const { version, updateStatus, updateBusy, updateEndpoint, checkForUpdate } = useBookState();
+  const { version, updateState, updateStatus, updateBusy, updateEndpoint, checkForUpdate, installUpdate } = useBookState();
   return (
     <section className="settings-panel">
       <p className="home-ver">{version}</p>
-      <button type="button" className="door" onClick={checkForUpdate} disabled={updateBusy} aria-busy={updateBusy}>
-        <span className="door-name">Update</span>
-        <span className="door-line">Get the latest release.</span>
-      </button>
-      <p role="status">{updateStatus}</p>
+      <div className="settings-actions">
+        <button type="button" className="door" onClick={checkForUpdate} disabled={updateBusy} aria-busy={updateBusy}>
+          <span className="door-name">{updateState.kind === "checking" ? "Checking..." : "Check for Updates"}</span>
+          <span className="door-line">Check GitHub Releases for a signed build.</span>
+        </button>
+        {updateState.kind === "available" ? (
+          <button type="button" className="door settings-install" onClick={installUpdate} disabled={updateBusy}>
+            <span className="door-name">Install v{updateState.version} &amp; Restart</span>
+            <span className="door-line">Download, verify signature, and relaunch.</span>
+          </button>
+        ) : null}
+      </div>
+      <p role="status" className={updateState.kind === "error" ? "status-error" : updateState.kind === "available" || updateState.kind === "up-to-date" ? "status-ok" : undefined}>
+        {updateStatus}
+      </p>
       <details>
         <summary>Details</summary>
         <p>Status</p>
@@ -104,7 +118,7 @@ function SettingsPanel() {
         <p>Endpoint</p>
         <p>{updateEndpoint}</p>
         <p>Reason</p>
-        <p>The installed app downloads a release signed with the public key.</p>
+        <p>The installed app downloads a release signed with the embedded minisign public key.</p>
       </details>
     </section>
   );
@@ -119,8 +133,11 @@ const modes: { view: BookView; label: string }[] = [
 ];
 
 function Page() {
-  const { view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank, hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held, dropAsk, setDropAsk, pitSort } =
-    useBookState();
+  const {
+    view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank,
+    hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held,
+    dropAsk, setDropAsk, pitSort, searchInputRef, homeSearchRef,
+  } = useBookState();
   const helpButton = useRef<HTMLButtonElement>(null);
   const helpWasOpen = useRef(false);
 
@@ -160,13 +177,17 @@ function Page() {
       if (target instanceof HTMLElement && target.getAttribute("role") === "separator") return;
       if (event.key === "/") {
         event.preventDefault();
+        if (view === "home" && homeSearchRef.current) {
+          homeSearchRef.current.focus();
+          homeSearchRef.current.select();
+          return;
+        }
         setView("lookup");
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            const box = document.getElementById("book-search");
-            if (box instanceof HTMLInputElement) {
-              box.focus();
-              box.select();
+            if (searchInputRef.current) {
+              searchInputRef.current.focus();
+              searchInputRef.current.select();
             }
           });
         });
@@ -200,7 +221,7 @@ function Page() {
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dropAsk, held, helpOpen, query, selectedId, setDropAsk, setFilter, setHelpOpen, setHelpTab, setQuery, setSelectedId, setView, toggleHeld, view]);
+  }, [dropAsk, held, helpOpen, homeSearchRef, query, searchInputRef, selectedId, setDropAsk, setFilter, setHelpOpen, setHelpTab, setQuery, setSelectedId, setView, toggleHeld, view]);
 
   const count = view === "cast"
     ? characters.filter((row) => {
@@ -208,13 +229,12 @@ function Page() {
         return !needle || norm(row.name).includes(needle) || norm(row.ball).includes(needle);
       }).length
     : view === "run"
-      ? visiblePit(query, filter, rank, hideRisen, pitSort).length
-      : visibleShelf(query, filter, rank, hideRisen, shelfSort).length;
+      ? visibleItems(catalog, { query, filter, rank, hideRisen, sort: pitSort }, "pit").length
+      : visibleItems(catalog, { query, filter, rank, hideRisen, sort: shelfSort }, "lookup").length;
 
   function focusSearch() {
     requestAnimationFrame(() => {
-      const box = document.getElementById("book-search");
-      if (box instanceof HTMLInputElement) box.focus();
+      searchInputRef.current?.focus();
     });
   }
 
@@ -232,11 +252,6 @@ function Page() {
     return "home";
   }
 
-  function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
-    if (value === "base" || value === "evolved" || value === "deep") return value;
-    return "all";
-  }
-
   return (
     <div className={`book${view === "run" ? " is-run" : ""}${view === "lookup" ? " is-lookup" : ""}${view === "home" ? " is-home" : ""}${view === "settings" ? " is-settings" : ""}${view === "cast" ? " is-cast" : ""}`}>
       <header className="top">
@@ -251,6 +266,7 @@ function Page() {
           <label>
             <span className="sr">Find a ball or passive</span>
             <input
+              ref={searchInputRef}
               id="book-search"
               type="search"
               autoComplete="off"
@@ -267,26 +283,26 @@ function Page() {
         </form>
         <div className="controls">
           <div className="filters">
-          <div className="show-set" role="group" aria-label="Show">
-          <button type="button" className="filter chip" aria-pressed={filter === "all"} onClick={() => { setFilter("all"); focusSearch(); }}>All</button>
-          <button type="button" className="filter chip" aria-pressed={filter === "balls"} onClick={() => { setFilter("balls"); focusSearch(); }}>Balls</button>
-          <button type="button" className="filter chip" aria-pressed={filter === "passives"} onClick={() => { setFilter("passives"); focusSearch(); }}>Passives</button>
-          </div>
-          <button type="button" id="hide-risen" className="chip" aria-pressed={hideRisen} onClick={() => setHideRisen(!hideRisen)}>Hide Risen</button>
-          <label className="chip-label">
-            Rank
-            <select className="chip" value={rank} onChange={(event) => setRank(rankOf(event.currentTarget.value))}>
-              <option value="all">All ranks</option>
-              <option value="base">Base</option>
-              <option value="evolved">Evolved</option>
-              <option value="deep">Top line</option>
-            </select>
-          </label>
-          <span className="chip-row wiki-sort" role="group" aria-label="Wiki sort">
-            <span>Sort</span>
-            <button type="button" className="chip" aria-pressed={shelfSort === "game"} onClick={() => setShelfSort("game")}>Game</button>
-            <button type="button" className="chip" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
-          </span>
+            <div className="show-set" role="group" aria-label="Show">
+              <button type="button" className="filter chip" aria-pressed={filter === "all"} onClick={() => { setFilter("all"); focusSearch(); }}>All</button>
+              <button type="button" className="filter chip" aria-pressed={filter === "balls"} onClick={() => { setFilter("balls"); focusSearch(); }}>Balls</button>
+              <button type="button" className="filter chip" aria-pressed={filter === "passives"} onClick={() => { setFilter("passives"); focusSearch(); }}>Passives</button>
+            </div>
+            <button type="button" id="hide-risen" className="chip" aria-pressed={hideRisen} onClick={() => setHideRisen(!hideRisen)}>Hide Risen</button>
+            <label className="chip-label">
+              Rank
+              <select className="chip" value={rank} onChange={(event) => setRank(rankOf(event.currentTarget.value))}>
+                <option value="all">All ranks</option>
+                <option value="base">Base</option>
+                <option value="evolved">Evolved</option>
+                <option value="deep">Top line</option>
+              </select>
+            </label>
+            <span className="chip-row wiki-sort" role="group" aria-label="Wiki sort">
+              <span>Sort</span>
+              <button type="button" className="chip" aria-pressed={shelfSort === "game"} onClick={() => setShelfSort("game")}>Game</button>
+              <button type="button" className="chip" aria-pressed={shelfSort === "az"} onClick={() => setShelfSort("az")}>A to Z</button>
+            </span>
           </div>
           <span className="count" aria-live="polite">{count}</span>
           <button ref={helpButton} type="button" className="chip" onClick={() => { setHelpTab(helpTabForView()); setHelpOpen(true); }}>Help</button>
@@ -294,7 +310,7 @@ function Page() {
         </div>
       </header>
       <main>
-        {view === "home" ? <HomeBanner logoAlt="BALL x PIT" flies={flies} doors={doors} /> : null}
+        {view === "home" ? <HomeBanner logoAlt="BALL x PIT" flies={flies} /> : null}
         {view === "lookup" ? <Lookup /> : null}
         {view === "run" ? <PitView /> : null}
         {view === "cast" ? <Roster /> : null}

@@ -1,75 +1,46 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
-import { catalog } from "./data";
-import type { Ingredient, Recipe } from "./data";
+import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
+import { byId, catalog, picture } from "./assets";
+import type { Recipe } from "./assets";
 import { useBookState } from "./bookState";
 import type { Loadout } from "./bookState";
-import { depthOf } from "./depth";
-import { isReady, mustEvolve, satisfied, slotCap } from "./core";
-import { picture } from "./picture";
 import {
+  allReadyRecipes,
   analyze,
   canFreeFuse,
+  depthOf,
   displayName,
   effectLine,
   furtherTargets,
   itemById,
   kindCount,
   loadoutLine,
+  madeFrom,
   oneAway,
   pairedHeld,
+  rankOf,
   reachLine,
+  satisfied,
   shortestMissing,
+  slotCap,
   stepPieces,
+  tokenIds,
   tokenLabel,
-  visiblePit,
-} from "./run";
-import type { Fusion } from "./run";
-
-function isStringPair(ingredients: Ingredient[]): ingredients is [string, string] {
-  return ingredients.length === 2 && typeof ingredients[0] === "string" && typeof ingredients[1] === "string";
-}
-
-export function readyNames(held: string[], recipes: Recipe[]): string[] {
-  const ballRecipes = recipes.filter((recipe) => recipe.kind === "ball");
-  const seen = new Set<string>();
-  const names: string[] = [];
-  for (const recipe of recipes) {
-    if (!isReady(recipe.ingredients, held)) continue;
-    if (recipe.kind === "ball" && isStringPair(recipe.ingredients)) {
-      const [a, b] = recipe.ingredients;
-      if (held.includes(a) && held.includes(b) && !mustEvolve(ballRecipes, a, b)) continue;
-    }
-    if (seen.has(recipe.result)) continue;
-    seen.add(recipe.result);
-    names.push(displayName(recipe.result));
-  }
-  return names;
-}
-
-function madeFrom(id: string): string {
-  return catalog.recipes
-    .filter((recipe) => recipe.result === id)
-    .slice(0, 2)
-    .map((recipe) => recipe.ingredients.map((token) => tokenLabel(token)).join(" + "))
-    .join(" or ");
-}
-
-function rankOf(value: string): "all" | "base" | "evolved" | "deep" {
-  if (value === "base" || value === "evolved" || value === "deep") return value;
-  return "all";
-}
+  visibleItems,
+} from "./engine";
+import type { Fusion } from "./engine";
+import { useSplitPane } from "./useSplitPane";
 
 function FuseHalf({ id, onPick }: { id: string; onPick: (id: string) => void }) {
-  const item = catalog.items.find((entry) => entry.id === id);
+  const item = byId.get(id);
   const src = picture(item?.image ?? "");
-  const from = madeFrom(id);
-  const steps = depthOf(id) >= 2 ? stepPieces(id) : [];
+  const from = madeFrom(catalog, id);
+  const steps = depthOf(catalog, id) >= 2 ? stepPieces(catalog, id) : [];
   return (
     <div className="plaque-piece have">
       <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
       <span className="plaque-copy">
-        <strong>{displayName(id)}</strong>
+        <strong>{displayName(catalog, id)}</strong>
         <span className="plaque-flag">In the fuse</span>
         <p>{effectLine(item?.description ?? "")}</p>
         {from ? <p>Made from {from}.</p> : null}
@@ -97,7 +68,7 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
   if (fuse) {
     return (
       <div>
-        <p>{displayName(fuse.a)} + {displayName(fuse.b)}</p>
+        <p>{displayName(catalog, fuse.a)} + {displayName(catalog, fuse.b)}</p>
         <p>Keeps both effects. A fused ball cannot fuse again. The open slot can take another ball, and that one can still evolve.</p>
         <p>In the fuse</p>
         <FuseHalf id={fuse.a} onPick={onPick} />
@@ -105,7 +76,7 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
       </div>
     );
   }
-  const item = catalog.items.find((entry) => entry.id === focus);
+  const item = byId.get(focus);
   if (!item) return (
     <div className="pit-plaque">
       <p className="plaque-wait">Click a picture to read it. Drop one ball on another and they become one slot.</p>
@@ -116,20 +87,20 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
     .filter((recipe) => recipe.result === item.id)
     .sort((a, b) => missing(a) - missing(b))
     .slice(0, 2);
-  const used = catalog.recipes.filter((recipe) => recipe.ingredients.some((token) => (typeof token === "string" ? token === item.id : token.any.includes(item.id)))).slice(0, 6);
+  const used = catalog.recipes.filter((recipe) => recipe.ingredients.some((token) => tokenIds(token).includes(item.id))).slice(0, 6);
   const art = picture(item.image);
   return (
     <div className="pit-plaque">
       <div className="plaque-head">
         {art ? <span className="pit-frame plaque-art"><img src={art} alt="" /></span> : null}
         <div className="plaque-copy">
-          <strong>{displayName(item.id)}</strong>
+          <strong>{displayName(catalog, item.id)}</strong>
           <p>{effectLine(item.description)}</p>
         </div>
       </div>
-      {depthOf(item.id) >= 2 ? (
+      {depthOf(catalog, item.id) >= 2 ? (
         <ol>
-          {stepPieces(item.id).map((piece, index) => (
+          {stepPieces(catalog, item.id).map((piece, index) => (
             <li key={`${item.id}-${index}`}>
               <button type="button" data-step={piece.id} onClick={() => onPick(piece.id)}>{piece.name}</button>
             </li>
@@ -140,14 +111,14 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
         <div key={recipe.id} className="plaque-pair">
           {recipe.ingredients.map((token, index) => {
             const pieceId = typeof token === "string" ? token : token.any[0] ?? "";
-            const piece = catalog.items.find((entry) => entry.id === pieceId);
+            const piece = byId.get(pieceId);
             const src = picture(piece?.image ?? "");
             const have = satisfied(token, held);
             return (
               <button key={`${recipe.id}-${index}`} type="button" className={`plaque-piece${have ? " have" : ""}`} data-step={pieceId} onClick={() => { if (pieceId) onPick(pieceId); }}>
                 <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
                 <span className="plaque-copy">
-                  <strong>{tokenLabel(token)}</strong>
+                  <strong>{tokenLabel(catalog, token)}</strong>
                   <span className="plaque-flag">{have ? "Have" : "Need"}</span>
                   <p>{effectLine(piece?.description ?? "")}</p>
                 </span>
@@ -156,7 +127,7 @@ function Plaque({ focus, held, fusions, onPick }: { focus: string | null; held: 
           })}
         </div>
       ))}
-      {recipes.length === 0 && used.length > 0 ? <p>Becomes {used.map((recipe) => displayName(recipe.result)).join(", ")}.</p> : null}
+      {recipes.length === 0 && used.length > 0 ? <p>Becomes {used.map((recipe) => displayName(catalog, recipe.result)).join(", ")}.</p> : null}
     </div>
   );
 }
@@ -170,8 +141,8 @@ export function PitView() {
     restoreParked, noteDrop, placeHeld, takeReady, hideRisen, query, filter,
   } = state;
   const [folded, setFolded] = useState({ pick: false, hand: false, make: false });
-  const [pickPx, setPickPx] = useState(320);
-  const [handPx, setHandPx] = useState(360);
+  const pickPane = useSplitPane({ initialPx: 320, narrowBreakpoint: "(max-width: 1100px)" });
+  const handPane = useSplitPane({ initialPx: 360, narrowBreakpoint: "(max-width: 1100px)" });
   const focusRef = useRef(runFocus);
   const dragged = useRef(false);
 
@@ -180,11 +151,11 @@ export function PitView() {
     dragged.current = false;
     return true;
   }
-  const listed = visiblePit(query, filter, rank, hideRisen, pitSort);
-  const readyRecipes = catalog.recipes.filter((recipe) => isReady(recipe.ingredients, held));
-  const away = oneAway(held).flatMap((group) => group.recipes);
-  const further = furtherTargets(held, fusions, loadout);
-  const paired = new Set(pairedHeld(held));
+  const listed = visibleItems(catalog, { query, filter, rank, hideRisen, sort: pitSort }, "pit");
+  const readyRecipes = allReadyRecipes(catalog, held);
+  const away = oneAway(catalog, held).flatMap((group) => group.recipes);
+  const further = furtherTargets(catalog, held, fusions, loadout);
+  const paired = new Set(pairedHeld(catalog, held));
 
   useEffect(() => {
     if (!dropAsk) return;
@@ -252,7 +223,7 @@ export function PitView() {
       const kindAttr = slot.getAttribute("data-slot-kind");
       if (kindAttr !== "ball" && kindAttr !== "passive") return;
       if (slotId === id) return;
-      const dragItem = itemById(id);
+      const dragItem = itemById(catalog, id);
       if (dragItem?.kind === kindAttr && takeReady(id, slotId)) return;
       if (slotId && dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
         askOrSwap(id, slotId);
@@ -278,7 +249,7 @@ export function PitView() {
     if (!cap) return null;
     const mine = held.filter((id) => catalog.items.find((item) => item.id === id)?.kind === kind);
     const slots = kind === "ball" ? fusions.map((fuse) => fuse.id) : [];
-    const count = kindCount(held, kind, fusions);
+    const count = kindCount(catalog, held, kind, fusions);
     return (
       <div key={kind}>
         <h3 className="slot-kicker">{title} {count}/{cap}</h3>
@@ -298,7 +269,7 @@ export function PitView() {
                     {picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === fuse.a)?.image ?? "")} alt="" /> : null}
                     {picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === fuse.b)?.image ?? "")} alt="" /> : null}
                   </span>
-                  <span className="slot-name">{displayName(fuse.a)} + {displayName(fuse.b)}</span>
+                  <span className="slot-name">{displayName(catalog, fuse.a)} + {displayName(catalog, fuse.b)}</span>
                 </button>
               ))
             : null}
@@ -317,12 +288,20 @@ export function PitView() {
               <span className="pit-frame">
                 {picture(catalog.items.find((item) => item.id === id)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === id)?.image ?? "")} alt="" /> : null}
               </span>
-              <span className="slot-name">{displayName(id)}</span>
+              <span className="slot-name">{displayName(catalog, id)}</span>
               {paired.has(id) ? <span className="paired-mark">Paired</span> : null}
             </button>
           ))}
           {Array.from({ length: Math.max(0, cap - mine.length - slots.length) }, (_, index) => (
-            <div key={`${kind}-empty-${index}`} className="empty-frame pit-frame" data-slot-id="" data-slot-kind={kind} onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }} />
+            <button
+              key={`${kind}-empty-${index}`}
+              type="button"
+              className="empty-frame pit-frame"
+              aria-label={`Empty ${kind} slot ${index + 1}`}
+              data-slot-id=""
+              data-slot-kind={kind}
+              onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }}
+            />
           ))}
         </div>
       </div>
@@ -337,7 +316,7 @@ export function PitView() {
       seen.add(recipe.result);
       return true;
     }).map((recipe) => {
-      const plan = analyze(recipe.result, held, fusions, loadout);
+      const plan = analyze(catalog, recipe.result, held, fusions, loadout);
       return (
         <button
           key={recipe.id}
@@ -348,21 +327,21 @@ export function PitView() {
           onMouseDown={(event) => beginDrag(event, recipe.result)}
         >
           <span className="pit-frame art">
-            {picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "") ? <img src={picture(catalog.items.find((item) => item.id === recipe.result)?.image ?? "")} alt="" /> : null}
+            {picture(byId.get(recipe.result)?.image ?? "") ? <img src={picture(byId.get(recipe.result)?.image ?? "")} alt="" /> : null}
           </span>
-          <span className="upgrade-name">{displayName(recipe.result)}</span>
+          <span className="upgrade-name">{displayName(catalog, recipe.result)}</span>
           <span className="pair-line">
             {recipe.ingredients.map((token, index) => {
-              const ids = typeof token === "string" ? [token] : token.any;
+              const ids = tokenIds(token);
               const pieceId = ids.find((id) => held.includes(id)) ?? ids[0] ?? "";
-              const src = picture(catalog.items.find((item) => item.id === pieceId)?.image ?? "");
+              const src = picture(byId.get(pieceId)?.image ?? "");
               const have = satisfied(token, held);
               return (
                 <Fragment key={`${recipe.id}-${index}`}>
                   {index > 0 ? <span className="plus">+</span> : null}
                   <span className={have ? "need have" : "need miss"}>
                     <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
-                    <span className="pit-name">{tokenLabel(token)}</span>
+                    <span className="pit-name">{tokenLabel(catalog, token)}</span>
                     <span className="pit-name">{have ? "Have" : "Need"}</span>
                   </span>
                 </Fragment>
@@ -376,13 +355,13 @@ export function PitView() {
   }
 
   function fuseList() {
-    const balls = held.map((id) => itemById(id)).filter((item) => item !== undefined && item.kind === "ball");
+    const balls = held.map((id) => itemById(catalog, id)).filter((item) => item !== undefined && item.kind === "ball");
     const pairs: { a: string; b: string }[] = [];
     for (let i = 0; i < balls.length; i += 1) {
       for (let j = i + 1; j < balls.length; j += 1) {
         const left = balls[i];
         const right = balls[j];
-        if (!left || !right || !canFreeFuse(left.id, right.id)) continue;
+        if (!left || !right || !canFreeFuse(catalog, left.id, right.id)) continue;
         pairs.push({ a: left.id, b: right.id });
       }
     }
@@ -393,8 +372,8 @@ export function PitView() {
         <p>Drop one ball on the other in the slots. They become one, and a slot opens.</p>
         <div className="upgrade-grid">
           {pairs.map((pair) => {
-            const left = itemById(pair.a);
-            const right = itemById(pair.b);
+            const left = itemById(catalog, pair.a);
+            const right = itemById(catalog, pair.b);
             const leftSrc = left ? picture(left.image) : "";
             const rightSrc = right ? picture(right.image) : "";
             return (
@@ -404,7 +383,7 @@ export function PitView() {
                   <span className="plus">+</span>
                   <span className="pit-frame">{rightSrc ? <img src={rightSrc} alt="" /> : null}</span>
                 </span>
-                <span className="upgrade-name">{displayName(pair.a)} + {displayName(pair.b)}</span>
+                <span className="upgrade-name">{displayName(catalog, pair.a)} + {displayName(catalog, pair.b)}</span>
                 <span className="reach">Opens a slot</span>
               </button>
             );
@@ -445,22 +424,22 @@ export function PitView() {
             <p>More than one fusion. Click one. The steps open in the blue box.</p>
             <div className="upgrade-grid">
             {deepHere.map((entry) => {
-              const missing = [...new Set(shortestMissing(entry.item.id, held))];
+              const missing = [...new Set(shortestMissing(catalog, entry.item.id, held))];
               const count = !entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`;
               return (
                 <button key={entry.item.id} type="button" className={`upgrade further${runFocus === entry.item.id ? " on" : ""}`} onClick={() => setRunFocus(runFocus === entry.item.id ? null : entry.item.id)}>
                   <span className="pit-frame art">
                     {picture(entry.item.image) ? <img src={picture(entry.item.image)} alt="" /> : null}
                   </span>
-                  <span className="upgrade-name">{displayName(entry.item.id)}</span>
+                  <span className="upgrade-name">{displayName(catalog, entry.item.id)}</span>
                   <span className="reach">{count}</span>
                   <span className="pair-line">
                     {missing.map((id) => {
-                      const src = picture(catalog.items.find((item) => item.id === id)?.image ?? "");
+                      const src = picture(byId.get(id)?.image ?? "");
                       return (
                         <span key={id} className="need miss">
                           <span className="pit-frame">{src ? <img src={src} alt="" /> : null}</span>
-                          <span className="pit-name">{displayName(id)}</span>
+                          <span className="pit-name">{displayName(catalog, id)}</span>
                         </span>
                       );
                     })}
@@ -490,46 +469,9 @@ export function PitView() {
     );
   }
 
-  function dragPit(event: ReactPointerEvent<HTMLDivElement>, startPx: number, setPx: (value: number) => void) {
-    if (!(event.currentTarget instanceof HTMLDivElement)) return;
-    const narrow = window.matchMedia("(max-width: 1100px)").matches;
-    const start = narrow ? event.clientY : event.clientX;
-    const handle = event.currentTarget;
-    const pane = handle.parentElement;
-    if (!pane) return;
-    const stage = pane;
-    try {
-      handle.setPointerCapture(event.pointerId);
-    } catch {
-      /* A synthetic pointer has no capture. */
-    }
-    function move(ev: PointerEvent) {
-      const delta = (narrow ? ev.clientY : ev.clientX) - start;
-      const room = (narrow ? stage.clientHeight : stage.clientWidth) - 12 - 200;
-      setPx(Math.max(140, Math.min(room, startPx + delta)));
-    }
-    function up() {
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", up);
-    }
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", up);
-  }
-
-  function nudgePit(event: ReactKeyboardEvent<HTMLDivElement>, setPx: (update: (value: number) => number) => void) {
-    const narrow = window.matchMedia("(max-width: 1100px)").matches;
-    const delta = narrow
-      ? event.key === "ArrowUp" ? -16 : event.key === "ArrowDown" ? 16 : 0
-      : event.key === "ArrowLeft" ? -16 : event.key === "ArrowRight" ? 16 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    event.stopPropagation();
-    setPx((value) => Math.max(140, value + delta));
-  }
-
   return (
     <div className="pit-columns font-['Atkinson']">
-      <section className={folded.pick ? "pit-pane is-folded" : "pit-pane"} style={folded.pick ? undefined : { flex: `0 0 ${pickPx}px` }}>
+      <section className={folded.pick ? "pit-pane is-folded" : "pit-pane"} style={folded.pick ? undefined : { flex: `0 0 ${pickPane.sizePx}px` }}>
         <div className="pit-head">
           <h2 className="pit-title pick-title">Mark What You Have</h2>
           {fold("pick")}
@@ -564,7 +506,7 @@ export function PitView() {
                     if (ateDrag()) return;
                     focusRef.current = item.id;
                     setRunFocus(item.id);
-                    if (depthOf(item.id) >= 2 && !event.shiftKey) return;
+                    if (depthOf(catalog, item.id) >= 2 && !event.shiftKey) return;
                     toggleHeld(item.id);
                   }}
                   onPointerDown={(event) => beginDrag(event, item.id)}
@@ -574,7 +516,7 @@ export function PitView() {
                     {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
                     {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
                   </span>
-                  <span className="pit-name">{displayName(item.id)}</span>
+                  <span className="pit-name">{displayName(catalog, item.id)}</span>
                   {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
                 </button>
               ))}
@@ -591,7 +533,7 @@ export function PitView() {
                     if (ateDrag()) return;
                     focusRef.current = item.id;
                     setRunFocus(item.id);
-                    if (depthOf(item.id) >= 2 && !event.shiftKey) return;
+                    if (depthOf(catalog, item.id) >= 2 && !event.shiftKey) return;
                     toggleHeld(item.id);
                   }}
                   onPointerDown={(event) => beginDrag(event, item.id)}
@@ -601,7 +543,7 @@ export function PitView() {
                     {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
                     {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
                   </span>
-                  <span className="pit-name">{displayName(item.id)}</span>
+                  <span className="pit-name">{displayName(catalog, item.id)}</span>
                   {paired.has(item.id) ? <span className="paired-mark">Paired</span> : null}
                 </button>
               ))}
@@ -610,8 +552,8 @@ export function PitView() {
           </div>
         )}
       </section>
-      <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize mark and slots" tabIndex={0} onPointerDown={(event) => dragPit(event, pickPx, setPickPx)} onKeyDown={(event) => nudgePit(event, setPickPx)} />
-      <section className={folded.hand ? "pit-pane is-folded" : "pit-pane"} style={folded.hand ? undefined : { flex: `0 0 ${handPx}px` }}>
+      <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize mark and slots" tabIndex={0} onPointerDown={pickPane.onPointerDown} onKeyDown={pickPane.onKeyDown} />
+      <section className={folded.hand ? "pit-pane is-folded" : "pit-pane"} style={folded.hand ? undefined : { flex: `0 0 ${handPane.sizePx}px` }}>
         <div className="pit-head">
           <h2 className="pit-title hand-title">In the Pit</h2>
           {fold("hand")}
@@ -639,7 +581,7 @@ export function PitView() {
                   return (
                     <button key={id} type="button" onClick={() => restoreParked(id)}>
                       {src ? <img src={src} alt="" /> : null}
-                      {displayName(id)}
+                      {displayName(catalog, id)}
                     </button>
                   );
                 })}
@@ -648,8 +590,8 @@ export function PitView() {
             {slotNote ? <p className="slot-note">{slotNote}</p> : null}
             <Plaque focus={runFocus} held={held} fusions={fusions} onPick={setRunFocus} />
             <div>
-              {held.map((id) => (
-                <button key={id} type="button" aria-pressed={fuseFrom === id} onClick={() => pickFuse(id)}>Fuse {displayName(id)}</button>
+              {held.filter((id) => byId.get(id)?.kind === "ball" && !fusedIds.includes(id)).map((id) => (
+                <button key={id} type="button" aria-pressed={fuseFrom === id} onClick={() => pickFuse(id)}>Fuse {displayName(catalog, id)}</button>
               ))}
               {fusions.map((fuse) => (
                 <button key={`split-${fuse.id}`} type="button" onClick={() => splitFusion(fuse.id)}>Split</button>
@@ -658,7 +600,7 @@ export function PitView() {
           </div>
         )}
       </section>
-      <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize slots and makes" tabIndex={0} onPointerDown={(event) => dragPit(event, handPx, setHandPx)} onKeyDown={(event) => nudgePit(event, setHandPx)} />
+      <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize slots and makes" tabIndex={0} onPointerDown={handPane.onPointerDown} onKeyDown={handPane.onKeyDown} />
       <section className={folded.make ? "pit-pane is-folded" : "pit-pane"}>
         <div className="pit-head make-head">
           <h2 className="pit-title make-title">You Can Make</h2>
@@ -704,7 +646,7 @@ export function PitView() {
         >
           <div className="drop-ask-sheet">
             <h2 id="fuse-title">Confirm</h2>
-            <p>{displayName(dropAsk.first)} on {displayName(dropAsk.second)}. Fuse them, or just swap?</p>
+            <p>{displayName(catalog, dropAsk.first)} on {displayName(catalog, dropAsk.second)}. Fuse them, or just swap?</p>
             <div className="drop-ask-actions">
               <button type="button" data-ask="fuse" onClick={() => fusePair(dropAsk.first, dropAsk.second)}>Fuse</button>
               <button type="button" data-ask="swap" onClick={() => swapPair(dropAsk.first, dropAsk.second)}>Swap</button>
