@@ -1,41 +1,54 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { catalog, characters } from "./data";
-import { mustEvolve, slotCap } from "./core";
-import { canFreeFuse, eatReady, fusionFrom, kindCount, refit } from "./run";
-import type { Fusion } from "./run";
-import "../../src/store.ts";
+import type { ReactNode, RefObject } from "react";
+import type { Update } from "@tauri-apps/plugin-updater";
+import pkg from "../package.json";
+import { catalog, characters } from "./assets";
+import {
+  chooseLoadout as engineChooseLoadout,
+  clearRun as engineClearRun,
+  fuseOrEvolve,
+  mustEvolve,
+  noteDrop as engineNoteDrop,
+  placeHeld as enginePlaceHeld,
+  redactUpdateError,
+  restoreParked as engineRestoreParked,
+  splitFusion as engineSplitFusion,
+  swapPair as engineSwapPair,
+  takeReady as engineTakeReady,
+  toggleHeld as engineToggleHeld,
+} from "./engine";
+import type { Fusion, Loadout, Rank, RunState, ShelfSort, ShowFilter } from "./engine";
+import { loadPersistedState, savePersistedState } from "./storage";
+import type { BookView, MakeKind, MakeView, TextSizeName } from "./storage";
 
-declare global {
-  var PitStore: {
-    readJSON: (storage: { getItem: (key: string) => string | null }, key: string, fallback: unknown) => unknown;
-    idList: (storage: { getItem: (key: string) => string | null }, key: string) => string[];
-    rows: (storage: { getItem: (key: string) => string | null }, key: string) => unknown[];
-  };
-}
-
-export type ShelfSort = "game" | "az";
-export type BookView = "home" | "lookup" | "run" | "cast" | "settings";
-export type Loadout = "standard" | "ballbearer" | "hoary";
-export type Rank = "all" | "base" | "evolved" | "deep";
-export type ShowFilter = "all" | "balls" | "passives";
-export type TextSizeName = "compact" | "game" | "large";
+export type { BookView, Loadout, MakeKind, MakeView, Rank, ShelfSort, ShowFilter, TextSizeName };
 export type HelpTab = "home" | "pit" | "run" | "roster" | "keys";
-export type MakeView = "split" | "one";
-export type MakeKind = "ball" | "passive";
-
 type DropAsk = { first: string; second: string };
+
+export type UpdateState =
+  | { kind: "idle" }
+  | { kind: "unsupported"; message: string }
+  | { kind: "checking" }
+  | { kind: "up-to-date" }
+  | { kind: "available"; version: string }
+  | { kind: "installing"; version: string }
+  | { kind: "error"; message: string };
 
 type BookState = {
   shelfSort: ShelfSort;
   setShelfSort: (sort: ShelfSort) => void;
+  appVersion: string;
   version: string;
   view: BookView;
   setView: (view: BookView) => void;
+  updateState: UpdateState;
   updateStatus: string;
   updateBusy: boolean;
   updateEndpoint: string;
   checkForUpdate: () => void;
+  installUpdate: () => void;
+  searchInputRef: RefObject<HTMLInputElement | null>;
+  homeSearchRef: RefObject<HTMLInputElement | null>;
   selectedId: string | null;
   setSelectedId: (id: string | null) => void;
   held: string[];
@@ -89,112 +102,82 @@ type BookState = {
 
 const BookStateContext = createContext<BookState | null>(null);
 
-function shelfOf(value: string | null): ShelfSort {
-  return value === "az" ? "az" : "game";
-}
-
-function filterOf(value: string | null): ShowFilter {
-  if (value === "all" || value === "passives") return value;
-  return "balls";
-}
-
-function rankOf(value: string | null): Rank {
-  if (value === "base" || value === "evolved" || value === "deep") return value;
-  return "all";
-}
-
-function loadoutOf(value: string | null): Loadout {
-  if (value === "ballbearer" || value === "hoary") return value;
-  return "standard";
-}
-
-function textOf(value: string | null): TextSizeName {
-  if (value === "compact" || value === "large") return value;
-  return "game";
-}
-
-function viewOf(value: string | null): BookView {
-  if (value === "lookup" || value === "run" || value === "cast" || value === "settings") return value;
-  return "home";
-}
-
-function makeViewOf(value: string | null): MakeView {
-  return value === "one" ? "one" : "split";
-}
-
-function makeKindOf(value: string | null): MakeKind {
-  return value === "passive" ? "passive" : "ball";
-}
-
 export const updateEndpoint = "https://github.com/SenjuSama2012/pitbook/releases/latest/download/latest.json";
 
-function updateFailure(error: unknown): string {
-  if (typeof error === "string" && error.trim()) return error.trim();
-  if (error instanceof Error && error.message.trim()) return error.message.trim();
-  return "The update check failed.";
-}
-
-function characterId(value: string | null): string | null {
-  if (value && characters.some((character) => character.id === value)) return value;
-  return null;
+function statusTextFor(state: UpdateState): string {
+  switch (state.kind) {
+    case "idle":
+      return "Ready to check for an update.";
+    case "unsupported":
+      return state.message;
+    case "checking":
+      return "Checking for an update...";
+    case "up-to-date":
+      return "Pit X Book is up to date.";
+    case "available":
+      return `Update v${state.version} is ready to install.`;
+    case "installing":
+      return `Downloading and installing v${state.version}...`;
+    case "error":
+      return state.message;
+  }
 }
 
 export function BookStateProvider({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
-  const [shelfSort, setShelfSort] = useState<ShelfSort>("game");
-  const [view, setView] = useState<BookView>("home");
-  const [updateStatus, setUpdateStatus] = useState("Ready to check for an update.");
-  const [updateBusy, setUpdateBusy] = useState(false);
+  const initial = useRef(loadPersistedState(localStorage, catalog, characters));
+  const [appVersion, setAppVersion] = useState(pkg.version);
+  const [shelfSort, setShelfSort] = useState<ShelfSort>(initial.current.shelfSort);
+  const [view, setView] = useState<BookView>(initial.current.view);
+  const [updateState, setUpdateState] = useState<UpdateState>({ kind: "idle" });
   const updateLock = useRef(false);
+  const pendingUpdate = useRef<Update | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const homeSearchRef = useRef<HTMLInputElement | null>(null);
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [held, setHeld] = useState<string[]>([]);
-  const [loadout, setLoadout] = useState<Loadout>("standard");
-  const [primaryId, setPrimaryId] = useState<string | null>(null);
-  const [secondId, setSecondId] = useState<string | null>(null);
+  const [runState, setRunState] = useState<RunState>({
+    held: initial.current.held,
+    fusions: initial.current.fusions,
+    fusedIds: [],
+    parked: initial.current.parked,
+    loadout: initial.current.loadout,
+    runFocus: null,
+  });
+  const [primaryId, setPrimaryId] = useState<string | null>(initial.current.primaryId);
+  const [secondId, setSecondId] = useState<string | null>(initial.current.secondId);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<ShowFilter>("balls");
-  const [rank, setRank] = useState<Rank>("all");
-  const [hideRisen, setHideRisen] = useState(false);
-  const [textSize, setTextSize] = useState<TextSizeName>("game");
+  const [filter, setFilter] = useState<ShowFilter>(initial.current.filter);
+  const [rank, setRank] = useState<Rank>(initial.current.rank);
+  const [hideRisen, setHideRisen] = useState(initial.current.hideRisen);
+  const [textSize, setTextSize] = useState<TextSizeName>(initial.current.textSize);
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTab, setHelpTab] = useState<HelpTab>("home");
-  const [pitSort, setPitSort] = useState<ShelfSort>("game");
-  const [makeView, setMakeView] = useState<MakeView>("split");
-  const [makeKind, setMakeKind] = useState<MakeKind>("ball");
+  const [pitSort, setPitSort] = useState<ShelfSort>(initial.current.pitSort);
+  const [makeView, setMakeView] = useState<MakeView>(initial.current.makeView);
+  const [makeKind, setMakeKind] = useState<MakeKind>(initial.current.makeKind);
   const [fuseFrom, setFuseFrom] = useState<string | null>(null);
   const [dropAsk, setDropAsk] = useState<DropAsk | null>(null);
-  const [fusedIds, setFusedIds] = useState<string[]>([]);
-  const [fusions, setFusions] = useState<Fusion[]>([]);
-  const [parked, setParked] = useState<string[]>([]);
   const [slotNote, setSlotNote] = useState("");
-  const [runFocus, setRunFocus] = useState<string | null>(null);
 
   useEffect(() => {
-    const store = globalThis.PitStore;
-    const savedHeld = store.idList(localStorage, "pitbook-held").filter((id) => catalog.items.some((item) => item.id === id));
-    const savedFusions = store.rows(localStorage, "pitbook-fusions").flatMap((row) => {
-      const fuse = fusionFrom(row);
-      return fuse ? [fuse] : [];
-    });
-    const withoutFused = savedHeld.filter((id) => !savedFusions.some((fuse) => fuse.a === id || fuse.b === id));
-    setFusions(savedFusions);
-    setHeld(withoutFused);
-    setParked(
-      store.idList(localStorage, "pitbook-parked").filter((id) => catalog.items.some((item) => item.id === id) && !withoutFused.includes(id)),
-    );
-    setView(viewOf(localStorage.getItem("pitbook-view")));
-    setMakeView(makeViewOf(localStorage.getItem("pitbook-make-view")));
-    setMakeKind(makeKindOf(localStorage.getItem("pitbook-make-kind")));
-    setShelfSort(shelfOf(localStorage.getItem("pitbook-shelf-sort")));
-    setFilter(filterOf(localStorage.getItem("pitbook-filter")));
-    setHideRisen(localStorage.getItem("pitbook-hide-risen") === "1");
-    setRank(rankOf(localStorage.getItem("pitbook-rank")));
-    setPitSort(shelfOf(localStorage.getItem("pitbook-sort")));
-    setLoadout(loadoutOf(localStorage.getItem("pitbook-loadout")));
-    setTextSize(textOf(localStorage.getItem("pitbook-text")));
-    setPrimaryId(characterId(localStorage.getItem("pitbook-cast")));
-    setSecondId(characterId(localStorage.getItem("pitbook-partner")));
-    setReady(true);
+    let active = true;
+    void (async () => {
+      try {
+        const { isTauri } = await import("@tauri-apps/api/core");
+        if (!isTauri()) return;
+        const { getVersion } = await import("@tauri-apps/api/app");
+        const ver = await getVersion();
+        if (active && ver) setAppVersion(ver);
+      } catch {
+        /* Fallback to package.json version outside Tauri or if unavailable. */
+      }
+    })();
+    return () => {
+      active = false;
+      const stale = pendingUpdate.current;
+      pendingUpdate.current = null;
+      if (stale) void stale.close().catch(() => {});
+    };
   }, []);
 
   useEffect(() => {
@@ -216,28 +199,29 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   }, [textSize]);
 
   useEffect(() => {
-    if (!ready) return;
-    localStorage.setItem("pitbook-held", JSON.stringify(held));
-    localStorage.setItem("pitbook-shelf-sort", shelfSort);
-    localStorage.setItem("pitbook-filter", filter);
-    localStorage.setItem("pitbook-hide-risen", hideRisen ? "1" : "0");
-    localStorage.setItem("pitbook-rank", rank);
-    localStorage.setItem("pitbook-sort", pitSort);
-    localStorage.setItem("pitbook-loadout", loadout);
-    localStorage.setItem("pitbook-text", textSize);
-    localStorage.setItem("pitbook-cast", primaryId ?? "");
-    localStorage.setItem("pitbook-partner", secondId ?? "");
-    localStorage.setItem("pitbook-fusions", JSON.stringify(fusions));
-    localStorage.setItem("pitbook-parked", JSON.stringify(parked));
-    localStorage.setItem("pitbook-view", view);
-    localStorage.setItem("pitbook-make-view", makeView);
-    localStorage.setItem("pitbook-make-kind", makeKind);
-  }, [ready, held, shelfSort, filter, hideRisen, rank, pitSort, loadout, textSize, primaryId, secondId, fusions, parked, view, makeView, makeKind]);
+    savePersistedState(localStorage, {
+      held: runState.held,
+      fusions: runState.fusions,
+      parked: runState.parked,
+      view,
+      makeView,
+      makeKind,
+      shelfSort,
+      filter,
+      hideRisen,
+      rank,
+      pitSort,
+      loadout: runState.loadout,
+      textSize,
+      primaryId,
+      secondId,
+    });
+  }, [runState.held, runState.fusions, runState.parked, runState.loadout, shelfSort, filter, hideRisen, rank, pitSort, textSize, primaryId, secondId, view, makeView, makeKind]);
 
   function checkForUpdate() {
     if (updateLock.current) return;
     updateLock.current = true;
-    setUpdateBusy(true);
+    setUpdateState({ kind: "checking" });
     void runUpdateCheck();
   }
 
@@ -245,78 +229,72 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     try {
       const { isTauri } = await import("@tauri-apps/api/core");
       if (!isTauri()) {
-        setUpdateStatus("Update runs in the installed app.");
+        setUpdateState({ kind: "unsupported", message: "Updates run in the installed desktop app." });
         return;
       }
-      setUpdateStatus("Checking for an update.");
+      const prev = pendingUpdate.current;
+      pendingUpdate.current = null;
+      if (prev) await prev.close().catch(() => {});
+
       const { check } = await import("@tauri-apps/plugin-updater");
       const found = await check();
       if (!found) {
-        setUpdateStatus("This book is current.");
+        setUpdateState({ kind: "up-to-date" });
         return;
       }
-      setUpdateStatus(`Downloading ${found.version}.`);
-      await found.downloadAndInstall();
-      setUpdateStatus("Update installed. Restarting.");
+      pendingUpdate.current = found;
+      setUpdateState({ kind: "available", version: found.version });
+    } catch (error) {
+      setUpdateState({ kind: "error", message: redactUpdateError(error) });
+    } finally {
+      updateLock.current = false;
+    }
+  }
+
+  function installUpdate() {
+    if (updateLock.current) return;
+    const target = pendingUpdate.current;
+    if (!target) return;
+    updateLock.current = true;
+    setUpdateState({ kind: "installing", version: target.version });
+    void runUpdateInstall(target);
+  }
+
+  async function runUpdateInstall(target: Update) {
+    try {
+      await target.downloadAndInstall();
+      pendingUpdate.current = null;
       const { relaunch } = await import("@tauri-apps/plugin-process");
       await relaunch();
     } catch (error) {
-      setUpdateStatus(updateFailure(error));
+      setUpdateState({ kind: "error", message: redactUpdateError(error) });
     } finally {
       updateLock.current = false;
-      setUpdateBusy(false);
     }
+  }
+
+  function applyResult(res: { state: RunState; slotNote: string | null }) {
+    setRunState(res.state);
+    if (res.slotNote !== null) setSlotNote(res.slotNote);
   }
 
   function chooseLoadout(next: Loadout) {
-    const fitted = refit(held, parked, fusions, next);
-    setLoadout(next);
-    setHeld(fitted.held);
-    setParked(fitted.parked);
-    setFusions(fitted.fusions);
-    setSlotNote("");
+    applyResult(engineChooseLoadout(catalog, runState, next));
   }
 
   function toggleHeld(id: string) {
-    const item = catalog.items.find((entry) => entry.id === id);
-    if (!item) return;
-    if (held.includes(id)) {
-      setHeld(held.filter((entry) => entry !== id));
-      setSlotNote("");
-      return;
-    }
-    const count = kindCount(held, item.kind, fusions);
-    const cap = slotCap(loadout, item.kind);
-    if (count >= cap) {
-      setSlotNote(
-        cap === 0
-          ? item.kind === "ball"
-            ? "This character has no ball slots."
-            : "This character has no passive slots."
-          : item.kind === "ball"
-            ? "Ball slots are full."
-            : "Passive slots are full.",
-      );
-      return;
-    }
-    setHeld([...held, id]);
-    setSlotNote("");
+    applyResult(engineToggleHeld(catalog, runState, id));
   }
 
   function clearHeld() {
-    setHeld([]);
-    setFusedIds([]);
-    setFusions([]);
-    setParked([]);
+    applyResult(engineClearRun(runState));
     setFuseFrom(null);
     setDropAsk(null);
-    setSlotNote("");
-    setRunFocus(null);
   }
 
   function askOrSwap(first: string, second: string) {
     const ballRecipes = catalog.recipes.filter((recipe) => recipe.kind === "ball");
-    if (held.includes(first) && held.includes(second) && mustEvolve(ballRecipes, first, second)) {
+    if (runState.held.includes(first) && runState.held.includes(second) && mustEvolve(ballRecipes, first, second)) {
       swapPair(first, second);
       return;
     }
@@ -325,168 +303,73 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   }
 
   function swapPair(first: string, second: string) {
-    setHeld((current) => {
-      const i = current.indexOf(first);
-      const j = current.indexOf(second);
-      if (i < 0 || j < 0) return current;
-      const next = [...current];
-      next[i] = second;
-      next[j] = first;
-      return next;
-    });
+    applyResult(engineSwapPair(runState, first, second));
     setDropAsk(null);
     setFuseFrom(null);
   }
 
   function fusePair(first: string, second: string) {
-    const ballRecipes = catalog.recipes.filter((recipe) => recipe.kind === "ball");
-    const match = ballRecipes.find((recipe) => {
-      if (recipe.ingredients.length !== 2) return false;
-      const left = recipe.ingredients[0];
-      const right = recipe.ingredients[1];
-      if (typeof left !== "string" || typeof right !== "string") return false;
-      return (left === first && right === second) || (left === second && right === first);
-    });
-    if (!match || !mustEvolve(ballRecipes, first, second)) {
-      if (canFreeFuse(first, second) && held.includes(first) && held.includes(second)) {
-        const id = `fuse:${first}+${second}`;
-        setFusions((current) => (current.some((fuse) => fuse.id === id) ? current : [...current, { id, a: first, b: second }]));
-        setHeld((current) => current.filter((item) => item !== first && item !== second));
-        setSlotNote("Fused. One ball slot opened.");
-      } else if (mustEvolve(ballRecipes, first, second)) {
-        setSlotNote("Those two have an evolution. Take that, not a fusion.");
-      }
-      setFuseFrom(null);
-      setDropAsk(null);
-      return;
-    }
-    setHeld((current) => {
-      const next = current.filter((id) => id !== first && id !== second);
-      if (!next.includes(match.result)) next.push(match.result);
-      return next;
-    });
-    setFusedIds((current) => (current.includes(match.result) ? current : [...current, match.result]));
+    applyResult(fuseOrEvolve(catalog, runState, first, second));
     setFuseFrom(null);
     setDropAsk(null);
   }
 
   function splitFusion(id: string) {
-    const fuse = fusions.find((entry) => entry.id === id);
-    if (!fuse) return;
-    const rest = fusions.filter((entry) => entry.id !== id);
-    const nextHeld = [...held];
-    const nextParked = [...parked];
-    for (const part of [fuse.a, fuse.b]) {
-      if (kindCount(nextHeld, "ball", rest) < slotCap(loadout, "ball")) nextHeld.push(part);
-      else if (!nextParked.includes(part)) nextParked.push(part);
-    }
-    setFusions(rest);
-    setHeld(nextHeld);
-    setParked(nextParked);
-    setSlotNote("Split. Both balls are back, if a slot was open.");
-    if (runFocus === id) setRunFocus(fuse.a);
+    applyResult(engineSplitFusion(catalog, runState, id));
   }
 
   function restoreParked(id: string) {
-    const item = catalog.items.find((entry) => entry.id === id);
-    if (!item || !parked.includes(id)) return;
-    if (kindCount(held, item.kind, fusions) >= slotCap(loadout, item.kind)) {
-      setRunFocus(id);
-      setSlotNote("No room for that on this character.");
-      return;
-    }
-    setParked(parked.filter((entry) => entry !== id));
-    setHeld([...held, id]);
-    setSlotNote("");
-  }
-
-  function placeHeld(dragId: string, targetKind: "ball" | "passive", targetId: string) {
-    if (dragId.startsWith("fuse:") || targetId.startsWith("fuse:")) {
-      noteDrop(dragId, targetKind, targetId);
-      return;
-    }
-    const item = catalog.items.find((entry) => entry.id === dragId);
-    if (!item) return;
-    if (item.kind !== targetKind) {
-      setSlotNote("Balls go in the ball row. Passives go in the passive row.");
-      return;
-    }
-    const order = [...held];
-    const from = order.indexOf(dragId);
-    const to = targetId ? order.indexOf(targetId) : -1;
-    if (from >= 0 && to >= 0) {
-      const left = order[from];
-      const right = order[to];
-      if (left === undefined || right === undefined) return;
-      order[from] = right;
-      order[to] = left;
-    } else if (to >= 0) {
-      order[to] = dragId;
-    } else if (from < 0) {
-      const cap = slotCap(loadout, item.kind);
-      if (kindCount(held, item.kind, fusions) >= cap) {
-        setSlotNote(cap === 0
-          ? (item.kind === "ball" ? "This character has no ball slots." : "This character has no passive slots.")
-          : (item.kind === "ball" ? "Ball slots are full." : "Passive slots are full."));
-        return;
-      }
-      order.push(dragId);
-    } else {
-      return;
-    }
-    setHeld(order);
-    setSlotNote("");
-    setRunFocus(dragId);
+    applyResult(engineRestoreParked(catalog, runState, id));
   }
 
   function noteDrop(dragId: string, targetKind: "ball" | "passive", targetId: string) {
-    if (dragId.startsWith("fuse:") && targetKind !== "ball") {
-      setSlotNote("Fusions go in a ball slot.");
-      return;
-    }
-    if (dragId.startsWith("fuse:") && targetId && targetId !== dragId) {
-      setSlotNote("A fused ball cannot fuse again.");
-      return;
-    }
-    if (targetId.startsWith("fuse:")) {
-      setSlotNote("That slot is a fusion. Double-click it to split it.");
-      return;
-    }
-    const item = catalog.items.find((entry) => entry.id === dragId);
-    if (item && item.kind !== targetKind) {
-      setSlotNote("Balls go in the ball row. Passives go in the passive row.");
-    }
+    const note = engineNoteDrop(catalog, dragId, targetKind, targetId);
+    if (note) setSlotNote(note);
   }
 
-  function takeReady(resultId: string, anchorId: string) {
-    const next = eatReady(resultId, anchorId, held);
-    if (!next) return false;
-    setHeld(next);
-    setFusedIds((current) => (current.includes(resultId) ? current : [...current, resultId]));
-    setSlotNote("");
+  function placeHeld(dragId: string, targetKind: "ball" | "passive", targetId: string) {
+    applyResult(enginePlaceHeld(catalog, runState, dragId, targetKind, targetId));
+  }
+
+  function takeReady(resultId: string, anchorId: string): boolean {
+    const res = engineTakeReady(catalog, runState, resultId, anchorId);
+    if (!res.applied) return false;
+    applyResult(res);
     setFuseFrom(null);
     setDropAsk(null);
     return true;
   }
+
+  function setRunFocus(id: string | null) {
+    setRunState((current) => ({ ...current, runFocus: id }));
+  }
+
+  const updateBusy = updateState.kind === "checking" || updateState.kind === "installing";
+  const updateStatus = statusTextFor(updateState);
 
   return (
     <BookStateContext.Provider
       value={{
         shelfSort,
         setShelfSort,
-        version: "Pit X Book 1.7",
+        appVersion,
+        version: `Pit X Book v${appVersion}`,
         view,
         setView,
+        updateState,
         updateStatus,
         updateBusy,
         updateEndpoint,
         checkForUpdate,
+        installUpdate,
+        searchInputRef,
+        homeSearchRef,
         selectedId,
         setSelectedId,
-        held,
+        held: runState.held,
         toggleHeld,
         clearHeld,
-        loadout,
+        loadout: runState.loadout,
         setLoadout: chooseLoadout,
         primaryId,
         secondId,
@@ -517,13 +400,13 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         dropAsk,
         setDropAsk,
         askOrSwap,
-        fusedIds,
+        fusedIds: runState.fusedIds,
         swapPair,
         fusePair,
-        fusions,
-        parked,
+        fusions: runState.fusions,
+        parked: runState.parked,
         slotNote,
-        runFocus,
+        runFocus: runState.runFocus,
         setRunFocus,
         splitFusion,
         restoreParked,

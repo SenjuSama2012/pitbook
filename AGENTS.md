@@ -14,3 +14,13 @@
 - **AI co-author attribution (non-negotiable):** Every git commit written or assisted by an AI agent **must** include an accurate `Co-Authored-By:` trailer identifying the model/harness (e.g., `Co-Authored-By: Grok <noreply@x.ai>`, `Co-Authored-By: Gemini <noreply@google.com>`, `Co-Authored-By: Claude <noreply@anthropic.com>`) after a blank line at the end of the commit message so Forgejo and GitHub credit AI contributors accurately.
 - **First-time repo setup:** If `docs/agents/issue-tracker.md` or `docs/agents/domain.md` is missing, run `skills/setup-matt-pocock-skills/SKILL.md` (Forgejo and GitHub templates included).
 <!-- grill-with-senju:end -->
+
+## Agent skills
+
+### Issue tracker
+
+Issues, specs, and pull requests live on self-hosted Forgejo (`forgejo` remote). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.

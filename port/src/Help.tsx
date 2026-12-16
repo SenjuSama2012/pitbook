@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useBookState } from "./bookState";
 import type { HelpTab } from "./bookState";
-import { droppedIds } from "./run";
+import { catalog } from "./assets";
+import { droppedIds } from "./engine";
 
 const tabs: { id: HelpTab; label: string }[] = [
   { id: "home", label: "Home" },
@@ -27,7 +28,7 @@ export function HelpDialog() {
 
   if (!helpOpen) return null;
 
-  const dropped = droppedIds();
+  const dropped = droppedIds(catalog);
   return (
     <div className="help-layer" onClick={(event) => { if (event.target === event.currentTarget) setHelpOpen(false); }}>
       <div className="help-sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">

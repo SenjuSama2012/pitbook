@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
-import { characters, guides } from "./data";
+import { useEffect } from "react";
+import { characters, guides, picture } from "./assets";
 import { useBookState } from "./bookState";
-import { pairStatus } from "./core";
-import { picture } from "./picture";
-import { ballByName, norm } from "./run";
+import { ballByName, norm, pairStatus } from "./engine";
+import { catalog } from "./assets";
+import { useSplitPane } from "./useSplitPane";
 
 function shortName(name: string): string {
   return name.replace(/^The /, "");
@@ -49,48 +48,11 @@ export function Roster() {
           ? `${primary.name} can run with ${second.name} as the second.`
           : `The published pages do not say whether ${primary.name} can take ${second.name}. The wiki's ban table is still empty.`;
 
-  const [rosterPx, setRosterPx] = useState(360);
-
-  function dragRoster(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!(event.currentTarget instanceof HTMLDivElement)) return;
-    const narrow = window.matchMedia("(max-width: 1100px)").matches;
-    const start = narrow ? event.clientY : event.clientX;
-    const handle = event.currentTarget;
-    const pane = handle.parentElement;
-    if (!pane) return;
-    const stage = pane;
-    try {
-      handle.setPointerCapture(event.pointerId);
-    } catch {
-      /* A synthetic pointer has no capture. */
-    }
-    function move(ev: PointerEvent) {
-      const delta = (narrow ? ev.clientY : ev.clientX) - start;
-      const room = (narrow ? stage.clientHeight : stage.clientWidth) - 12 - 200;
-      setRosterPx(Math.max(140, Math.min(room, rosterPx + delta)));
-    }
-    function up() {
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", up);
-    }
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", up);
-  }
-
-  function nudgeRoster(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const narrow = window.matchMedia("(max-width: 1100px)").matches;
-    const delta = narrow
-      ? event.key === "ArrowUp" ? -16 : event.key === "ArrowDown" ? 16 : 0
-      : event.key === "ArrowLeft" ? -16 : event.key === "ArrowRight" ? 16 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    event.stopPropagation();
-    setRosterPx((value) => Math.max(140, value + delta));
-  }
+  const rosterPane = useSplitPane({ initialPx: 360, narrowBreakpoint: "(max-width: 1100px)" });
 
   function openBall() {
     if (!primary) return;
-    const ball = ballByName(primary.ball);
+    const ball = ballByName(catalog, primary.ball);
     if (!ball) return;
     setQuery("");
     setFilter(ball.kind === "passive" ? "passives" : "balls");
@@ -101,7 +63,7 @@ export function Roster() {
   return (
     <div className="roster font-['Atkinson']">
       <div className="roster-columns">
-        <div className="roster-pane" data-roster style={{ width: rosterPx, flex: `0 0 ${rosterPx}px` }}>
+        <div className="roster-pane" data-roster style={{ width: rosterPane.sizePx, flex: `0 0 ${rosterPane.sizePx}px` }}>
           <ul className="roster-grid">
             {rows.map((character) => (
               <li key={character.id}>
@@ -123,7 +85,7 @@ export function Roster() {
             ))}
           </ul>
         </div>
-        <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize characters" tabIndex={0} onPointerDown={dragRoster} onKeyDown={nudgeRoster} />
+        <div className="gutter" role="separator" aria-orientation="vertical" aria-label="Resize characters" tabIndex={0} onPointerDown={rosterPane.onPointerDown} onKeyDown={rosterPane.onKeyDown} />
         <div className="roster-sheet">
       <label>
         Primary

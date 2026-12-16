@@ -427,9 +427,8 @@ def main() -> None:
         "recipes": recipes,
         "dropped": dropped,
     }
-    (ROOT / "catalog.js").write_text("window.CATALOG = " + json.dumps(catalog, ensure_ascii=False) + ";\n")
     (ROOT / "data").mkdir(exist_ok=True)
-    (ROOT / "data" / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False))
+    (ROOT / "data" / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
 
     balls = [i for i in public_items if i["kind"] == "ball"]
     passives_n = [i for i in public_items if i["kind"] == "passive"]

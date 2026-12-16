@@ -1,8 +1,8 @@
 # Glossary
 
-- **Book**: the local Pitbook page. Home, Ball Pit, In the Pit, Roster, and Settings.
-- **Painted book**: the current look in `app.css` and the markup in `index.html`. Frozen during the TypeScript migration.
-- **Catalog**: `window.CATALOG`. Items, recipes, and dropped ids. Generated into `catalog.js`.
-- **Character book**: `window.CHARACTERS`. Characters and guide pairs. Stored in `characters.js`.
-- **Emitted script**: the root `.js` file `tsc` writes so the page, launcher, and release packager keep the same filename.
-- **Port shell**: the sidecar app in `port/`. It is the Tauri window for the port. It is not the Stage 1 book.
+- **Book**: the Pit X Book desktop application (`port/`), containing Home, Ball Pit, In the Pit, Roster, and Settings.
+- **Catalog**: the canonical Ball x Pit item and evolution dataset in `data/catalog.json` (items, recipes, dropped ids).
+- **Character book**: the canonical Ball x Pit character and guide-pair dataset in `data/characters.json`.
+- **PitBookEngine**: the pure TypeScript domain module in `port/src/engine.ts` owning catalog queries, slot caps, fusions, evolutions, depth calculation, and run state transitions behind a small, fixture-testable interface.
+- **Asset Seam**: the build-time and runtime module (`port/vite.config.ts` `repoAssets` + `port/src/assets.ts`) that copies `images/` and `characters/` into `port/dist/`, imports typed JSON catalog/roster data, and validates local image paths via `safeSrc`.
+- **BookState**: the thin React context adapter (`port/src/bookState.tsx`) wiring `PitBookEngine`, `localStorage` persistence, and the Tauri updater plugin to views.

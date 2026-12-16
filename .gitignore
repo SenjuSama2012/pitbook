@@ -14,7 +14,6 @@ id_rsa
 *.sqlite3
 update.local.json
 node_modules/
-build/
 port/dist/
 port/src-tauri/target/
-port/book-logic/target/
+*.tsbuildinfo
