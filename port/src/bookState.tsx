@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { catalog, characters } from "./data";
 import { mustEvolve, slotCap } from "./core";
@@ -33,6 +33,8 @@ type BookState = {
   view: BookView;
   setView: (view: BookView) => void;
   updateStatus: string;
+  updateBusy: boolean;
+  updateEndpoint: string;
   checkForUpdate: () => void;
   selectedId: string | null;
   setSelectedId: (id: string | null) => void;
@@ -124,6 +126,14 @@ function makeKindOf(value: string | null): MakeKind {
   return value === "passive" ? "passive" : "ball";
 }
 
+export const updateEndpoint = "https://github.com/SenjuSama2012/pitbook/releases/latest/download/latest.json";
+
+function updateFailure(error: unknown): string {
+  if (typeof error === "string" && error.trim()) return error.trim();
+  if (error instanceof Error && error.message.trim()) return error.message.trim();
+  return "The update check failed.";
+}
+
 function characterId(value: string | null): string | null {
   if (value && characters.some((character) => character.id === value)) return value;
   return null;
@@ -133,7 +143,9 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [shelfSort, setShelfSort] = useState<ShelfSort>("game");
   const [view, setView] = useState<BookView>("home");
-  const [updateStatus, setUpdateStatus] = useState("Update channel is not configured.");
+  const [updateStatus, setUpdateStatus] = useState("Ready to check for an update.");
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const updateLock = useRef(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [held, setHeld] = useState<string[]>([]);
   const [loadout, setLoadout] = useState<Loadout>("standard");
@@ -223,7 +235,37 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   }, [ready, held, shelfSort, filter, hideRisen, rank, pitSort, loadout, textSize, primaryId, secondId, fusions, parked, view, makeView, makeKind]);
 
   function checkForUpdate() {
-    setUpdateStatus("Update channel is not configured.");
+    if (updateLock.current) return;
+    updateLock.current = true;
+    setUpdateBusy(true);
+    void runUpdateCheck();
+  }
+
+  async function runUpdateCheck() {
+    try {
+      const { isTauri } = await import("@tauri-apps/api/core");
+      if (!isTauri()) {
+        setUpdateStatus("Update runs in the installed app.");
+        return;
+      }
+      setUpdateStatus("Checking for an update.");
+      const { check } = await import("@tauri-apps/plugin-updater");
+      const found = await check();
+      if (!found) {
+        setUpdateStatus("This book is current.");
+        return;
+      }
+      setUpdateStatus(`Downloading ${found.version}.`);
+      await found.downloadAndInstall();
+      setUpdateStatus("Update installed. Restarting.");
+      const { relaunch } = await import("@tauri-apps/plugin-process");
+      await relaunch();
+    } catch (error) {
+      setUpdateStatus(updateFailure(error));
+    } finally {
+      updateLock.current = false;
+      setUpdateBusy(false);
+    }
   }
 
   function chooseLoadout(next: Loadout) {
@@ -436,6 +478,8 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         view,
         setView,
         updateStatus,
+        updateBusy,
+        updateEndpoint,
         checkForUpdate,
         selectedId,
         setSelectedId,
