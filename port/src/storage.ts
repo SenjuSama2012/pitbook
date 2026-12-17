@@ -123,6 +123,17 @@ function characterId(value: string | null, characters: readonly Character[]): st
   return null;
 }
 
+export function readLowFx(storage: StorageLike): boolean | null {
+  const raw = safeGet(storage, "pitbook-low-fx");
+  if (raw === "1") return true;
+  if (raw === "0") return false;
+  return null;
+}
+
+export function writeLowFx(storage: StorageLike, enabled: boolean): void {
+  safeSet(storage, "pitbook-low-fx", enabled ? "1" : "0");
+}
+
 export function loadPersistedState(
   storage: StorageLike,
   catalog: Catalog,
@@ -132,6 +143,8 @@ export function loadPersistedState(
   const savedFusions = readFusions(storage, "pitbook-fusions", catalog);
   const withoutFused = savedHeld.filter((id) => !savedFusions.some((fuse) => fuse.a === id || fuse.b === id));
   const savedParked = readIdList(storage, "pitbook-parked", catalog).filter((id) => !withoutFused.includes(id));
+  const rawPrimary = safeGet(storage, "pitbook-cast");
+  const defaultPrimary = rawPrimary === null && characters.some((c) => c.id === "warrior") ? "warrior" : characterId(rawPrimary, characters);
 
   return {
     held: withoutFused,
@@ -147,7 +160,7 @@ export function loadPersistedState(
     pitSort: shelfOf(safeGet(storage, "pitbook-sort")),
     loadout: loadoutOf(safeGet(storage, "pitbook-loadout")),
     textSize: textOf(safeGet(storage, "pitbook-text")),
-    primaryId: characterId(safeGet(storage, "pitbook-cast"), characters),
+    primaryId: defaultPrimary,
     secondId: characterId(safeGet(storage, "pitbook-partner"), characters),
   };
 }

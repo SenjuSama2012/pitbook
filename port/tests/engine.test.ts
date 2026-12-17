@@ -3,14 +3,18 @@ import type { Catalog, Character } from "../src/assets";
 import { safeSrc } from "../src/assets";
 import {
   analyze,
+  applyDuoToRun,
   chooseLoadout,
   clearRun,
   depthOf,
+  duoLoadout,
+  duoStarterRecipes,
   fuseOrEvolve,
   isReady,
   madeFrom,
   mustEvolve,
   oneAway,
+  pairStatus,
   readyRecipes,
   redactUpdateError,
   restoreParked,
@@ -22,7 +26,7 @@ import {
   twoAway,
 } from "../src/engine";
 import type { RunState } from "../src/engine";
-import { loadPersistedState, savePersistedState } from "../src/storage";
+import { loadPersistedState, readLowFx, savePersistedState, writeLowFx } from "../src/storage";
 import type { StorageLike } from "../src/storage";
 
 const fixtureCatalog: Catalog = {
@@ -190,5 +194,33 @@ describe("security & storage controls", () => {
     };
     expect(() => savePersistedState(throwingStorage, loaded)).not.toThrow();
     expect(loadPersistedState(throwingStorage, fixtureCatalog, fixtureChars).held).toEqual([]);
+  });
+
+  test("Matchmaker pairStatus, duoLoadout, duoStarterRecipes, applyDuoToRun dedup, and lowFx helpers", () => {
+    const burnChar: Character = { id: "itchy-finger", name: "The Itchy Finger", ball: "Burn", ability: "", flavor: "", bans: ["tactician"] };
+    const ironChar: Character = { id: "shieldbearer", name: "The Shieldbearer", ball: "Iron", ability: "", flavor: "" };
+    const ironChar2: Character = { id: "tactician", name: "The Tactician", ball: "Iron", ability: "", flavor: "", bans: ["itchy-finger"] };
+    const bearer: Character = { id: "ballbearer", name: "The Ballbearer", ball: "Iron", ability: "", flavor: "" };
+    const hoary: Character = { id: "hoary-hoarder", name: "The Hoary Hoarder", ball: "", ability: "", flavor: "" };
+
+    expect(pairStatus(burnChar, ironChar)).toBe("works");
+    expect(pairStatus(burnChar, ironChar2)).toBe("refused");
+    expect(duoLoadout(bearer, ironChar)).toBe("ballbearer");
+    expect(duoLoadout(hoary, ironChar)).toBe("hoary");
+    expect(duoLoadout(burnChar, ironChar)).toBe("standard");
+    expect(duoStarterRecipes(fixtureCatalog, burnChar, ironChar).map((r) => r.result)).toEqual(["bomb"]);
+
+    // Shared starter ball deduplication
+    const dupRun = applyDuoToRun(fixtureCatalog, baseRun({ held: ["bleed"] }), ironChar, ironChar2);
+    expect(dupRun.state.held).toEqual(["iron"]);
+    expect(dupRun.state.fusedIds).toEqual([]);
+
+    const mem = new Map<string, string>();
+    const st: StorageLike = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => { mem.set(k, v); } };
+    expect(readLowFx(st)).toBeNull();
+    writeLowFx(st, true);
+    expect(readLowFx(st)).toBe(true);
+    writeLowFx(st, false);
+    expect(readLowFx(st)).toBe(false);
   });
 });

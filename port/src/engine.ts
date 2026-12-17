@@ -102,14 +102,60 @@ export function slotCap(loadout: string, kind: "ball" | "passive"): number {
   return layout[kind];
 }
 
-export function pairStatus(primary: Character | undefined, second: Character | undefined): string {
+export function pairStatus(primary: Character | undefined, second: Character | undefined): "" | "refused" | "vote" | "works" {
   if (!primary || !second || primary.id === second.id) return "";
   if (second.neverPartner) return "refused";
-  if (primary.partnerOnlyByVote) return "vote";
   if ((primary.bans ?? []).includes(second.id) || (second.bans ?? []).includes(primary.id)) return "refused";
-  if (primary.allowsAllExcept && !primary.allowsAllExcept.includes(second.id)) return "works";
-  if (second.allowsAllExcept && !second.allowsAllExcept.includes(primary.id)) return "works";
-  return "unknown";
+  if (primary.partnerOnlyByVote) return "vote";
+  return "works";
+}
+
+export function duoLoadout(primary: Character | undefined, second: Character | undefined): Loadout {
+  if (primary?.id === "ballbearer" || second?.id === "ballbearer") return "ballbearer";
+  if (primary?.id === "hoary-hoarder" || second?.id === "hoary-hoarder") return "hoary";
+  return "standard";
+}
+
+export function duoStarterRecipes(
+  catalog: Catalog,
+  primary: Character | undefined,
+  second: Character | undefined,
+): Recipe[] {
+  const starters: string[] = [];
+  for (const ch of [primary, second]) {
+    if (!ch || !ch.ball) continue;
+    const ball = ballByName(catalog, ch.ball);
+    if (ball && !starters.includes(ball.id)) starters.push(ball.id);
+  }
+  if (starters.length < 2) return [];
+  return readyRecipes(catalog, starters);
+}
+
+export function applyDuoToRun(
+  catalog: Catalog,
+  state: RunState,
+  primary: Character | undefined,
+  second: Character | undefined,
+): TransitionResult {
+  const nextLoadout = duoLoadout(primary, second);
+  const starters: string[] = [];
+  for (const ch of [primary, second]) {
+    if (!ch || !ch.ball) continue;
+    const ball = ballByName(catalog, ch.ball);
+    if (ball && !starters.includes(ball.id)) starters.push(ball.id);
+  }
+  return {
+    state: {
+      ...state,
+      loadout: nextLoadout,
+      held: starters,
+      fusions: [],
+      fusedIds: [],
+      parked: [],
+      runFocus: starters[0] ?? null,
+    },
+    slotNote: "",
+  };
 }
 
 export function mustEvolve(recipes: readonly Recipe[], a: string, b: string): boolean {

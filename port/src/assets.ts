@@ -38,7 +38,6 @@ export type Character = {
   neverPartner?: boolean;
   partnerOnlyByVote?: boolean;
   bans?: string[];
-  allowsAllExcept?: string[];
 };
 
 export type CharacterBook = {
@@ -164,7 +163,6 @@ function parseCharacters(value: unknown): CharacterBook {
       ...(typeof row.neverPartner === "boolean" ? { neverPartner: row.neverPartner } : {}),
       ...(typeof row.partnerOnlyByVote === "boolean" ? { partnerOnlyByVote: row.partnerOnlyByVote } : {}),
       ...(stringArray(row.bans) ? { bans: stringArray(row.bans) } : {}),
-      ...(stringArray(row.allowsAllExcept) ? { allowsAllExcept: stringArray(row.allowsAllExcept) } : {}),
     });
   }
   const guides: string[][] = [];

@@ -51,4 +51,25 @@ describe("catalog and asset integrity", () => {
   test("logo-pit.png exists on disk", () => {
     expect(fs.existsSync(path.join(repoRoot, "images/logo-pit.png"))).toBe(true);
   });
+
+  test("Matchmaker ban matrix has 45 symmetric edges and zero banned guide pairs", () => {
+    const byChar = new Map(characters.map((c) => [c.id, c]));
+    const uniqueEdges = new Set<string>();
+    for (const c of characters) {
+      for (const bannedId of c.bans ?? []) {
+        const other = byChar.get(bannedId);
+        expect(other, `unknown banned character ${bannedId} on ${c.id}`).toBeDefined();
+        expect(other?.bans ?? [], `asymmetric ban ${c.id} -> ${bannedId}`).toContain(c.id);
+        const key = [c.id, bannedId].sort().join("+");
+        uniqueEdges.add(key);
+      }
+    }
+    expect(uniqueEdges.size).toBe(45);
+    for (const pair of guides) {
+      const a = byChar.get(pair[0] ?? "");
+      const b = byChar.get(pair[1] ?? "");
+      expect(a && b).toBeTruthy();
+      expect((a?.bans ?? []).includes(b?.id ?? ""), `guide pair ${pair.join("+")} is banned`).toBe(false);
+    }
+  });
 });

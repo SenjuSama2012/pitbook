@@ -61,10 +61,13 @@ export function HomeBanner({
 
   function submitHomeSearch(event: FormEvent) {
     event.preventDefault();
+    homeSearchRef.current?.blur();
     setSelectedId(null);
-    setView("lookup");
     requestAnimationFrame(() => {
-      searchInputRef.current?.focus();
+      setView("lookup");
+      requestAnimationFrame(() => {
+        searchInputRef.current?.focus();
+      });
     });
   }
 

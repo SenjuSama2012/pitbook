@@ -3,7 +3,9 @@ import type { ReactNode, RefObject } from "react";
 import type { Update } from "@tauri-apps/plugin-updater";
 import pkg from "../package.json";
 import { catalog, characters } from "./assets";
+import type { Character } from "./assets";
 import {
+  applyDuoToRun,
   chooseLoadout as engineChooseLoadout,
   clearRun as engineClearRun,
   fuseOrEvolve,
@@ -18,11 +20,19 @@ import {
   toggleHeld as engineToggleHeld,
 } from "./engine";
 import type { Fusion, Loadout, Rank, RunState, ShelfSort, ShowFilter } from "./engine";
-import { loadPersistedState, savePersistedState } from "./storage";
+import { loadPersistedState, readLowFx, savePersistedState, writeLowFx } from "./storage";
 import type { BookView, MakeKind, MakeView, TextSizeName } from "./storage";
 
 export type { BookView, Loadout, MakeKind, MakeView, Rank, ShelfSort, ShowFilter, TextSizeName };
 export type HelpTab = "home" | "pit" | "run" | "roster" | "keys";
+export type GraphicsMode = "auto" | "wayland-gpu" | "xwayland-gpu" | "compat";
+export type GraphicsInfo = {
+  configuredMode: GraphicsMode;
+  activeMode: string;
+  isLinux: boolean;
+  hybridDetected: boolean;
+};
+
 type DropAsk = { first: string; second: string };
 
 export type UpdateState =
@@ -30,7 +40,7 @@ export type UpdateState =
   | { kind: "unsupported"; message: string }
   | { kind: "checking" }
   | { kind: "up-to-date" }
-  | { kind: "available"; version: string }
+  | { kind: "available"; version: string; notes: string }
   | { kind: "installing"; version: string }
   | { kind: "error"; message: string };
 
@@ -47,6 +57,13 @@ type BookState = {
   updateEndpoint: string;
   checkForUpdate: () => void;
   installUpdate: () => void;
+  lowFx: boolean;
+  setLowFx: (enabled: boolean) => void;
+  graphicsInfo: GraphicsInfo | null;
+  graphicsNotice: string;
+  graphicsRestartNeeded: boolean;
+  saveGraphicsMode: (mode: GraphicsMode) => void;
+  restartApp: () => void;
   searchInputRef: RefObject<HTMLInputElement | null>;
   homeSearchRef: RefObject<HTMLInputElement | null>;
   selectedId: string | null;
@@ -54,6 +71,7 @@ type BookState = {
   held: string[];
   toggleHeld: (id: string) => void;
   clearHeld: () => void;
+  sendDuoToPit: (primary: Character | undefined, second: Character | undefined) => void;
   loadout: Loadout;
   setLoadout: (loadout: Loadout) => void;
   primaryId: string | null;
@@ -76,16 +94,9 @@ type BookState = {
   setHelpTab: (tab: HelpTab) => void;
   pitSort: ShelfSort;
   setPitSort: (sort: ShelfSort) => void;
-  makeView: MakeView;
-  setMakeView: (view: MakeView) => void;
-  makeKind: MakeKind;
-  setMakeKind: (kind: MakeKind) => void;
-  fuseFrom: string | null;
-  setFuseFrom: (id: string | null) => void;
   dropAsk: DropAsk | null;
   setDropAsk: (ask: DropAsk | null) => void;
   askOrSwap: (first: string, second: string) => void;
-  fusedIds: string[];
   swapPair: (first: string, second: string) => void;
   fusePair: (first: string, second: string) => void;
   fusions: Fusion[];
@@ -123,12 +134,31 @@ function statusTextFor(state: UpdateState): string {
   }
 }
 
+function isGraphicsInfo(value: unknown): value is GraphicsInfo {
+  if (!value || typeof value !== "object") return false;
+  const rec = Object.fromEntries(Object.entries(value));
+  return (
+    (rec.configuredMode === "auto" ||
+      rec.configuredMode === "wayland-gpu" ||
+      rec.configuredMode === "xwayland-gpu" ||
+      rec.configuredMode === "compat") &&
+    typeof rec.activeMode === "string" &&
+    typeof rec.isLinux === "boolean" &&
+    typeof rec.hybridDetected === "boolean"
+  );
+}
+
 export function BookStateProvider({ children }: { children: ReactNode }) {
   const initial = useRef(loadPersistedState(localStorage, catalog, characters));
   const [appVersion, setAppVersion] = useState(pkg.version);
   const [shelfSort, setShelfSort] = useState<ShelfSort>(initial.current.shelfSort);
   const [view, setView] = useState<BookView>(initial.current.view);
   const [updateState, setUpdateState] = useState<UpdateState>({ kind: "idle" });
+  const [lowFx, setLowFxState] = useState<boolean>(() => readLowFx(localStorage) === true);
+  const [graphicsInfo, setGraphicsInfo] = useState<GraphicsInfo | null>(null);
+  const [graphicsNotice, setGraphicsNotice] = useState("");
+  const [graphicsRestartNeeded, setGraphicsRestartNeeded] = useState(false);
+
   const updateLock = useRef(false);
   const pendingUpdate = useRef<Update | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -153,9 +183,6 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTab, setHelpTab] = useState<HelpTab>("home");
   const [pitSort, setPitSort] = useState<ShelfSort>(initial.current.pitSort);
-  const [makeView, setMakeView] = useState<MakeView>(initial.current.makeView);
-  const [makeKind, setMakeKind] = useState<MakeKind>(initial.current.makeKind);
-  const [fuseFrom, setFuseFrom] = useState<string | null>(null);
   const [dropAsk, setDropAsk] = useState<DropAsk | null>(null);
   const [slotNote, setSlotNote] = useState("");
 
@@ -163,13 +190,20 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     let active = true;
     void (async () => {
       try {
-        const { isTauri } = await import("@tauri-apps/api/core");
+        const { isTauri, invoke } = await import("@tauri-apps/api/core");
         if (!isTauri()) return;
         const { getVersion } = await import("@tauri-apps/api/app");
         const ver = await getVersion();
         if (active && ver) setAppVersion(ver);
+        const info = await invoke<unknown>("get_graphics_mode");
+        if (active && isGraphicsInfo(info)) {
+          setGraphicsInfo(info);
+          if (info.activeMode === "compat" && readLowFx(localStorage) === null) {
+            setLowFxState(true);
+          }
+        }
       } catch {
-        /* Fallback to package.json version outside Tauri or if unavailable. */
+        /* Fallback cleanly outside Tauri. */
       }
     })();
     return () => {
@@ -199,13 +233,18 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   }, [textSize]);
 
   useEffect(() => {
+    if (lowFx) document.documentElement.dataset.perf = "compat";
+    else delete document.documentElement.dataset.perf;
+  }, [lowFx]);
+
+  useEffect(() => {
     savePersistedState(localStorage, {
       held: runState.held,
       fusions: runState.fusions,
       parked: runState.parked,
       view,
-      makeView,
-      makeKind,
+      makeView: initial.current.makeView,
+      makeKind: initial.current.makeKind,
       shelfSort,
       filter,
       hideRisen,
@@ -216,7 +255,40 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
       primaryId,
       secondId,
     });
-  }, [runState.held, runState.fusions, runState.parked, runState.loadout, shelfSort, filter, hideRisen, rank, pitSort, textSize, primaryId, secondId, view, makeView, makeKind]);
+  }, [runState.held, runState.fusions, runState.parked, runState.loadout, shelfSort, filter, hideRisen, rank, pitSort, textSize, primaryId, secondId, view]);
+
+  function setLowFx(enabled: boolean) {
+    setLowFxState(enabled);
+    writeLowFx(localStorage, enabled);
+  }
+
+  function saveGraphicsMode(mode: GraphicsMode) {
+    void (async () => {
+      try {
+        const { isTauri, invoke } = await import("@tauri-apps/api/core");
+        if (!isTauri()) return;
+        await invoke("set_graphics_mode", { mode });
+        const refreshed = await invoke<unknown>("get_graphics_mode");
+        if (isGraphicsInfo(refreshed)) setGraphicsInfo(refreshed);
+        setGraphicsRestartNeeded(true);
+        setGraphicsNotice("Saved. Restart Pit X Book to apply the new graphics mode.");
+      } catch (err) {
+        const msg = typeof err === "string" ? err : "Could not save graphics mode.";
+        setGraphicsNotice(msg);
+      }
+    })();
+  }
+
+  function restartApp() {
+    void (async () => {
+      try {
+        const { relaunch } = await import("@tauri-apps/plugin-process");
+        await relaunch();
+      } catch {
+        setGraphicsNotice("Please close and reopen Pit X Book to apply the change.");
+      }
+    })();
+  }
 
   function checkForUpdate() {
     if (updateLock.current) return;
@@ -243,7 +315,7 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         return;
       }
       pendingUpdate.current = found;
-      setUpdateState({ kind: "available", version: found.version });
+      setUpdateState({ kind: "available", version: found.version, notes: found.body?.trim() ?? "" });
     } catch (error) {
       setUpdateState({ kind: "error", message: redactUpdateError(error) });
     } finally {
@@ -288,8 +360,13 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
 
   function clearHeld() {
     applyResult(engineClearRun(runState));
-    setFuseFrom(null);
     setDropAsk(null);
+  }
+
+  function sendDuoToPit(primary: Character | undefined, second: Character | undefined) {
+    applyResult(applyDuoToRun(catalog, runState, primary, second));
+    setDropAsk(null);
+    setView("run");
   }
 
   function askOrSwap(first: string, second: string) {
@@ -298,19 +375,16 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
       swapPair(first, second);
       return;
     }
-    setFuseFrom(null);
     setDropAsk({ first, second });
   }
 
   function swapPair(first: string, second: string) {
     applyResult(engineSwapPair(runState, first, second));
     setDropAsk(null);
-    setFuseFrom(null);
   }
 
   function fusePair(first: string, second: string) {
     applyResult(fuseOrEvolve(catalog, runState, first, second));
-    setFuseFrom(null);
     setDropAsk(null);
   }
 
@@ -335,7 +409,6 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     const res = engineTakeReady(catalog, runState, resultId, anchorId);
     if (!res.applied) return false;
     applyResult(res);
-    setFuseFrom(null);
     setDropAsk(null);
     return true;
   }
@@ -362,6 +435,13 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         updateEndpoint,
         checkForUpdate,
         installUpdate,
+        lowFx,
+        setLowFx,
+        graphicsInfo,
+        graphicsNotice,
+        graphicsRestartNeeded,
+        saveGraphicsMode,
+        restartApp,
         searchInputRef,
         homeSearchRef,
         selectedId,
@@ -369,6 +449,7 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         held: runState.held,
         toggleHeld,
         clearHeld,
+        sendDuoToPit,
         loadout: runState.loadout,
         setLoadout: chooseLoadout,
         primaryId,
@@ -391,16 +472,9 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         setHelpTab,
         pitSort,
         setPitSort,
-        makeView,
-        setMakeView,
-        makeKind,
-        setMakeKind,
-        fuseFrom,
-        setFuseFrom,
         dropAsk,
         setDropAsk,
         askOrSwap,
-        fusedIds: runState.fusedIds,
         swapPair,
         fusePair,
         fusions: runState.fusions,
