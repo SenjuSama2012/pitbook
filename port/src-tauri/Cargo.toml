@@ -1,6 +1,6 @@
 [package]
 name = "port"
-version = "2.1.0"
+version = "2.2.0"
 description = "Pit X Book — Offline Ball x Pit Codex & Live Run Companion"
 authors = ["SenjuSama2012"]
 edition = "2021"

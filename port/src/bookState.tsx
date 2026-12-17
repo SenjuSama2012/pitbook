@@ -20,10 +20,10 @@ import {
   toggleHeld as engineToggleHeld,
 } from "./engine";
 import type { Fusion, Loadout, Rank, RunState, ShelfSort, ShowFilter } from "./engine";
-import { loadPersistedState, readLowFx, savePersistedState, writeLowFx } from "./storage";
-import type { BookView, MakeKind, MakeView, TextSizeName } from "./storage";
+import { clampUiScale, loadPersistedState, readLowFx, savePersistedState, writeLowFx } from "./storage";
+import type { BookView, MakeKind, MakeView } from "./storage";
 
-export type { BookView, Loadout, MakeKind, MakeView, Rank, ShelfSort, ShowFilter, TextSizeName };
+export type { BookView, Loadout, MakeKind, MakeView, Rank, ShelfSort, ShowFilter };
 export type HelpTab = "home" | "pit" | "run" | "roster" | "keys";
 export type GraphicsMode = "auto" | "wayland-gpu" | "xwayland-gpu" | "compat";
 export type GraphicsInfo = {
@@ -86,8 +86,10 @@ type BookState = {
   setRank: (rank: Rank) => void;
   hideRisen: boolean;
   setHideRisen: (hide: boolean) => void;
-  textSize: TextSizeName;
-  setTextSize: (size: TextSizeName) => void;
+  uiScale: number;
+  setUiScale: (next: number | ((prev: number) => number)) => void;
+  trayExpanded: boolean;
+  setTrayExpanded: (expanded: boolean) => void;
   helpOpen: boolean;
   setHelpOpen: (open: boolean) => void;
   helpTab: HelpTab;
@@ -179,7 +181,8 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   const [filter, setFilter] = useState<ShowFilter>(initial.current.filter);
   const [rank, setRank] = useState<Rank>(initial.current.rank);
   const [hideRisen, setHideRisen] = useState(initial.current.hideRisen);
-  const [textSize, setTextSize] = useState<TextSizeName>(initial.current.textSize);
+  const [uiScale, setUiScaleState] = useState<number>(initial.current.uiScale);
+  const [trayExpanded, setTrayExpanded] = useState<boolean>(initial.current.trayExpanded);
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTab, setHelpTab] = useState<HelpTab>("home");
   const [pitSort, setPitSort] = useState<ShelfSort>(initial.current.pitSort);
@@ -229,8 +232,12 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.textSize = textSize;
-  }, [textSize]);
+    document.documentElement.style.setProperty("--ui-scale", String(uiScale / 100));
+  }, [uiScale]);
+
+  function setUiScale(next: number | ((prev: number) => number)) {
+    setUiScaleState((prev) => clampUiScale(typeof next === "function" ? next(prev) : next));
+  }
 
   useEffect(() => {
     if (lowFx) document.documentElement.dataset.perf = "compat";
@@ -251,11 +258,12 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
       rank,
       pitSort,
       loadout: runState.loadout,
-      textSize,
+      uiScale,
+      trayExpanded,
       primaryId,
       secondId,
     });
-  }, [runState.held, runState.fusions, runState.parked, runState.loadout, shelfSort, filter, hideRisen, rank, pitSort, textSize, primaryId, secondId, view]);
+  }, [runState.held, runState.fusions, runState.parked, runState.loadout, shelfSort, filter, hideRisen, rank, pitSort, uiScale, trayExpanded, primaryId, secondId, view]);
 
   function setLowFx(enabled: boolean) {
     setLowFxState(enabled);
@@ -464,8 +472,10 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         setRank,
         hideRisen,
         setHideRisen,
-        textSize,
-        setTextSize,
+        uiScale,
+        setUiScale,
+        trayExpanded,
+        setTrayExpanded,
         helpOpen,
         setHelpOpen,
         helpTab,

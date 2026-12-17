@@ -3,6 +3,7 @@ import { catalog } from "./assets";
 import { useBookState } from "./bookState";
 import type { HelpTab } from "./bookState";
 import { droppedIds } from "./engine";
+import { UI_SCALE_DEFAULT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP } from "./storage";
 
 const tabs: { id: HelpTab; label: string }[] = [
   { id: "home", label: "Home" },
@@ -88,10 +89,10 @@ export function HelpDialog() {
           ) : null}
           {helpTab === "run" ? (
             <>
-              <h3>Adaptive Companion Deck</h3>
-              <p>Standard screens show Active Loadout + Quick Add on the left and the Evolution Radar on the right. Ultrawide monitors (&ge; 1600px) automatically expand into a 3-column panoramic spread.</p>
+              <h3>Pinned Hero Loadout &amp; Split Companion</h3>
+              <p>Active Loadout sits pinned across the top of the room in large hero slots so your held balls and passives are always in view. Quick Add (left) and Evolution Radar (right) split cleanly below.</p>
               <h3>1-Click Evolve &amp; Drag</h3>
-              <p>Click <strong>Evolve</strong> on any green Ready card to replace its ingredients automatically, or drag a ball onto another slot to free-fuse or swap. Double-click a slot to remove or split a fusion.</p>
+              <p>Click <strong>Evolve</strong> on any Ready command row to replace its ingredients automatically, drag a ball onto another slot to free-fuse or swap, or click the corner <strong>×</strong> button to remove or split a fusion.</p>
               <h3>Loadout</h3>
               <p>Standard (5/5), Ball Bearer (10/0), and Hoary Hoarder (2/8) automatically refit slots and park overflow items until room opens.</p>
             </>
@@ -112,6 +113,7 @@ export function HelpDialog() {
               <li><kbd>Backspace</kbd> Drop the open ball, if the search is empty</li>
               <li><kbd>Esc</kbd> Clear search or close dialog</li>
               <li><kbd>1</kbd> All <kbd>2</kbd> Balls <kbd>3</kbd> Passives</li>
+              <li><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> Scale UI (85%–150%)</li>
               <li><kbd>?</kbd> This help</li>
             </ul>
           ) : null}
@@ -122,22 +124,38 @@ export function HelpDialog() {
   );
 }
 
-export function TextSize() {
-  const { textSize, setTextSize } = useBookState();
-  const sizes: { id: "compact" | "game" | "large"; label: string }[] = [
-    { id: "compact", label: "Compact" },
-    { id: "game", label: "Game" },
-    { id: "large", label: "Large" },
-  ];
+export function UiScaleStepper() {
+  const { uiScale, setUiScale } = useBookState();
 
   return (
-    <div className="text-size chip-row" role="group" aria-label="Text size">
-      <span className="chip-label">Text</span>
-      {sizes.map((size) => (
-        <button key={size.id} type="button" className="chip size" aria-pressed={textSize === size.id} onClick={() => setTextSize(size.id)}>
-          {size.label}
-        </button>
-      ))}
+    <div className="scale-stepper chip-row" role="group" aria-label="UI Scale">
+      <span className="chip-label">Scale</span>
+      <button
+        type="button"
+        className="chip scale-btn"
+        aria-label="Decrease UI scale"
+        disabled={uiScale <= UI_SCALE_MIN}
+        onClick={() => setUiScale((prev) => prev - UI_SCALE_STEP)}
+      >
+        −
+      </button>
+      <button
+        type="button"
+        className="chip scale-readout"
+        aria-label={`UI scale ${uiScale} percent, click to reset to 100 percent`}
+        onClick={() => setUiScale(UI_SCALE_DEFAULT)}
+      >
+        {uiScale}%
+      </button>
+      <button
+        type="button"
+        className="chip scale-btn"
+        aria-label="Increase UI scale"
+        disabled={uiScale >= UI_SCALE_MAX}
+        onClick={() => setUiScale((prev) => prev + UI_SCALE_STEP)}
+      >
+        +
+      </button>
     </div>
   );
 }
