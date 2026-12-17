@@ -3,9 +3,19 @@ import { fusionFrom, itemById, rankOf } from "./engine";
 import type { Fusion, Loadout, Rank, ShelfSort, ShowFilter } from "./engine";
 
 export type BookView = "home" | "lookup" | "run" | "cast" | "settings";
-export type TextSizeName = "compact" | "game" | "large";
 export type MakeView = "split" | "one";
 export type MakeKind = "ball" | "passive";
+
+export const UI_SCALE_MIN = 85;
+export const UI_SCALE_MAX = 150;
+export const UI_SCALE_STEP = 5;
+export const UI_SCALE_DEFAULT = 100;
+
+export function clampUiScale(value: number): number {
+  if (!Number.isFinite(value)) return UI_SCALE_DEFAULT;
+  const stepped = Math.round(value / UI_SCALE_STEP) * UI_SCALE_STEP;
+  return Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, stepped));
+}
 
 export type StorageLike = {
   getItem: (key: string) => string | null;
@@ -25,7 +35,8 @@ export type PersistedBookState = {
   rank: Rank;
   pitSort: ShelfSort;
   loadout: Loadout;
-  textSize: TextSizeName;
+  uiScale: number;
+  trayExpanded: boolean;
   primaryId: string | null;
   secondId: string | null;
 };
@@ -100,9 +111,28 @@ function loadoutOf(value: string | null): Loadout {
   return "standard";
 }
 
-function textOf(value: string | null): TextSizeName {
-  if (value === "compact" || value === "large") return value;
-  return "game";
+function legacyScaleOf(value: string | null): number {
+  switch (value) {
+    case "compact":
+      return 90;
+    case "large":
+      return 120;
+    case "game":
+    default:
+      return UI_SCALE_DEFAULT;
+  }
+}
+
+function uiScaleOf(storage: StorageLike): number {
+  const raw = safeGet(storage, "pitbook-ui-scale");
+  if (raw !== null) {
+    const trimmed = raw.trim();
+    if (trimmed !== "") {
+      const parsed = Number(trimmed);
+      if (Number.isFinite(parsed)) return clampUiScale(parsed);
+    }
+  }
+  return legacyScaleOf(safeGet(storage, "pitbook-text"));
 }
 
 function viewOf(value: string | null): BookView {
@@ -159,7 +189,8 @@ export function loadPersistedState(
     rank: rankOf(safeGet(storage, "pitbook-rank")),
     pitSort: shelfOf(safeGet(storage, "pitbook-sort")),
     loadout: loadoutOf(safeGet(storage, "pitbook-loadout")),
-    textSize: textOf(safeGet(storage, "pitbook-text")),
+    uiScale: uiScaleOf(storage),
+    trayExpanded: safeGet(storage, "pitbook-tray-expanded") === "1",
     primaryId: defaultPrimary,
     secondId: characterId(safeGet(storage, "pitbook-partner"), characters),
   };
@@ -173,7 +204,8 @@ export function savePersistedState(storage: StorageLike, state: PersistedBookSta
   safeSet(storage, "pitbook-rank", state.rank);
   safeSet(storage, "pitbook-sort", state.pitSort);
   safeSet(storage, "pitbook-loadout", state.loadout);
-  safeSet(storage, "pitbook-text", state.textSize);
+  safeSet(storage, "pitbook-ui-scale", String(clampUiScale(state.uiScale)));
+  safeSet(storage, "pitbook-tray-expanded", state.trayExpanded ? "1" : "0");
   safeSet(storage, "pitbook-cast", state.primaryId ?? "");
   safeSet(storage, "pitbook-partner", state.secondId ?? "");
   safeSet(storage, "pitbook-fusions", JSON.stringify(state.fusions));

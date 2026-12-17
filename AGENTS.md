@@ -24,3 +24,10 @@ Issues, specs, and pull requests live on self-hosted Forgejo (`forgejo` remote).
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+### Release Showcase Contract
+
+Every tagged release (`vX.Y.Z`) published to GitHub Releases **must** preserve the spruced-up Pit X Book presentation:
+1. After GitHub Actions builds and uploads all platform installers + `latest.json`, run `node scripts/publish-release-showcase.mjs --tag vX.Y.Z --title "⚔️ Pit X Book vX.Y.Z — <Headline>" --notes-file <release-md> --updater-notes-file <updater-txt>`.
+2. Release notes must include emoji-headed changelog sections, a full platform installer table (Linux AppImage/deb/rpm, Windows setup/msi, macOS dmg), and signed auto-update guidance.
+3. `latest.json` must have its `notes` field updated with a concise emoji summary so the in-app updater modal displays rich notes while keeping `version`, `pub_date`, and every `platforms` signature/URL verbatim.

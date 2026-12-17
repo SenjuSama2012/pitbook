@@ -4,12 +4,13 @@ import "./App.css";
 import { byId, catalog, characters, picture } from "./assets";
 import { BookStateProvider, useBookState } from "./bookState";
 import type { BookView, GraphicsMode } from "./bookState";
-import { displayName, norm, rankOf, readyRecipes, visibleItems } from "./engine";
+import { displayName, kindCount, norm, rankOf, readyRecipes, slotCap, visibleItems } from "./engine";
 import { HomeBanner } from "./HomeBanner";
 import { Lookup } from "./Lookup";
 import { PitView } from "./PitView";
 import { Roster } from "./Roster";
-import { HelpDialog, TextSize } from "./Help";
+import { HelpDialog, UiScaleStepper } from "./Help";
+import { UI_SCALE_DEFAULT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP } from "./storage";
 
 const flies = [
   { id: "bleed", left: "10%", top: "16%" },
@@ -19,74 +20,167 @@ const flies = [
 ];
 
 function Tray() {
-  const { held, clearHeld, fusions, setView, setSelectedId, setRunFocus, toggleHeld } = useBookState();
+  const {
+    held,
+    clearHeld,
+    fusions,
+    loadout,
+    trayExpanded,
+    setTrayExpanded,
+    setView,
+    setSelectedId,
+    setRunFocus,
+    toggleHeld,
+  } = useBookState();
   const ready = readyRecipes(catalog, held);
   const empty = held.length === 0 && fusions.length === 0;
+  const ballCap = slotCap(loadout, "ball");
+  const passiveCap = slotCap(loadout, "passive");
+  const ballsHeld = kindCount(catalog, held, "ball", fusions);
+  const passivesHeld = kindCount(catalog, held, "passive", fusions);
+  const summaryCounts = passiveCap > 0
+    ? `Balls ${ballsHeld}/${ballCap} · Passives ${passivesHeld}/${passiveCap}`
+    : `Balls ${ballsHeld}/${ballCap}`;
+
   return (
-    <footer className="tray-footer">
-      <div className="tray-row">
+    <footer className={`tray-footer${trayExpanded ? " is-expanded" : ""}`}>
+      <div className="tray-bar">
         <button type="button" className="tray-label" onClick={() => setView("run")}>In the Pit</button>
-        <div className="tray-wells">
-          {empty ? <span className="tray-empty">None yet</span> : null}
-          {fusions.map((fuse) => {
-            const left = picture(byId.get(fuse.a)?.image ?? "");
-            const right = picture(byId.get(fuse.b)?.image ?? "");
-            return (
-              <button
-                key={fuse.id}
-                type="button"
-                className="pit-frame tray-well tray-fuse"
-                aria-label={`${displayName(catalog, fuse.a)} + ${displayName(catalog, fuse.b)}`}
-                onClick={() => { setView("run"); setRunFocus(fuse.id); }}
-              >
-                {left ? <img src={left} alt="" /> : null}
-                {right ? <img src={right} alt="" /> : null}
-              </button>
-            );
-          })}
-          {held.map((id) => {
-            const item = byId.get(id);
-            const src = item ? picture(item.image) : "";
-            return (
-              <button
-                key={id}
-                type="button"
-                className="pit-frame tray-well"
-                aria-label={displayName(catalog, id)}
-                onClick={(event) => {
-                  if (event.shiftKey) toggleHeld(id);
-                  else { setSelectedId(id); setRunFocus(id); }
-                }}
-              >
-                {src ? <img src={src} alt="" /> : null}
-              </button>
-            );
-          })}
-        </div>
-        <button type="button" className="text-toggle" onClick={clearHeld}>Clear</button>
-      </div>
-      {ready.length > 0 ? (
-        <div className="tray-row">
-          <span className="tray-label">Ready</span>
-          <div className="tray-wells">
-            {ready.map((recipe) => {
-              const item = byId.get(recipe.result);
-              const src = item ? picture(item.image) : "";
+        <span className="tray-counts">{summaryCounts}</span>
+        {!trayExpanded ? (
+          <div className="tray-preview">
+            {empty ? <span className="tray-empty">No items in run yet</span> : null}
+            {fusions.map((fuse) => {
+              const left = picture(byId.get(fuse.a)?.image ?? "");
+              const right = picture(byId.get(fuse.b)?.image ?? "");
+              const label = `${displayName(catalog, fuse.a)} + ${displayName(catalog, fuse.b)}`;
               return (
                 <button
-                  key={recipe.id}
+                  key={fuse.id}
                   type="button"
-                  className="pit-frame tray-well"
-                  aria-label={displayName(catalog, recipe.result)}
-                  onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}
+                  className="pit-frame tray-mini tray-fuse"
+                  aria-label={label}
+                  title={`${label} · Click to inspect in Pit`}
+                  onClick={() => { setView("run"); setRunFocus(fuse.id); }}
+                >
+                  {left ? <img src={left} alt="" /> : null}
+                  {right ? <img src={right} alt="" /> : null}
+                </button>
+              );
+            })}
+            {held.map((id) => {
+              const item = byId.get(id);
+              const src = item ? picture(item.image) : "";
+              const name = displayName(catalog, id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className="pit-frame tray-mini"
+                  aria-label={name}
+                  title={`${name} · Click to inspect · Shift+Click to remove`}
+                  onClick={(event) => {
+                    if (event.shiftKey) toggleHeld(id);
+                    else { setSelectedId(id); setRunFocus(id); }
+                  }}
                 >
                   {src ? <img src={src} alt="" /> : null}
                 </button>
               );
             })}
           </div>
+        ) : (
+          <div className="tray-preview" />
+        )}
+        {ready.length > 0 ? (
+          <button type="button" className="tray-ready-badge" onClick={() => setView("run")}>
+            ★ {ready.length} Ready
+          </button>
+        ) : null}
+        <button type="button" className="text-toggle" onClick={clearHeld}>Clear</button>
+        <button
+          type="button"
+          className="chip tray-expand-btn"
+          aria-expanded={trayExpanded}
+          aria-controls="pit-tray-body"
+          onClick={() => setTrayExpanded(!trayExpanded)}
+        >
+          {trayExpanded ? "Collapse ▼" : "Expand ▲"}
+        </button>
+      </div>
+
+      <div id="pit-tray-body" className="tray-body" hidden={!trayExpanded}>
+        <div className="tray-cards">
+          {empty ? <span className="tray-empty">Click any ball or passive to start tracking your run.</span> : null}
+          {fusions.map((fuse) => {
+            const left = picture(byId.get(fuse.a)?.image ?? "");
+            const right = picture(byId.get(fuse.b)?.image ?? "");
+            const label = `${displayName(catalog, fuse.a)} + ${displayName(catalog, fuse.b)}`;
+            return (
+              <button
+                key={fuse.id}
+                type="button"
+                className="tray-card"
+                title={`${label} · Click to inspect in Pit`}
+                onClick={() => { setView("run"); setRunFocus(fuse.id); }}
+              >
+                <span className="pit-frame tray-well tray-fuse">
+                  {left ? <img src={left} alt="" /> : null}
+                  {right ? <img src={right} alt="" /> : null}
+                </span>
+                <span className="tray-card-name">{label}</span>
+              </button>
+            );
+          })}
+          {held.map((id) => {
+            const item = byId.get(id);
+            const src = item ? picture(item.image) : "";
+            const name = displayName(catalog, id);
+            return (
+              <button
+                key={id}
+                type="button"
+                className="tray-card"
+                title={`${name} · Click to inspect · Shift+Click to remove`}
+                onClick={(event) => {
+                  if (event.shiftKey) toggleHeld(id);
+                  else { setSelectedId(id); setRunFocus(id); }
+                }}
+              >
+                <span className="pit-frame tray-well">
+                  {src ? <img src={src} alt="" /> : null}
+                </span>
+                <span className="tray-card-name">{name}</span>
+              </button>
+            );
+          })}
         </div>
-      ) : null}
+        {ready.length > 0 ? (
+          <div className="tray-ready-strip">
+            <span className="tray-label">Ready</span>
+            <div className="tray-cards">
+              {ready.map((recipe) => {
+                const item = byId.get(recipe.result);
+                const src = item ? picture(item.image) : "";
+                const name = displayName(catalog, recipe.result);
+                return (
+                  <button
+                    key={recipe.id}
+                    type="button"
+                    className="tray-card is-ready"
+                    onClick={() => { setView("lookup"); setSelectedId(recipe.result); }}
+                  >
+                    <span className="pit-frame tray-well">
+                      {src ? <img src={src} alt="" /> : null}
+                    </span>
+                    <span className="tray-card-name">{name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+      </div>
     </footer>
   );
 }
@@ -102,6 +196,8 @@ function SettingsPanel() {
     installUpdate,
     lowFx,
     setLowFx,
+    uiScale,
+    setUiScale,
     graphicsInfo,
     graphicsNotice,
     graphicsRestartNeeded,
@@ -143,6 +239,27 @@ function SettingsPanel() {
 
       <div className="settings-card">
         <h3>Performance &amp; Display</h3>
+        <div className="settings-row settings-scale-row">
+          <div>
+            <label htmlFor="settings-ui-scale"><strong>UI Scale ({uiScale}%)</strong></label>
+            <p className="settings-hint">Scales all fonts, orb icons, Hero Loadout slots, and the bottom tray together (85%–150%, or use Ctrl+ / Ctrl− / Ctrl0).</p>
+          </div>
+          <div className="settings-scale-controls">
+            <input
+              id="settings-ui-scale"
+              type="range"
+              min={UI_SCALE_MIN}
+              max={UI_SCALE_MAX}
+              step={UI_SCALE_STEP}
+              value={uiScale}
+              aria-valuetext={`${uiScale}%`}
+              onChange={(event) => setUiScale(Number(event.currentTarget.value))}
+            />
+            <button type="button" className="chip" disabled={uiScale === UI_SCALE_DEFAULT} onClick={() => setUiScale(UI_SCALE_DEFAULT)}>
+              Reset 100%
+            </button>
+          </div>
+        </div>
         <div className="settings-row">
           <div>
             <strong>Reduced Visual Effects (Low-FX)</strong>
@@ -215,7 +332,7 @@ function Page() {
   const {
     view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank,
     hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held,
-    dropAsk, setDropAsk, pitSort, searchInputRef, homeSearchRef,
+    dropAsk, setDropAsk, pitSort, searchInputRef, homeSearchRef, uiScale, setUiScale,
   } = useBookState();
   const helpButton = useRef<HTMLButtonElement>(null);
   const helpWasOpen = useRef(false);
@@ -227,6 +344,29 @@ function Page() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+        if (event.key === "+" || event.key === "=" || event.code === "NumpadAdd") {
+          if (uiScale < UI_SCALE_MAX) {
+            event.preventDefault();
+            setUiScale((prev) => prev + UI_SCALE_STEP);
+          }
+          return;
+        }
+        if (event.key === "-" || event.key === "_" || event.code === "NumpadSubtract") {
+          if (uiScale > UI_SCALE_MIN) {
+            event.preventDefault();
+            setUiScale((prev) => prev - UI_SCALE_STEP);
+          }
+          return;
+        }
+        if (event.key === "0" || event.code === "Numpad0") {
+          if (uiScale !== UI_SCALE_DEFAULT) {
+            event.preventDefault();
+            setUiScale(UI_SCALE_DEFAULT);
+          }
+          return;
+        }
+      }
       const target = event.target;
       const tag = target instanceof HTMLElement ? target.tagName : "";
       const typing = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
@@ -291,7 +431,9 @@ function Page() {
         const shelf = document.querySelector("[data-shelf]");
         if (!(shelf instanceof HTMLElement)) return;
         const buttons = Array.from(shelf.querySelectorAll("[data-shelf-item]"));
-        const columns = Math.max(1, Math.round(shelf.offsetWidth / 108) || 1);
+        const firstTile = buttons[0];
+        const tileWidth = firstTile instanceof HTMLElement && firstTile.offsetWidth > 0 ? firstTile.offsetWidth + 8 : 108;
+        const columns = Math.max(1, Math.round(shelf.offsetWidth / tileWidth) || 1);
         const index = buttons.findIndex((button) => button.getAttribute("data-shelf-item") === selectedId);
         const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" ? -columns : columns;
         const next = Math.max(0, Math.min(buttons.length - 1, (index < 0 ? 0 : index) + step));
@@ -301,7 +443,7 @@ function Page() {
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dropAsk, held, helpOpen, homeSearchRef, query, searchInputRef, selectedId, setDropAsk, setFilter, setHelpOpen, setHelpTab, setQuery, setSelectedId, setView, toggleHeld, view]);
+  }, [dropAsk, held, helpOpen, homeSearchRef, query, searchInputRef, selectedId, setDropAsk, setFilter, setHelpOpen, setHelpTab, setQuery, setSelectedId, setUiScale, setView, toggleHeld, uiScale, view]);
 
   const count = view === "cast"
     ? characters.filter((row) => {
@@ -386,7 +528,7 @@ function Page() {
           </div>
           <span className="count" aria-live="polite">{count}</span>
           <button ref={helpButton} type="button" className="chip" onClick={() => { setHelpTab(helpTabForView()); setHelpOpen(true); }}>Help</button>
-          <TextSize />
+          <UiScaleStepper />
         </div>
       </header>
       <main>
@@ -396,7 +538,7 @@ function Page() {
         {view === "cast" ? <Roster /> : null}
         {view === "settings" ? <SettingsPanel /> : null}
       </main>
-      <Tray />
+      {view === "lookup" || view === "cast" ? <Tray /> : null}
       <HelpDialog />
     </div>
   );

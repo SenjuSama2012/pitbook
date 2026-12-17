@@ -9,3 +9,6 @@
 - **Matchmaker**: Ball x Pit's two-character duo mechanic combining a Primary and Secondary character's starter balls and abilities, governed by symmetric in-game pairing bans and loadout overrides.
 - **Graphics Mode**: Desktop runtime rendering profile (`auto`, `wayland-gpu`, `xwayland-gpu`, `compat`) persisted as a non-symlink file in the app data dir and applied before GTK/WebKitGTK initializes.
 - **Low-FX Profile**: CSS performance mode (`html[data-perf="compat"]`) stripping heavy box-shadows, drop-shadows, and transitions so software rendering stays crisp and responsive.
+- **UI Scale**: Single CSS multiplier (`--ui-scale`, `0.85`–`1.50` in `0.05` steps, persisted as `pitbook-ui-scale` in `localStorage`) governing all font sizes, orb frames, slot boxes, and tray elements proportionally, controlled via top-bar stepper, Settings slider, and `Ctrl+` / `Ctrl-` / `Ctrl0` shortcuts.
+- **Hero Loadout**: Full-width pinned top strip in *In the Pit* displaying large, high-contrast active ball and passive slots above the split Quick Add + Evolution Radar columns.
+- **Release Showcase Contract**: Repo-enforced release standard (`AGENTS.md` + `scripts/publish-release-showcase.mjs`) ensuring every version bump ships emoji-rich GitHub Release notes, a platform installer table, and updated `latest.json` updater notes.

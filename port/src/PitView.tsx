@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { byId, catalog, picture } from "./assets";
 import type { Recipe } from "./assets";
 import { useBookState } from "./bookState";
@@ -153,6 +153,12 @@ function Plaque({
   );
 }
 
+const RADAR_TABS: { id: RadarTab; label: string }[] = [
+  { id: "top-line", label: "Top Line" },
+  { id: "fuse", label: "Free Fuse" },
+  { id: "inspect", label: "Inspect" },
+];
+
 export function PitView() {
   const {
     held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, askOrSwap,
@@ -160,24 +166,17 @@ export function PitView() {
     splitFusion, restoreParked, noteDrop, placeHeld, takeReady, hideRisen, query, filter, rank,
   } = useBookState();
 
-  const [isUltrawide, setIsUltrawide] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(min-width: 1600px)").matches : false,
-  );
   const [radarTab, setRadarTab] = useState<RadarTab>("top-line");
   const pickPane = useSplitPane({ initialPx: 440, narrowBreakpoint: "(max-width: 1100px)" });
-  const handPane = useSplitPane({ initialPx: 460, narrowBreakpoint: "(max-width: 1100px)" });
   const focusRef = useRef(runFocus);
   const dragged = useRef(false);
   const dropDialogRef = useRef<HTMLDivElement>(null);
   const lastOpenerRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1600px)");
-    const onChange = (ev: MediaQueryListEvent) => setIsUltrawide(ev.matches);
-    setIsUltrawide(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+  const tabRefs = useRef<Record<RadarTab, HTMLButtonElement | null>>({
+    "top-line": null,
+    fuse: null,
+    inspect: null,
+  });
 
   useEffect(() => {
     if (!dropAsk) {
@@ -213,8 +212,6 @@ export function PitView() {
     return () => document.removeEventListener("keydown", onKey);
   }, [dropAsk, setDropAsk]);
 
-  const effectiveTab: RadarTab = isUltrawide && radarTab === "inspect" ? "top-line" : radarTab;
-
   function ateDrag() {
     if (!dragged.current) return false;
     dragged.current = false;
@@ -240,7 +237,23 @@ export function PitView() {
   function inspectItem(id: string | null) {
     focusRef.current = id;
     setRunFocus(id);
-    if (!isUltrawide && id) setRadarTab("inspect");
+    if (id) setRadarTab("inspect");
+  }
+
+  function onRadarTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, current: RadarTab) {
+    const idx = RADAR_TABS.findIndex((t) => t.id === current);
+    if (idx < 0) return;
+    let nextIdx = idx;
+    if (event.key === "ArrowRight") nextIdx = (idx + 1) % RADAR_TABS.length;
+    else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + RADAR_TABS.length) % RADAR_TABS.length;
+    else if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = RADAR_TABS.length - 1;
+    else return;
+    event.preventDefault();
+    const nextTab = RADAR_TABS[nextIdx]?.id;
+    if (!nextTab) return;
+    setRadarTab(nextTab);
+    tabRefs.current[nextTab]?.focus();
   }
 
   function beginDrag(event: ReactPointerEvent<HTMLElement>, id: string) {
@@ -297,92 +310,137 @@ export function PitView() {
     inspectItem(id);
   }
 
-  function renderBand(kind: "ball" | "passive", title: string) {
+  function renderHeroGroup(kind: "ball" | "passive", title: string) {
     const cap = slotCap(loadout, kind);
     if (!cap) return null;
     const mine = held.filter((id) => byId.get(id)?.kind === kind);
     const fusionCount = kind === "ball" ? fusions.length : 0;
     const count = kindCount(catalog, held, kind, fusions);
     return (
-      <div className="deck-band" key={kind}>
-        <div className="deck-band-head">
-          <h3 className="slot-kicker">{title}</h3>
+      <div className="hero-band" key={kind}>
+        <div className="hero-band-head">
+          <span className="hero-band-title">{title}</span>
           <span className="deck-cap-pill">{count}/{cap}</span>
         </div>
-        <div className="slot-row" style={{ gridTemplateColumns: `repeat(${Math.min(5, cap)}, minmax(0, 1fr))` }}>
+        <div className="hero-slot-strip">
           {kind === "ball"
-            ? fusions.map((fuse) => (
-                <button
-                  key={fuse.id}
-                  type="button"
-                  className="slot-frame fuse-slot"
-                  data-slot-id={fuse.id}
-                  data-slot-kind="ball"
-                  onClick={() => { if (ateDrag()) return; onSlot(fuse.id, "ball"); }}
-                  onDoubleClick={() => splitFusion(fuse.id)}
-                  title="Double-click to split fusion"
-                >
-                  <span className="fuse-arts">
-                    {picture(byId.get(fuse.a)?.image ?? "") ? <img src={picture(byId.get(fuse.a)?.image ?? "")} alt="" /> : null}
-                    {picture(byId.get(fuse.b)?.image ?? "") ? <img src={picture(byId.get(fuse.b)?.image ?? "")} alt="" /> : null}
-                  </span>
-                  <span className="slot-name">{displayName(catalog, fuse.a)} + {displayName(catalog, fuse.b)}</span>
-                </button>
-              ))
+            ? fusions.map((fuse) => {
+                const label = `${displayName(catalog, fuse.a)} + ${displayName(catalog, fuse.b)}`;
+                return (
+                  <div key={fuse.id} className="hero-slot">
+                    <button
+                      type="button"
+                      className="slot-frame fuse-slot"
+                      data-slot-id={fuse.id}
+                      data-slot-kind="ball"
+                      onClick={() => { if (ateDrag()) return; onSlot(fuse.id, "ball"); }}
+                      onDoubleClick={() => splitFusion(fuse.id)}
+                      title={`${label} · Click to inspect · Double-click or × to split`}
+                    >
+                      <span className="fuse-arts">
+                        {picture(byId.get(fuse.a)?.image ?? "") ? <img src={picture(byId.get(fuse.a)?.image ?? "")} alt="" /> : null}
+                        {picture(byId.get(fuse.b)?.image ?? "") ? <img src={picture(byId.get(fuse.b)?.image ?? "")} alt="" /> : null}
+                      </span>
+                      <span className="slot-name">{label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="slot-remove"
+                      data-no-drag
+                      aria-label={`Split ${label}`}
+                      title={`Split ${label}`}
+                      onClick={() => splitFusion(fuse.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })
             : null}
-          {mine.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={paired.has(id) ? "slot-frame paired" : "slot-frame"}
-              data-slot-id={id}
-              data-slot-kind={kind}
-              onClick={() => { if (ateDrag()) return; onSlot(id, kind); }}
-              onDoubleClick={() => { if (held.includes(id)) toggleHeld(id); }}
-              onPointerDown={(event) => beginDrag(event, id)}
-              title="Click to inspect · Double-click to remove · Drag onto another ball to fuse"
-            >
-              <span className="pit-frame">
-                {picture(byId.get(id)?.image ?? "") ? <img src={picture(byId.get(id)?.image ?? "")} alt="" /> : null}
-              </span>
-              <span className="slot-name">{displayName(catalog, id)}</span>
-              {paired.has(id) ? <span className="paired-mark">Paired</span> : null}
-            </button>
-          ))}
+          {mine.map((id) => {
+            const name = displayName(catalog, id);
+            return (
+              <div key={id} className="hero-slot">
+                <button
+                  type="button"
+                  className={paired.has(id) ? "slot-frame paired" : "slot-frame"}
+                  data-slot-id={id}
+                  data-slot-kind={kind}
+                  onClick={() => { if (ateDrag()) return; onSlot(id, kind); }}
+                  onDoubleClick={() => { if (held.includes(id)) toggleHeld(id); }}
+                  onPointerDown={(event) => beginDrag(event, id)}
+                  title={`${name} · Click to inspect · Drag to swap/fuse · × to remove`}
+                >
+                  <span className="pit-frame">
+                    {picture(byId.get(id)?.image ?? "") ? <img src={picture(byId.get(id)?.image ?? "")} alt="" /> : null}
+                  </span>
+                  <span className="slot-name">{name}</span>
+                  {paired.has(id) ? <span className="paired-mark">Paired</span> : null}
+                </button>
+                <button
+                  type="button"
+                  className="slot-remove"
+                  data-no-drag
+                  aria-label={`Remove ${name}`}
+                  title={`Remove ${name}`}
+                  onClick={() => toggleHeld(id)}
+                >
+                  ×
+                </button>
+              </div>
+            );
+          })}
           {Array.from({ length: Math.max(0, cap - mine.length - fusionCount) }, (_, index) => (
             <button
               key={`${kind}-empty-${index}`}
               type="button"
-              className="empty-frame pit-frame"
+              className="hero-empty empty-frame pit-frame"
               aria-label={`Empty ${kind} slot ${index + 1}`}
               data-slot-id=""
               data-slot-kind={kind}
               onClick={() => { if (runFocus) noteDrop(runFocus, kind, ""); }}
-            />
+            >
+              <span className="hero-empty-plus" aria-hidden="true">+</span>
+            </button>
           ))}
         </div>
       </div>
     );
   }
 
-  function renderLoadoutPanel() {
+  function renderHeroLoadoutBar() {
+    const ballCap = slotCap(loadout, "ball");
+    const passiveCap = slotCap(loadout, "passive");
+    const ballCount = kindCount(catalog, held, "ball", fusions);
+    const passiveCount = kindCount(catalog, held, "passive", fusions);
     return (
-      <div className="deck-loadout">
-        <div className="loadout-row">
-          <label className="chip-label" htmlFor="loadout">Loadout</label>
-          <select id="loadout" className="chip" aria-label="Character slots" value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
-            <option value="standard">Standard (5/5)</option>
-            <option value="ballbearer">Ball Bearer (10/0)</option>
-            <option value="hoary">Hoary Hoarder (2/8)</option>
-          </select>
-          <span className="loadout-line">{loadoutLine(loadout)}</span>
-          <button type="button" className="chip danger" onClick={clearHeld}>Clear</button>
+      <section className="pit-hero-bar" aria-label="Active Loadout">
+        <div className="pit-hero-top">
+          <div className="pit-hero-title-group">
+            <h2 className="pit-title hand-title">Active Loadout</h2>
+            <span className="pit-hero-counts">
+              Balls {ballCount}/{ballCap}
+              {passiveCap > 0 ? ` · Passives ${passiveCount}/${passiveCap}` : ""}
+            </span>
+          </div>
+          <div className="loadout-row">
+            <label className="chip-label" htmlFor="loadout">Loadout</label>
+            <select id="loadout" className="chip" aria-label="Character slots" value={loadout} onChange={(event) => onLoadout(event.currentTarget.value)}>
+              <option value="standard">Standard (5/5)</option>
+              <option value="ballbearer">Ball Bearer (10/0)</option>
+              <option value="hoary">Hoary Hoarder (2/8)</option>
+            </select>
+            <span className="loadout-line">{loadoutLine(loadout)}</span>
+            <button type="button" className="chip danger" onClick={clearHeld}>Clear</button>
+          </div>
         </div>
-        {renderBand("ball", "Balls")}
-        {renderBand("passive", "Passives")}
+        <div className="pit-hero-bands">
+          {renderHeroGroup("ball", "Balls")}
+          {renderHeroGroup("passive", "Passives")}
+        </div>
         {parked.length > 0 ? (
           <div className="deck-parked">
-            <h3 className="pit-kicker">Overflow ({parked.length})</h3>
+            <span className="pit-kicker">Overflow ({parked.length}):</span>
             <div className="pair-row">
               {parked.map((id) => {
                 const src = picture(byId.get(id)?.image ?? "");
@@ -397,7 +455,7 @@ export function PitView() {
           </div>
         ) : null}
         {slotNote ? <p className="slot-note" role="status">{slotNote}</p> : null}
-      </div>
+      </section>
     );
   }
 
@@ -423,7 +481,7 @@ export function PitView() {
                 focusRef.current = item.id;
                 setRunFocus(item.id);
                 if (depthOf(catalog, item.id) >= 2 && !event.shiftKey) {
-                  if (!isUltrawide) setRadarTab("inspect");
+                  setRadarTab("inspect");
                   return;
                 }
                 toggleHeld(item.id);
@@ -452,7 +510,7 @@ export function PitView() {
                 focusRef.current = item.id;
                 setRunFocus(item.id);
                 if (depthOf(catalog, item.id) >= 2 && !event.shiftKey) {
-                  if (!isUltrawide) setRadarTab("inspect");
+                  setRadarTab("inspect");
                   return;
                 }
                 toggleHeld(item.id);
@@ -486,26 +544,55 @@ export function PitView() {
     if (balls.length < 2) return <p className="radar-empty">Add at least two balls to see free-fusion pairs (combines two non-evolving balls to open a slot).</p>;
     if (pairs.length === 0) return <p className="radar-empty">Your held balls already form named evolutions—take those under Ready Now!</p>;
     return (
-      <div className="upgrade-grid">
+      <div className="radar-cmd-list">
         {pairs.map((pair) => {
           const left = itemById(catalog, pair.a);
           const right = itemById(catalog, pair.b);
           const leftSrc = left ? picture(left.image) : "";
           const rightSrc = right ? picture(right.image) : "";
           return (
-            <button key={`${pair.a}+${pair.b}`} type="button" className="upgrade fuse-card" onClick={() => fusePair(pair.a, pair.b)}>
-              <span className="fuse-art">
-                <span className="pit-frame">{leftSrc ? <img src={leftSrc} alt="" /> : null}</span>
+            <div key={`${pair.a}+${pair.b}`} className="radar-cmd-row fuse-cmd-row">
+              <div className="radar-cmd-result">
+                <span className="radar-cmd-title">{displayName(catalog, pair.a)} + {displayName(catalog, pair.b)}</span>
+                <span className="radar-cmd-sub">Opens 1 ball slot</span>
+              </div>
+              <div className="radar-cmd-eq">
+                <span className="need have">
+                  <span className="pit-frame">{leftSrc ? <img src={leftSrc} alt="" /> : null}</span>
+                  <span className="pit-name">{displayName(catalog, pair.a)}</span>
+                </span>
                 <span className="plus">+</span>
-                <span className="pit-frame">{rightSrc ? <img src={rightSrc} alt="" /> : null}</span>
-              </span>
-              <span className="upgrade-name">{displayName(catalog, pair.a)} + {displayName(catalog, pair.b)}</span>
-              <span className="reach">Opens 1 slot</span>
-            </button>
+                <span className="need have">
+                  <span className="pit-frame">{rightSrc ? <img src={rightSrc} alt="" /> : null}</span>
+                  <span className="pit-name">{displayName(catalog, pair.b)}</span>
+                </span>
+              </div>
+              <button type="button" className="chip" onClick={() => fusePair(pair.a, pair.b)}>
+                Free Fuse
+              </button>
+            </div>
           );
         })}
       </div>
     );
+  }
+
+  function heldPartnersForGroup(recipes: readonly Recipe[], missingToken: Recipe["ingredients"][number]): string[] {
+    const missingIds = new Set(tokenIds(missingToken));
+    const names: string[] = [];
+    const seen = new Set<string>();
+    for (const recipe of recipes) {
+      for (const token of recipe.ingredients) {
+        const ids = tokenIds(token);
+        if (ids.every((id) => missingIds.has(id))) continue;
+        const matched = ids.find((id) => held.includes(id));
+        if (matched && !seen.has(matched)) {
+          seen.add(matched);
+          names.push(displayName(catalog, matched));
+        }
+      }
+    }
+    return names;
   }
 
   function renderRadarPanel() {
@@ -522,7 +609,7 @@ export function PitView() {
                 : "No evolution is ready yet—check One Piece Away below."}
             </p>
           ) : (
-            <div className="radar-ready-grid">
+            <div className="radar-cmd-list">
               {readyUnique.map((recipe) => {
                 const resItem = byId.get(recipe.result);
                 const resSrc = picture(resItem?.image ?? "");
@@ -533,19 +620,24 @@ export function PitView() {
                 return (
                   <div
                     key={recipe.id}
-                    className={`upgrade ready${runFocus === recipe.result ? " on" : ""}`}
+                    className={`radar-cmd-row ready${runFocus === recipe.result ? " on" : ""}`}
                     onPointerDown={(event) => beginDrag(event, recipe.result)}
                   >
                     <button
                       type="button"
-                      className="radar-card-inspect"
+                      className="radar-cmd-inspect"
                       onClick={() => { if (!ateDrag()) inspectItem(recipe.result); }}
                     >
-                      <span className="pit-frame art">{resSrc ? <img src={resSrc} alt="" /> : null}</span>
-                      <span className="upgrade-name">{displayName(catalog, recipe.result)}</span>
-                      <span className="radar-kind-pill">{recipe.kind === "ball" ? "Ball" : "Passive"}</span>
+                      <span className="pit-frame radar-cmd-art">{resSrc ? <img src={resSrc} alt="" /> : null}</span>
+                      <span className="radar-cmd-meta">
+                        <span className="radar-cmd-title">{displayName(catalog, recipe.result)}</span>
+                        <span className="radar-cmd-badges">
+                          <span className="radar-kind-pill">{recipe.kind === "ball" ? "Ball" : "Passive"}</span>
+                          <span className="reach">{reachLine(true, plan)}</span>
+                        </span>
+                      </span>
                     </button>
-                    <span className="pair-line">
+                    <div className="radar-cmd-eq">
                       {recipe.ingredients.map((token, index) => {
                         const ids = tokenIds(token);
                         const pieceId = ids.find((id) => held.includes(id)) ?? ids[0] ?? "";
@@ -560,8 +652,7 @@ export function PitView() {
                           </Fragment>
                         );
                       })}
-                    </span>
-                    <span className="reach">{reachLine(true, plan)}</span>
+                    </div>
                     <button
                       type="button"
                       data-no-drag
@@ -582,33 +673,40 @@ export function PitView() {
           {awayGroups.length === 0 ? (
             <p className="radar-empty">Add a ball or passive to see what one more pickup unlocks.</p>
           ) : (
-            <div className="away-list">
+            <div className="away-grid">
               {awayGroups.slice(0, 12).map((group) => {
                 const tokenId = typeof group.token === "string" ? group.token : group.token.any[0] ?? "";
                 const tokenSrc = tokenId ? picture(byId.get(tokenId)?.image ?? "") : "";
+                const partners = heldPartnersForGroup(group.recipes, group.token);
+                const partnerSummary = partners.length > 3
+                  ? `${partners.slice(0, 3).join(", ")} +${partners.length - 3}`
+                  : partners.join(", ");
                 return (
-                  <div key={tokenLabel(catalog, group.token)} className="away-row">
-                    <button
-                      type="button"
-                      className="away-pickup"
-                      onClick={() => { if (tokenId) toggleHeld(tokenId); }}
-                      title={`Add ${tokenLabel(catalog, group.token)} to Pit`}
-                    >
-                      <span className="pit-frame">{tokenSrc ? <img src={tokenSrc} alt="" /> : null}</span>
-                      <span>+ {tokenLabel(catalog, group.token)}</span>
-                    </button>
-                    <span className="away-arrow" aria-hidden="true">→</span>
-                    <div className="away-unlocks">
-                      {group.recipes.map((recipe) => {
-                        const rSrc = picture(byId.get(recipe.result)?.image ?? "");
-                        return (
-                          <button key={recipe.id} type="button" className="away-result-chip" onClick={() => inspectItem(recipe.result)}>
-                            {rSrc ? <img src={rSrc} alt="" /> : null}
-                            <span>{displayName(catalog, recipe.result)}</span>
-                          </button>
-                        );
-                      })}
+                  <div key={tokenLabel(catalog, group.token)} className="away-card">
+                    <div className="away-card-top">
+                      <button
+                        type="button"
+                        className="away-pickup"
+                        onClick={() => { if (tokenId) toggleHeld(tokenId); }}
+                        title={`Add ${tokenLabel(catalog, group.token)} to Pit`}
+                      >
+                        <span className="pit-frame">{tokenSrc ? <img src={tokenSrc} alt="" /> : null}</span>
+                        <span>+ {tokenLabel(catalog, group.token)}</span>
+                      </button>
+                      <span className="away-arrow" aria-hidden="true">→</span>
+                      <div className="away-unlocks">
+                        {group.recipes.map((recipe) => {
+                          const rSrc = picture(byId.get(recipe.result)?.image ?? "");
+                          return (
+                            <button key={recipe.id} type="button" className="away-result-chip" onClick={() => inspectItem(recipe.result)}>
+                              {rSrc ? <img src={rSrc} alt="" /> : null}
+                              <span>{displayName(catalog, recipe.result)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
+                    {partnerSummary ? <p className="away-with">With: {partnerSummary}</p> : null}
                   </div>
                 );
               })}
@@ -618,54 +716,55 @@ export function PitView() {
 
         <section className="radar-section">
           <div className="radar-tabs" role="tablist" aria-label="Evolution Radar details">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={effectiveTab === "top-line"}
-              className="chip"
-              onClick={() => setRadarTab("top-line")}
-            >
-              Top Line ({further.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={effectiveTab === "fuse"}
-              className="chip"
-              onClick={() => setRadarTab("fuse")}
-            >
-              Free Fuse
-            </button>
-            {!isUltrawide ? (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={effectiveTab === "inspect"}
-                className="chip"
-                onClick={() => setRadarTab("inspect")}
-              >
-                Inspect
-              </button>
-            ) : null}
+            {RADAR_TABS.map((tab) => {
+              const selected = radarTab === tab.id;
+              const label = tab.id === "top-line" ? `${tab.label} (${further.length})` : tab.label;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => { tabRefs.current[tab.id] = el; }}
+                  id={`radar-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="radar-panel"
+                  tabIndex={selected ? 0 : -1}
+                  className="chip"
+                  onClick={() => setRadarTab(tab.id)}
+                  onKeyDown={(event) => onRadarTabKeyDown(event, tab.id)}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
-          <div role="tabpanel">
-            {effectiveTab === "top-line" ? (
+          <div id="radar-panel" role="tabpanel" aria-labelledby={`radar-tab-${radarTab}`}>
+            {radarTab === "top-line" ? (
               further.length === 0 ? (
                 <p className="radar-empty">Multi-step top-line evolutions (Nosferatu, Satan, Nuclear Bomb, etc.) appear here once you hold a piece.</p>
               ) : (
-                <div className="upgrade-grid">
+                <div className="radar-cmd-list">
                   {further.map((entry) => {
                     const missing = [...new Set(shortestMissing(catalog, entry.item.id, held))];
                     const count = !entry.plan.ok ? "No Room" : entry.plan.picks === 1 ? "1 still to pick" : `${entry.plan.picks} still to pick`;
                     return (
-                      <button key={entry.item.id} type="button" className={`upgrade further${runFocus === entry.item.id ? " on" : ""}`} onClick={() => inspectItem(entry.item.id)}>
-                        <span className="pit-frame art">
-                          {picture(entry.item.image) ? <img src={picture(entry.item.image)} alt="" /> : null}
+                      <button
+                        key={entry.item.id}
+                        type="button"
+                        className={`radar-cmd-row further${runFocus === entry.item.id ? " on" : ""}`}
+                        onClick={() => inspectItem(entry.item.id)}
+                      >
+                        <span className="radar-cmd-inspect-static">
+                          <span className="pit-frame radar-cmd-art">
+                            {picture(entry.item.image) ? <img src={picture(entry.item.image)} alt="" /> : null}
+                          </span>
+                          <span className="radar-cmd-meta">
+                            <span className="radar-cmd-title">{displayName(catalog, entry.item.id)}</span>
+                            <span className="reach">{count}</span>
+                          </span>
                         </span>
-                        <span className="upgrade-name">{displayName(catalog, entry.item.id)}</span>
-                        <span className="reach">{count}</span>
-                        <span className="pair-line">
+                        <span className="radar-cmd-eq">
                           {missing.map((id) => {
                             const src = picture(byId.get(id)?.image ?? "");
                             return (
@@ -676,6 +775,7 @@ export function PitView() {
                             );
                           })}
                         </span>
+                        <span className="radar-cmd-inspect-tag">Inspect →</span>
                       </button>
                     );
                   })}
@@ -683,8 +783,8 @@ export function PitView() {
               )
             ) : null}
 
-            {effectiveTab === "fuse" ? renderFreeFusePanel() : null}
-            {effectiveTab === "inspect" && !isUltrawide ? (
+            {radarTab === "fuse" ? renderFreeFusePanel() : null}
+            {radarTab === "inspect" ? (
               <Plaque focus={runFocus} held={held} fusions={fusions} onPick={inspectItem} onSplitFusion={splitFusion} />
             ) : null}
           </div>
@@ -694,53 +794,23 @@ export function PitView() {
   }
 
   return (
-    <div className={`pit-columns font-['Atkinson']${isUltrawide ? " is-ultrawide" : " is-deck"}`}>
-      {isUltrawide ? (
-        <>
-          <section className="pit-pane" style={{ flex: `0 0 ${pickPane.sizePx}px` }}>
-            <div className="pit-head">
-              <h2 className="pit-title pick-title">Quick Add</h2>
-            </div>
-            <div className="pane-body">{renderPickerPanel()}</div>
-          </section>
-          <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize quick add and loadout" tabIndex={0} onPointerDown={pickPane.onPointerDown} onKeyDown={pickPane.onKeyDown} />
-          <section className="pit-pane" style={{ flex: `0 0 ${handPane.sizePx}px` }}>
-            <div className="pit-head">
-              <h2 className="pit-title hand-title">Active Loadout</h2>
-            </div>
-            <div className="pane-body">
-              {renderLoadoutPanel()}
-              <Plaque focus={runFocus} held={held} fusions={fusions} onPick={inspectItem} onSplitFusion={splitFusion} />
-            </div>
-          </section>
-          <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize loadout and radar" tabIndex={0} onPointerDown={handPane.onPointerDown} onKeyDown={handPane.onKeyDown} />
-          <section className="pit-pane">
-            <div className="pit-head">
-              <h2 className="pit-title make-title">Evolution Radar</h2>
-            </div>
-            {renderRadarPanel()}
-          </section>
-        </>
-      ) : (
-        <>
-          <section className="pit-pane" style={{ flex: `0 0 ${pickPane.sizePx}px` }}>
-            <div className="pit-head">
-              <h2 className="pit-title hand-title">Active Loadout &amp; Picker</h2>
-            </div>
-            <div className="pane-body">
-              {renderLoadoutPanel()}
-              {renderPickerPanel()}
-            </div>
-          </section>
-          <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize loadout and radar" tabIndex={0} onPointerDown={pickPane.onPointerDown} onKeyDown={pickPane.onKeyDown} />
-          <section className="pit-pane">
-            <div className="pit-head">
-              <h2 className="pit-title make-title">Evolution Radar</h2>
-            </div>
-            {renderRadarPanel()}
-          </section>
-        </>
-      )}
+    <div className="pit-layout font-['Atkinson']">
+      {renderHeroLoadoutBar()}
+      <div className="pit-split">
+        <section className="pit-pane pit-picker-pane" style={{ flex: `0 0 ${pickPane.sizePx}px` }}>
+          <div className="pit-head">
+            <h2 className="pit-title pick-title">Quick Add</h2>
+          </div>
+          <div className="pane-body">{renderPickerPanel()}</div>
+        </section>
+        <div className="gutter pit-gutter" role="separator" aria-orientation="vertical" aria-label="Resize quick add and evolution radar" tabIndex={0} onPointerDown={pickPane.onPointerDown} onKeyDown={pickPane.onKeyDown} />
+        <section className="pit-pane pit-radar-pane">
+          <div className="pit-head">
+            <h2 className="pit-title make-title">Evolution Radar</h2>
+          </div>
+          {renderRadarPanel()}
+        </section>
+      </div>
 
       {dropAsk ? (
         <div
