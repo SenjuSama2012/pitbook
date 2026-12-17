@@ -2,5 +2,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    port_lib::run()
+    let startup = port_lib::graphics::apply_startup_graphics_mode();
+    port_lib::run_with(startup);
 }

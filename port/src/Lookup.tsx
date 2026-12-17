@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { byId, catalog, picture } from "./assets";
 import type { CatalogItem, Recipe } from "./assets";
 import { useBookState } from "./bookState";
@@ -61,6 +61,7 @@ function RecipeList({
   resultRole,
   thisId,
   compact,
+  grid,
 }: {
   recipes: Recipe[];
   held?: string[];
@@ -69,18 +70,17 @@ function RecipeList({
   resultRole?: "this" | "makes" | "check";
   thisId?: string;
   compact?: boolean;
+  grid?: boolean;
 }) {
   if (recipes.length === 0) return null;
   const tight = compact === true;
-  return (
-    <>
-      {recipes.map((recipe, recipeIndex) => {
+  const rows = recipes.map((recipe, recipeIndex) => {
         const resultSrc = picture(byId.get(recipe.result)?.image ?? "");
         const resultHeld = held?.includes(recipe.result) ?? false;
         const resultKlass = resultRole === "this" ? "this" : resultRole === "makes" ? "makes" : resultHeld ? "have" : "miss";
         const resultWord = resultRole === "this" ? "This" : resultRole === "makes" ? "Makes" : resultHeld ? "Have" : "Need";
         return (
-          <div key={recipe.id}>
+          <div key={recipe.id} className={grid ? "eq-card" : undefined}>
             {orBetween && recipeIndex > 0 ? <span className="eq-or">or</span> : null}
             <div className="eq-row">
               {recipe.ingredients.map((token, index) => {
@@ -120,9 +120,8 @@ function RecipeList({
             </div>
           </div>
         );
-      })}
-    </>
-  );
+      });
+  return grid ? <div className="eq-grid">{rows}</div> : <>{rows}</>;
 }
 
 function stepNodes(id: string, seen: Set<string>, out: string[]): string[] {
@@ -143,6 +142,7 @@ function stepNodes(id: string, seen: Set<string>, out: string[]): string[] {
 export function Lookup() {
   const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld, setFilter } = useBookState();
   const shelfPane = useSplitPane({ initialPx: 480 });
+  const [recipeFilter, setRecipeFilter] = useState<"all" | "in-run" | "non-dlc">("all");
   const items = visibleItems(catalog, { query, filter, rank, hideRisen, sort: shelfSort }, "lookup");
   const visibleKey = items.map((item) => item.id).join("\n");
   const didInitSelect = useRef(false);
@@ -203,6 +203,7 @@ export function Lookup() {
   }
 
   useEffect(() => {
+    setRecipeFilter("all");
     if (!selectedId) return;
     const well = document.querySelector(`[data-shelf-item="${CSS.escape(selectedId)}"]`);
     if (well instanceof HTMLElement) well.scrollIntoView({ block: "nearest" });
@@ -233,7 +234,7 @@ export function Lookup() {
                   }}
                 >
                   <span className="well-frame">
-                    {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                    {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"><span className="sr">Risen Ballbylon</span></span> : null}
                     {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
                   </span>
                   <span className="well-name">{displayName(catalog, item.id)}</span>
@@ -260,7 +261,7 @@ export function Lookup() {
                       }}
                     >
                       <span className="well-frame">
-                        {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"></span> : null}
+                        {item.dlc ? <span className="risen-mark" title="Risen Ballbylon"><span className="sr">Risen Ballbylon</span></span> : null}
                         {picture(item.image) ? <img src={picture(item.image)} alt="" /> : null}
                       </span>
                       <span className="well-name">{displayName(catalog, item.id)}</span>
@@ -372,21 +373,46 @@ export function Lookup() {
                 <RecipeList recipes={catalog.recipes.filter((recipe) => recipe.result === selected.id)} held={held} onPick={openItem} orBetween resultRole="this" />
               </div>
             ) : null}
-            {catalog.recipes.some((recipe) => recipe.ingredients.some((token) => tokenIds(token).includes(selected.id))) ? (
-              <div className="wiki-eq">
-                <span className="recipe-label">This plus that</span>
-                <p className="eq-caption">The ball above, plus the middle one, makes the one on the right.</p>
-                <RecipeList
-                  recipes={catalog.recipes.filter((recipe) =>
-                    recipe.ingredients.some((token) => tokenIds(token).includes(selected.id)),
+            {(() => {
+              const uses = catalog.recipes.filter((recipe) =>
+                recipe.ingredients.some((token) => tokenIds(token).includes(selected.id)),
+              );
+              if (uses.length === 0) return null;
+              const showChips = uses.length >= 4;
+              const filteredUses = !showChips || recipeFilter === "all"
+                ? uses
+                : recipeFilter === "in-run"
+                  ? uses.filter((recipe) =>
+                      recipe.ingredients.some((token) => !tokenIds(token).includes(selected.id) && satisfied(token, held)),
+                    )
+                  : uses.filter((recipe) => !recipe.dlc && !byId.get(recipe.result)?.dlc);
+              return (
+                <div className="wiki-eq">
+                  <span className="recipe-label">This plus that ({uses.length})</span>
+                  <p className="eq-caption">The ball above, plus the partner, makes the evolution on the right.</p>
+                  {showChips ? (
+                    <div className="chip-row recipe-filter-row" role="group" aria-label="Filter recipes">
+                      <button type="button" className="chip" aria-pressed={recipeFilter === "all"} onClick={() => setRecipeFilter("all")}>All ({uses.length})</button>
+                      <button type="button" className="chip" aria-pressed={recipeFilter === "in-run"} onClick={() => setRecipeFilter("in-run")}>In Run</button>
+                      <button type="button" className="chip" aria-pressed={recipeFilter === "non-dlc"} onClick={() => setRecipeFilter("non-dlc")}>Non-DLC</button>
+                    </div>
+                  ) : null}
+                  {filteredUses.length === 0 ? (
+                    <p className="eq-caption">No recipes match that filter.</p>
+                  ) : (
+                    <RecipeList
+                      recipes={filteredUses}
+                      held={held}
+                      onPick={openItem}
+                      thisId={selected.id}
+                      resultRole="makes"
+                      compact
+                      grid
+                    />
                   )}
-                  held={held}
-                  onPick={openItem}
-                  thisId={selected.id}
-                  resultRole="makes"
-                />
-              </div>
-            ) : null}
+                </div>
+              );
+            })()}
           </>
         ) : null}
       </div>

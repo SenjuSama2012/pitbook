@@ -1,9 +1,9 @@
 [package]
 name = "port"
-version = "2.0.0"
-description = "A Tauri App"
-authors = ["you"]
-edition = "2024"
+version = "2.1.0"
+description = "Pit X Book — Offline Ball x Pit Codex & Live Run Companion"
+authors = ["SenjuSama2012"]
+edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

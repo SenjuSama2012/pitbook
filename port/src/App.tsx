@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import "./App.css";
 import { byId, catalog, characters, picture } from "./assets";
 import { BookStateProvider, useBookState } from "./bookState";
-import type { BookView } from "./bookState";
+import type { BookView, GraphicsMode } from "./bookState";
 import { displayName, norm, rankOf, readyRecipes, visibleItems } from "./engine";
 import { HomeBanner } from "./HomeBanner";
 import { Lookup } from "./Lookup";
@@ -92,7 +92,30 @@ function Tray() {
 }
 
 function SettingsPanel() {
-  const { version, updateState, updateStatus, updateBusy, updateEndpoint, checkForUpdate, installUpdate } = useBookState();
+  const {
+    version,
+    updateState,
+    updateStatus,
+    updateBusy,
+    updateEndpoint,
+    checkForUpdate,
+    installUpdate,
+    lowFx,
+    setLowFx,
+    graphicsInfo,
+    graphicsNotice,
+    graphicsRestartNeeded,
+    saveGraphicsMode,
+    restartApp,
+  } = useBookState();
+
+  const graphicsOptions: { id: GraphicsMode; label: string; hint: string }[] = [
+    { id: "auto", label: "Auto (Recommended)", hint: "Wayland GPU on desktops; XWayland GPU on hybrid NVIDIA laptops." },
+    { id: "wayland-gpu", label: "Wayland GPU", hint: "Native Wayland DMA-BUF rendering." },
+    { id: "xwayland-gpu", label: "XWayland GPU", hint: "Uses GDK_BACKEND=x11 — 60fps GPU without Wayland DMA-BUF freezes." },
+    { id: "compat", label: "Software Compat", hint: "WEBKIT_DISABLE_DMABUF_RENDERER=1 + Low-FX safe fallback." },
+  ];
+
   return (
     <section className="settings-panel">
       <p className="home-ver">{version}</p>
@@ -111,8 +134,64 @@ function SettingsPanel() {
       <p role="status" className={updateState.kind === "error" ? "status-error" : updateState.kind === "available" || updateState.kind === "up-to-date" ? "status-ok" : undefined}>
         {updateStatus}
       </p>
+      {updateState.kind === "available" && updateState.notes ? (
+        <div className="settings-release-notes">
+          <h3>What&apos;s New in v{updateState.version}</h3>
+          <pre>{updateState.notes}</pre>
+        </div>
+      ) : null}
+
+      <div className="settings-card">
+        <h3>Performance &amp; Display</h3>
+        <div className="settings-row">
+          <div>
+            <strong>Reduced Visual Effects (Low-FX)</strong>
+            <p className="settings-hint">Strips blurred shadows and decorative motion for crisp rendering on software/low-power GPUs.</p>
+          </div>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={lowFx}
+            onClick={() => setLowFx(!lowFx)}
+          >
+            {lowFx ? "On" : "Off"}
+          </button>
+        </div>
+
+        {graphicsInfo?.isLinux ? (
+          <div className="settings-graphics">
+            <div className="settings-gfx-head">
+              <strong>Linux Graphics Mode</strong>
+              <span className="settings-gfx-pill">
+                Active: {graphicsInfo.activeMode}{graphicsInfo.hybridDetected ? " · Hybrid GPU detected" : ""}
+              </span>
+            </div>
+            <div className="settings-gfx-grid" role="group" aria-label="Linux Graphics Mode">
+              {graphicsOptions.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="settings-gfx-btn"
+                  aria-pressed={graphicsInfo.configuredMode === opt.id}
+                  onClick={() => saveGraphicsMode(opt.id)}
+                >
+                  <strong>{opt.label}</strong>
+                  <span>{opt.hint}</span>
+                </button>
+              ))}
+            </div>
+            {graphicsNotice ? <p className="settings-hint" role="status">{graphicsNotice}</p> : null}
+            {graphicsRestartNeeded ? (
+              <button type="button" className="add-run" onClick={restartApp}>
+                Restart to Apply
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
       <details>
-        <summary>Details</summary>
+        <summary>Updater Details</summary>
         <p>Status</p>
         <p>{updateStatus}</p>
         <p>Endpoint</p>
@@ -197,6 +276,7 @@ function Page() {
       else if (event.key === "2") setFilter("balls");
       else if (event.key === "3") setFilter("passives");
       else if ((event.key === "h" || event.key === "H" || event.key === " ") && selectedId && !event.ctrlKey && !event.metaKey) {
+        if (event.key === " " && (tag === "BUTTON" || tag === "A" || tag === "SUMMARY")) return;
         event.preventDefault();
         toggleHeld(selectedId);
       } else if (event.key === "Backspace" && query === "" && selectedId && held.includes(selectedId)) {
