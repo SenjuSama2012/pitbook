@@ -15,8 +15,13 @@ import {
   mustEvolve,
   oneAway,
   pairStatus,
+  benchSteps,
+  freeFusePairs,
   readyRecipes,
   redactUpdateError,
+  resolveDrop,
+  shelfReach,
+  slotSummary,
   restoreParked,
   slotCap,
   splitFusion,
@@ -143,6 +148,55 @@ describe("PitBookEngine", () => {
 
     const cleared = clearRun(back.state);
     expect(cleared.state.held).toEqual([]);
+  });
+
+  test("resolveDrop keeps today's drag outcomes", () => {
+    const ready = baseRun({ held: ["burn", "iron"] });
+    const evolved = resolveDrop(fixtureCatalog, ready, { dragId: "bomb", slotId: "burn", slotKind: "ball" });
+    expect(evolved.kind).toBe("apply");
+    if (evolved.kind === "apply") {
+      expect(evolved.clearAsk).toBe(true);
+      expect(evolved.result.applied).toBe(true);
+      expect(evolved.result.state.held).toEqual(["bomb"]);
+    }
+    const same = resolveDrop(fixtureCatalog, ready, { dragId: "burn", slotId: "burn", slotKind: "ball" });
+    expect(same.kind).toBe("ignore");
+    const selfFuse = resolveDrop(fixtureCatalog, ready, { dragId: "fuse:a+b", slotId: "fuse:a+b", slotKind: "ball" });
+    expect(selfFuse.kind).toBe("ignore");
+    const reorder = resolveDrop(fixtureCatalog, ready, { dragId: "burn", slotId: "iron", slotKind: "ball" });
+    expect(reorder.kind).toBe("apply");
+    if (reorder.kind === "apply") {
+      expect(reorder.clearAsk).toBe(true);
+      expect(reorder.result.state.held).toEqual(["iron", "burn"]);
+    }
+    const free = baseRun({ held: ["bleed", "poison"] });
+    const ask = resolveDrop(fixtureCatalog, free, { dragId: "bleed", slotId: "poison", slotKind: "ball" });
+    expect(ask).toEqual({ kind: "confirm", first: "bleed", second: "poison" });
+    const fused = resolveDrop(fixtureCatalog, ready, { dragId: "fuse:burn+iron", slotId: "burn", slotKind: "ball" });
+    expect(fused.kind).toBe("apply");
+    if (fused.kind === "apply") {
+      expect(fused.clearAsk).toBe(false);
+      expect(fused.result.state.held).toEqual(["burn", "iron"]);
+      expect(fused.result.slotNote).toBe("A fused ball cannot fuse again.");
+    }
+  });
+
+  test("run readings match the shelf, bench, slots, and free-fuse pairs", () => {
+    expect(shelfReach(fixtureCatalog, [])).toBeNull();
+    const reach = shelfReach(fixtureCatalog, ["burn"]);
+    expect(reach?.has("burn")).toBe(true);
+    expect(reach?.has("bomb")).toBe(true);
+    expect(reach?.has("iron")).toBe(true);
+    const steps = benchSteps(fixtureCatalog, "nuke");
+    expect(steps[0]).not.toBe("nuke");
+    expect(steps[steps.length - 1]).toBe("nuke");
+    const summary = slotSummary(fixtureCatalog, ["bleed"], [], "ballbearer");
+    expect(summary).toEqual({ ballCount: 1, ballCap: 10, passiveCount: 0, passiveCap: 0 });
+    const pairs = freeFusePairs(fixtureCatalog, ["bleed", "poison", "burn"]);
+    expect(pairs).toEqual([
+      { a: "bleed", b: "poison" },
+      { a: "poison", b: "burn" },
+    ]);
   });
 
   test("analyze plans deep evolutions within slot limits", () => {

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { byId, catalog, picture } from "./assets";
 import type { CatalogItem, Recipe } from "./assets";
-import { useBookState } from "./bookState";
+import { useRun } from "./bookState";
 import {
   allReadyRecipes,
+  benchSteps,
   depthOf,
   displayName,
   effectLine,
   norm,
   oneAway,
+  readyRecipes,
   satisfied,
+  shelfReach,
   tokenIds,
   tokenLabel,
   twoAway,
@@ -124,23 +127,8 @@ function RecipeList({
   return grid ? <div className="eq-grid">{rows}</div> : <>{rows}</>;
 }
 
-function stepNodes(id: string, seen: Set<string>, out: string[]): string[] {
-  if (seen.has(id)) return out;
-  const item = catalog.items.find((entry) => entry.id === id);
-  const recipes = catalog.recipes.filter((recipe) => recipe.result === id);
-  if (!item || item.tier === "base" || recipes.length === 0) return out;
-  seen.add(id);
-  for (const recipe of recipes) {
-    for (const token of recipe.ingredients) {
-      for (const piece of tokenIds(token)) stepNodes(piece, seen, out);
-    }
-  }
-  out.push(id);
-  return out;
-}
-
 export function Lookup() {
-  const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld, setFilter } = useBookState();
+  const { shelfSort, selectedId, setSelectedId, query, filter, rank, hideRisen, held, toggleHeld, setFilter } = useRun();
   const shelfPane = useSplitPane({ initialPx: 480 });
   const [recipeFilter, setRecipeFilter] = useState<"all" | "in-run" | "non-dlc">("all");
   const items = visibleItems(catalog, { query, filter, rank, hideRisen, sort: shelfSort }, "lookup");
@@ -162,19 +150,8 @@ export function Lookup() {
   }, [selectedId, setSelectedId, visibleKey]);
   const needle = norm(query.trim());
   const readyList = allReadyRecipes(catalog, held);
-  const readyIds = new Set(readyList.map((recipe) => recipe.result));
-  const reach = held.length === 0 ? null : new Set(held);
-  if (reach) {
-    for (const recipe of catalog.recipes) {
-      const missing = recipe.ingredients.filter((token) => !satisfied(token, held));
-      if (missing.length === 0) reach.add(recipe.result);
-      const token = missing[0];
-      if (missing.length === 1 && token) {
-        reach.add(recipe.result);
-        for (const id of tokenIds(token)) reach.add(id);
-      }
-    }
-  }
+  const readyIds = new Set(readyRecipes(catalog, held).map((recipe) => recipe.result));
+  const reach = shelfReach(catalog, held);
   function shelfClass(item: CatalogItem): string {
     const dim = reach !== null && !reach.has(item.id);
     const ready = readyIds.has(item.id);
@@ -350,7 +327,7 @@ export function Lookup() {
                 <span className="recipe-label">Steps</span>
                 <p className="eq-caption">Do these in order. The last line is this ball.</p>
                 <ol className="step-list">
-                  {stepNodes(selected.id, new Set(), []).map((nodeId, index) => (
+                  {benchSteps(catalog, selected.id).map((nodeId, index) => (
                     <li key={`${selected.id}-step-${nodeId}`}>
                       <span className="step-num">{index + 1}</span>
                       <RecipeList

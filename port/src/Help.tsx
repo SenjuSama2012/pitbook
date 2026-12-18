@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { catalog } from "./assets";
-import { useBookState } from "./bookState";
+import { useDesk, useRun } from "./bookState";
+import { keyHelpRows } from "./keys";
 import type { HelpTab } from "./bookState";
 import { droppedIds } from "./engine";
 import { UI_SCALE_DEFAULT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP } from "./storage";
@@ -14,7 +15,7 @@ const tabs: { id: HelpTab; label: string }[] = [
 ];
 
 export function HelpDialog() {
-  const { helpOpen, setHelpOpen, helpTab, setHelpTab } = useBookState();
+  const { helpOpen, setHelpOpen, helpTab, setHelpTab } = useRun();
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -105,16 +106,11 @@ export function HelpDialog() {
           ) : null}
           {helpTab === "keys" ? (
             <ul className="keys">
-              <li><kbd>/</kbd> Find</li>
-              <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move</li>
-              <li><kbd>Enter</kbd> Open</li>
-              <li><kbd>H</kbd> or <kbd>Space</kbd> Add to this run</li>
-              <li><kbd>Shift</kbd> click Add, or set Matchmaker partner</li>
-              <li><kbd>Backspace</kbd> Drop the open ball, if the search is empty</li>
-              <li><kbd>Esc</kbd> Clear search or close dialog</li>
-              <li><kbd>1</kbd> All <kbd>2</kbd> Balls <kbd>3</kbd> Passives</li>
-              <li><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> Scale UI (85%–150%)</li>
-              <li><kbd>?</kbd> This help</li>
+              {keyHelpRows().map((row) => (
+                <li key={row.id}>
+                  {row.parts.map((part, index) => part.kind === "kbd" ? <kbd key={`${row.id}-${index}`}>{part.text}</kbd> : <span key={`${row.id}-${index}`}>{part.text}</span>)}
+                </li>
+              ))}
             </ul>
           ) : null}
           {dropped.length > 0 ? <p className="help-note">Left out {dropped.length} rows that did not parse into a recipe.</p> : null}
@@ -125,7 +121,7 @@ export function HelpDialog() {
 }
 
 export function UiScaleStepper() {
-  const { uiScale, setUiScale } = useBookState();
+  const { uiScale, setUiScale } = useDesk();
 
   return (
     <div className="scale-stepper chip-row" role="group" aria-label="UI Scale">

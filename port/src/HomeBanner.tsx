@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { catalog, characters, guides, picture } from "./assets";
-import { useBookState } from "./bookState";
+import { useRun } from "./bookState";
 import type { BookView } from "./bookState";
 import { readyRecipes } from "./engine";
 
@@ -14,7 +14,7 @@ export function HomeBanner({
   logoAlt: string;
   flies: FlyLayout[];
 }) {
-  const { appVersion, setView, query, setQuery, setSelectedId, held, fusions, searchInputRef, homeSearchRef } = useBookState();
+  const { appVersion, setView, query, setQuery, setSelectedId, held, fusions, searchInputRef, homeSearchRef } = useRun();
   const [logoFailed, setLogoFailed] = useState(false);
   const logo = picture("images/logo-pit.png");
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { byId, catalog, characters, guides, picture } from "./assets";
 import type { Character } from "./assets";
-import { useBookState } from "./bookState";
+import { useRun } from "./bookState";
 import { ballByName, displayName, duoLoadout, duoStarterRecipes, loadoutLine, norm, pairStatus } from "./engine";
 import { useSplitPane } from "./useSplitPane";
 
@@ -76,7 +76,7 @@ export function Roster() {
     held,
     fusions,
     sendDuoToPit,
-  } = useBookState();
+  } = useRun();
   const [confirmPairKey, setConfirmPairKey] = useState<string | null>(null);
   const currentPairKey = `${primaryId ?? ""}:${secondId ?? ""}`;
   const confirmReplace = confirmPairKey === currentPairKey;

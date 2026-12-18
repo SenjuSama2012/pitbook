@@ -5,7 +5,9 @@
 - **Character book**: the canonical Ball x Pit character, Matchmaker ban matrix, and guide-pair dataset in `data/characters.json`.
 - **PitBookEngine**: the pure TypeScript domain module in `port/src/engine.ts` owning catalog queries, slot caps, fusions, evolutions, Matchmaker pairing/synergy, depth calculation, and run state transitions behind a small, fixture-testable interface.
 - **Asset Seam**: the build-time and runtime module (`port/vite.config.ts` `repoAssets` + `port/src/assets.ts`) that copies `images/` and `characters/` into `port/dist/`, imports typed JSON catalog/roster data, and validates local image paths via `safeSrc`.
-- **BookState**: the thin React context adapter (`port/src/bookState.tsx`) wiring `PitBookEngine`, `localStorage` persistence, and the Tauri updater/graphics commands to views.
+- **BookState**: the one React provider (`port/src/bookState.tsx`) that persists the run and wires PitBookEngine to views. `useRun()` is the run interface. `useDesk()` is the desktop-chrome interface (updater, Graphics Mode, Low-FX Profile, UI Scale). One provider, one save.
+- **Drop resolution**: PitBookEngine's answer to a Hero Loadout drag. It ignores the hit, applies a run transition, or asks Fuse-or-swap. A click is not a drop resolution.
+- **Run reading**: a PitBookEngine function that answers one visibility question (ready results, shelf reach, bench steps, slot summary, free-fuse pairs) so a view does not walk the catalog on its own.
 - **Matchmaker**: Ball x Pit's two-character duo mechanic combining a Primary and Secondary character's starter balls and abilities, governed by symmetric in-game pairing bans and loadout overrides.
 - **Graphics Mode**: Desktop runtime rendering profile (`auto`, `wayland-gpu`, `xwayland-gpu`, `compat`) persisted as a non-symlink file in the app data dir and applied before GTK/WebKitGTK initializes.
 - **Low-FX Profile**: CSS performance mode (`html[data-perf="compat"]`) stripping heavy box-shadows, drop-shadows, and transitions so software rendering stays crisp and responsive.
