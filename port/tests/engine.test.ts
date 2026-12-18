@@ -172,6 +172,12 @@ describe("PitBookEngine", () => {
     const free = baseRun({ held: ["bleed", "poison"] });
     const ask = resolveDrop(fixtureCatalog, free, { dragId: "bleed", slotId: "poison", slotKind: "ball" });
     expect(ask).toEqual({ kind: "confirm", first: "bleed", second: "poison" });
+    const missed = resolveDrop(fixtureCatalog, baseRun({ held: ["iron"] }), { dragId: "burn", slotId: "iron", slotKind: "ball" });
+    expect(missed.kind).toBe("apply");
+    if (missed.kind === "apply") {
+      expect(missed.result.applied).not.toBe(true);
+      expect(missed.clearAsk).toBe(false);
+    }
     const fused = resolveDrop(fixtureCatalog, ready, { dragId: "fuse:burn+iron", slotId: "burn", slotKind: "ball" });
     expect(fused.kind).toBe("apply");
     if (fused.kind === "apply") {
@@ -190,6 +196,18 @@ describe("PitBookEngine", () => {
     const steps = benchSteps(fixtureCatalog, "nuke");
     expect(steps[0]).not.toBe("nuke");
     expect(steps[steps.length - 1]).toBe("nuke");
+    const cyclic: Catalog = {
+      items: [
+        { id: "a", name: "A", kind: "ball", tier: "evolved", description: "cycle", image: "images/a.png" },
+        { id: "b", name: "B", kind: "ball", tier: "evolved", description: "cycle", image: "images/b.png" },
+      ],
+      recipes: [
+        { id: "r-a", result: "a", kind: "ball", ingredients: ["b"] },
+        { id: "r-b", result: "b", kind: "ball", ingredients: ["a"] },
+      ],
+      dropped: [],
+    };
+    expect(benchSteps(cyclic, "a")).toEqual(["b", "a"]);
     const summary = slotSummary(fixtureCatalog, ["bleed"], [], "ballbearer");
     expect(summary).toEqual({ ballCount: 1, ballCap: 10, passiveCount: 0, passiveCap: 0 });
     const pairs = freeFusePairs(fixtureCatalog, ["bleed", "poison", "burn"]);
