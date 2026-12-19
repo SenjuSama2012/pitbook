@@ -9,10 +9,9 @@ import {
   chooseLoadout as engineChooseLoadout,
   clearRun as engineClearRun,
   fuseOrEvolve,
-  mustEvolve,
   noteDrop as engineNoteDrop,
-  placeHeld as enginePlaceHeld,
   redactUpdateError,
+  resolveDrop,
   restoreParked as engineRestoreParked,
   splitFusion as engineSplitFusion,
   swapPair as engineSwapPair,
@@ -98,7 +97,7 @@ type BookState = {
   setPitSort: (sort: ShelfSort) => void;
   dropAsk: DropAsk | null;
   setDropAsk: (ask: DropAsk | null) => void;
-  askOrSwap: (first: string, second: string) => void;
+  applyDrop: (hit: { dragId: string; slotId: string; slotKind: "ball" | "passive" }) => void;
   swapPair: (first: string, second: string) => void;
   fusePair: (first: string, second: string) => void;
   fusions: Fusion[];
@@ -109,7 +108,6 @@ type BookState = {
   splitFusion: (id: string) => void;
   restoreParked: (id: string) => void;
   noteDrop: (dragId: string, targetKind: "ball" | "passive", targetId: string) => void;
-  placeHeld: (dragId: string, targetKind: "ball" | "passive", targetId: string) => void;
   takeReady: (resultId: string, anchorId: string) => boolean;
 };
 
@@ -377,13 +375,15 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
     setView("run");
   }
 
-  function askOrSwap(first: string, second: string) {
-    const ballRecipes = catalog.recipes.filter((recipe) => recipe.kind === "ball");
-    if (runState.held.includes(first) && runState.held.includes(second) && mustEvolve(ballRecipes, first, second)) {
-      swapPair(first, second);
+  function applyDrop(hit: { dragId: string; slotId: string; slotKind: "ball" | "passive" }) {
+    const resolution = resolveDrop(catalog, runState, hit);
+    if (resolution.kind === "ignore") return;
+    if (resolution.kind === "confirm") {
+      setDropAsk({ first: resolution.first, second: resolution.second });
       return;
     }
-    setDropAsk({ first, second });
+    applyResult(resolution.result);
+    if (resolution.clearAsk) setDropAsk(null);
   }
 
   function swapPair(first: string, second: string) {
@@ -407,10 +407,6 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   function noteDrop(dragId: string, targetKind: "ball" | "passive", targetId: string) {
     const note = engineNoteDrop(catalog, dragId, targetKind, targetId);
     if (note) setSlotNote(note);
-  }
-
-  function placeHeld(dragId: string, targetKind: "ball" | "passive", targetId: string) {
-    applyResult(enginePlaceHeld(catalog, runState, dragId, targetKind, targetId));
   }
 
   function takeReady(resultId: string, anchorId: string): boolean {
@@ -484,7 +480,7 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         setPitSort,
         dropAsk,
         setDropAsk,
-        askOrSwap,
+        applyDrop,
         swapPair,
         fusePair,
         fusions: runState.fusions,
@@ -495,7 +491,6 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
         splitFusion,
         restoreParked,
         noteDrop,
-        placeHeld,
         takeReady,
       }}
     >
@@ -504,8 +499,85 @@ export function BookStateProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useBookState(): BookState {
+function useBag(): BookState {
   const state = useContext(BookStateContext);
   if (state === null) throw new Error("missing BookStateProvider");
   return state;
+}
+
+export function useRun() {
+  const bag = useBag();
+  return {
+    held: bag.held,
+    fusions: bag.fusions,
+    parked: bag.parked,
+    loadout: bag.loadout,
+    slotNote: bag.slotNote,
+    query: bag.query,
+    filter: bag.filter,
+    rank: bag.rank,
+    hideRisen: bag.hideRisen,
+    shelfSort: bag.shelfSort,
+    pitSort: bag.pitSort,
+    selectedId: bag.selectedId,
+    runFocus: bag.runFocus,
+    helpOpen: bag.helpOpen,
+    helpTab: bag.helpTab,
+    view: bag.view,
+    primaryId: bag.primaryId,
+    secondId: bag.secondId,
+    dropAsk: bag.dropAsk,
+    searchInputRef: bag.searchInputRef,
+    homeSearchRef: bag.homeSearchRef,
+    appVersion: bag.appVersion,
+    toggleHeld: bag.toggleHeld,
+    clearHeld: bag.clearHeld,
+    setLoadout: bag.setLoadout,
+    setView: bag.setView,
+    setQuery: bag.setQuery,
+    setFilter: bag.setFilter,
+    setRank: bag.setRank,
+    setHideRisen: bag.setHideRisen,
+    setShelfSort: bag.setShelfSort,
+    setPitSort: bag.setPitSort,
+    setSelectedId: bag.setSelectedId,
+    setRunFocus: bag.setRunFocus,
+    setHelpOpen: bag.setHelpOpen,
+    setHelpTab: bag.setHelpTab,
+    setPrimaryId: bag.setPrimaryId,
+    setSecondId: bag.setSecondId,
+    sendDuoToPit: bag.sendDuoToPit,
+    splitFusion: bag.splitFusion,
+    restoreParked: bag.restoreParked,
+    noteDrop: bag.noteDrop,
+    takeReady: bag.takeReady,
+    swapPair: bag.swapPair,
+    fusePair: bag.fusePair,
+    setDropAsk: bag.setDropAsk,
+    applyDrop: bag.applyDrop,
+  };
+}
+
+export function useDesk() {
+  const bag = useBag();
+  return {
+    version: bag.version,
+    updateState: bag.updateState,
+    updateStatus: bag.updateStatus,
+    updateBusy: bag.updateBusy,
+    updateEndpoint: bag.updateEndpoint,
+    checkForUpdate: bag.checkForUpdate,
+    installUpdate: bag.installUpdate,
+    lowFx: bag.lowFx,
+    setLowFx: bag.setLowFx,
+    uiScale: bag.uiScale,
+    setUiScale: bag.setUiScale,
+    trayExpanded: bag.trayExpanded,
+    setTrayExpanded: bag.setTrayExpanded,
+    graphicsInfo: bag.graphicsInfo,
+    graphicsNotice: bag.graphicsNotice,
+    graphicsRestartNeeded: bag.graphicsRestartNeeded,
+    saveGraphicsMode: bag.saveGraphicsMode,
+    restartApp: bag.restartApp,
+  };
 }

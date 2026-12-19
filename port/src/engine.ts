@@ -768,6 +768,110 @@ export function chooseLoadout(catalog: Catalog, state: RunState, nextLoadout: Lo
   };
 }
 
+export type DropHit = {
+  dragId: string;
+  slotId: string;
+  slotKind: "ball" | "passive";
+};
+
+export type DropResolution =
+  | { kind: "ignore" }
+  | { kind: "apply"; result: TransitionResult; clearAsk: boolean }
+  | { kind: "confirm"; first: string; second: string };
+
+export function resolveDrop(catalog: Catalog, state: RunState, hit: DropHit): DropResolution {
+  const { dragId, slotId, slotKind } = hit;
+  if (slotId === dragId) return { kind: "ignore" };
+  const dragItem = itemById(catalog, dragId);
+  if (dragItem && dragItem.kind === slotKind) {
+    const taken = takeReady(catalog, state, dragId, slotId);
+    if (taken.applied === true) return { kind: "apply", result: taken, clearAsk: true };
+  }
+  if (
+    slotId !== "" &&
+    dragItem !== undefined &&
+    dragItem.kind === "ball" &&
+    slotKind === "ball" &&
+    state.held.includes(dragId) &&
+    state.held.includes(slotId) &&
+    !slotId.startsWith("fuse:")
+  ) {
+    const ballRecipes = catalog.recipes.filter((recipe) => recipe.kind === "ball");
+    if (mustEvolve(ballRecipes, dragId, slotId)) {
+      return { kind: "apply", result: swapPair(state, dragId, slotId), clearAsk: true };
+    }
+    return { kind: "confirm", first: dragId, second: slotId };
+  }
+  return {
+    kind: "apply",
+    result: placeHeld(catalog, state, dragId, slotKind, slotId),
+    clearAsk: false,
+  };
+}
+
+export function shelfReach(catalog: Catalog, held: readonly string[]): Set<string> | null {
+  if (held.length === 0) return null;
+  const reach = new Set(held);
+  for (const recipe of catalog.recipes) {
+    const missing = recipe.ingredients.filter((token) => !satisfied(token, held));
+    if (missing.length === 0) reach.add(recipe.result);
+    const token = missing[0];
+    if (missing.length === 1 && token) {
+      reach.add(recipe.result);
+      for (const id of tokenIds(token)) reach.add(id);
+    }
+  }
+  return reach;
+}
+
+export function benchSteps(catalog: Catalog, id: string): string[] {
+  const out: string[] = [];
+  walkBench(catalog, id, new Set<string>(), out);
+  return out;
+}
+
+function walkBench(catalog: Catalog, id: string, seen: Set<string>, out: string[]): void {
+  if (seen.has(id)) return;
+  const item = itemById(catalog, id);
+  const recipes = catalog.recipes.filter((recipe) => recipe.result === id);
+  if (!item || item.tier === "base" || recipes.length === 0) return;
+  seen.add(id);
+  for (const recipe of recipes) {
+    for (const token of recipe.ingredients) {
+      for (const piece of tokenIds(token)) walkBench(catalog, piece, seen, out);
+    }
+  }
+  out.push(id);
+}
+
+export function slotSummary(
+  catalog: Catalog,
+  held: readonly string[],
+  fusions: readonly Fusion[],
+  loadout: Loadout,
+): { ballCount: number; ballCap: number; passiveCount: number; passiveCap: number } {
+  return {
+    ballCount: kindCount(catalog, held, "ball", fusions),
+    ballCap: slotCap(loadout, "ball"),
+    passiveCount: kindCount(catalog, held, "passive", fusions),
+    passiveCap: slotCap(loadout, "passive"),
+  };
+}
+
+export function freeFusePairs(catalog: Catalog, held: readonly string[]): { a: string; b: string }[] {
+  const balls = held.map((id) => itemById(catalog, id)).filter((item) => item !== undefined && item.kind === "ball");
+  const pairs: { a: string; b: string }[] = [];
+  for (let i = 0; i < balls.length; i += 1) {
+    for (let j = i + 1; j < balls.length; j += 1) {
+      const left = balls[i];
+      const right = balls[j];
+      if (!left || !right || !canFreeFuse(catalog, left.id, right.id)) continue;
+      pairs.push({ a: left.id, b: right.id });
+    }
+  }
+  return pairs;
+}
+
 // --- Updater Error Redaction ---
 
 export function redactUpdateError(error: unknown): string {

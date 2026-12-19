@@ -2,12 +2,10 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { byId, catalog, picture } from "./assets";
 import type { Recipe } from "./assets";
-import { useBookState } from "./bookState";
+import { useRun } from "./bookState";
 import type { Loadout } from "./bookState";
 import {
-  allReadyRecipes,
   analyze,
-  canFreeFuse,
   depthOf,
   displayName,
   effectLine,
@@ -17,11 +15,14 @@ import {
   loadoutLine,
   madeFrom,
   oneAway,
+  freeFusePairs,
   pairedHeld,
   reachLine,
+  readyRecipes,
   satisfied,
   shortestMissing,
   slotCap,
+  slotSummary,
   stepPieces,
   tokenIds,
   tokenLabel,
@@ -161,10 +162,10 @@ const RADAR_TABS: { id: RadarTab; label: string }[] = [
 
 export function PitView() {
   const {
-    held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, askOrSwap,
+    held, toggleHeld, clearHeld, loadout, setLoadout, pitSort, setPitSort, applyDrop,
     dropAsk, setDropAsk, swapPair, fusePair, fusions, parked, slotNote, runFocus, setRunFocus,
-    splitFusion, restoreParked, noteDrop, placeHeld, takeReady, hideRisen, query, filter, rank,
-  } = useBookState();
+    splitFusion, restoreParked, noteDrop, takeReady, hideRisen, query, filter, rank,
+  } = useRun();
 
   const [radarTab, setRadarTab] = useState<RadarTab>("top-line");
   const pickPane = useSplitPane({ initialPx: 440, narrowBreakpoint: "(max-width: 1100px)" });
@@ -219,13 +220,7 @@ export function PitView() {
   }
 
   const listed = visibleItems(catalog, { query, filter, rank, hideRisen, sort: pitSort }, "pit");
-  const readyAll = allReadyRecipes(catalog, held);
-  const readySeen = new Set<string>();
-  const readyUnique = readyAll.filter((recipe) => {
-    if (readySeen.has(recipe.result)) return false;
-    readySeen.add(recipe.result);
-    return true;
-  });
+  const readyUnique = readyRecipes(catalog, held);
   const awayGroups = oneAway(catalog, held);
   const further = furtherTargets(catalog, held, fusions, loadout);
   const paired = new Set(pairedHeld(catalog, held));
@@ -290,14 +285,7 @@ export function PitView() {
       const slotId = slot.getAttribute("data-slot-id") ?? "";
       const kindAttr = slot.getAttribute("data-slot-kind");
       if (kindAttr !== "ball" && kindAttr !== "passive") return;
-      if (slotId === id) return;
-      const dragItem = itemById(catalog, id);
-      if (dragItem?.kind === kindAttr && takeReady(id, slotId)) return;
-      if (slotId && dragItem?.kind === "ball" && kindAttr === "ball" && held.includes(id) && held.includes(slotId) && !slotId.startsWith("fuse:")) {
-        askOrSwap(id, slotId);
-        return;
-      }
-      placeHeld(id, kindAttr, slotId);
+      applyDrop({ dragId: id, slotId, slotKind: kindAttr });
     }
     handle.addEventListener("pointermove", mark);
     handle.addEventListener("pointerup", finish);
@@ -409,10 +397,11 @@ export function PitView() {
   }
 
   function renderHeroLoadoutBar() {
-    const ballCap = slotCap(loadout, "ball");
-    const passiveCap = slotCap(loadout, "passive");
-    const ballCount = kindCount(catalog, held, "ball", fusions);
-    const passiveCount = kindCount(catalog, held, "passive", fusions);
+    const slots = slotSummary(catalog, held, fusions, loadout);
+    const ballCap = slots.ballCap;
+    const passiveCap = slots.passiveCap;
+    const ballCount = slots.ballCount;
+    const passiveCount = slots.passiveCount;
     return (
       <section className="pit-hero-bar" aria-label="Active Loadout">
         <div className="pit-hero-top">
@@ -532,15 +521,7 @@ export function PitView() {
 
   function renderFreeFusePanel() {
     const balls = held.map((id) => itemById(catalog, id)).filter((item) => item !== undefined && item.kind === "ball");
-    const pairs: { a: string; b: string }[] = [];
-    for (let i = 0; i < balls.length; i += 1) {
-      for (let j = i + 1; j < balls.length; j += 1) {
-        const left = balls[i];
-        const right = balls[j];
-        if (!left || !right || !canFreeFuse(catalog, left.id, right.id)) continue;
-        pairs.push({ a: left.id, b: right.id });
-      }
-    }
+    const pairs = freeFusePairs(catalog, held);
     if (balls.length < 2) return <p className="radar-empty">Add at least two balls to see free-fusion pairs (combines two non-evolving balls to open a slot).</p>;
     if (pairs.length === 0) return <p className="radar-empty">Your held balls already form named evolutions—take those under Ready Now!</p>;
     return (

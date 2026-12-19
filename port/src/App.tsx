@@ -2,14 +2,15 @@ import { useEffect, useRef } from "react";
 import type { FormEvent } from "react";
 import "./App.css";
 import { byId, catalog, characters, picture } from "./assets";
-import { BookStateProvider, useBookState } from "./bookState";
+import { BookStateProvider, useDesk, useRun } from "./bookState";
 import type { BookView, GraphicsMode } from "./bookState";
-import { displayName, kindCount, norm, rankOf, readyRecipes, slotCap, visibleItems } from "./engine";
+import { displayName, norm, rankOf, readyRecipes, slotSummary, visibleItems } from "./engine";
 import { HomeBanner } from "./HomeBanner";
 import { Lookup } from "./Lookup";
 import { PitView } from "./PitView";
 import { Roster } from "./Roster";
 import { HelpDialog, UiScaleStepper } from "./Help";
+import { interpretKey } from "./keys";
 import { UI_SCALE_DEFAULT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP } from "./storage";
 
 const flies = [
@@ -25,19 +26,19 @@ function Tray() {
     clearHeld,
     fusions,
     loadout,
-    trayExpanded,
-    setTrayExpanded,
     setView,
     setSelectedId,
     setRunFocus,
     toggleHeld,
-  } = useBookState();
+  } = useRun();
+  const { trayExpanded, setTrayExpanded } = useDesk();
   const ready = readyRecipes(catalog, held);
   const empty = held.length === 0 && fusions.length === 0;
-  const ballCap = slotCap(loadout, "ball");
-  const passiveCap = slotCap(loadout, "passive");
-  const ballsHeld = kindCount(catalog, held, "ball", fusions);
-  const passivesHeld = kindCount(catalog, held, "passive", fusions);
+  const slots = slotSummary(catalog, held, fusions, loadout);
+  const ballCap = slots.ballCap;
+  const passiveCap = slots.passiveCap;
+  const ballsHeld = slots.ballCount;
+  const passivesHeld = slots.passiveCount;
   const summaryCounts = passiveCap > 0
     ? `Balls ${ballsHeld}/${ballCap} · Passives ${passivesHeld}/${passiveCap}`
     : `Balls ${ballsHeld}/${ballCap}`;
@@ -203,7 +204,7 @@ function SettingsPanel() {
     graphicsRestartNeeded,
     saveGraphicsMode,
     restartApp,
-  } = useBookState();
+  } = useDesk();
 
   const graphicsOptions: { id: GraphicsMode; label: string; hint: string }[] = [
     { id: "auto", label: "Auto (Recommended)", hint: "Wayland GPU on desktops; XWayland GPU on hybrid NVIDIA laptops." },
@@ -332,8 +333,9 @@ function Page() {
   const {
     view, setView, setHelpOpen, setHelpTab, helpOpen, query, setQuery, setFilter, filter, rank, setRank,
     hideRisen, setHideRisen, shelfSort, setShelfSort, selectedId, setSelectedId, toggleHeld, held,
-    dropAsk, setDropAsk, pitSort, searchInputRef, homeSearchRef, uiScale, setUiScale,
-  } = useBookState();
+    dropAsk, setDropAsk, pitSort, searchInputRef, homeSearchRef,
+  } = useRun();
+  const { uiScale, setUiScale } = useDesk();
   const helpButton = useRef<HTMLButtonElement>(null);
   const helpWasOpen = useRef(false);
 
@@ -343,60 +345,74 @@ function Page() {
   }, [helpOpen]);
 
   useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && !event.altKey) {
-        if (event.key === "+" || event.key === "=" || event.code === "NumpadAdd") {
-          if (uiScale < UI_SCALE_MAX) {
-            event.preventDefault();
-            setUiScale((prev) => prev + UI_SCALE_STEP);
-          }
-          return;
-        }
-        if (event.key === "-" || event.key === "_" || event.code === "NumpadSubtract") {
-          if (uiScale > UI_SCALE_MIN) {
-            event.preventDefault();
-            setUiScale((prev) => prev - UI_SCALE_STEP);
-          }
-          return;
-        }
-        if (event.key === "0" || event.code === "Numpad0") {
-          if (uiScale !== UI_SCALE_DEFAULT) {
-            event.preventDefault();
-            setUiScale(UI_SCALE_DEFAULT);
-          }
-          return;
-        }
+    function shelfSnapshot(): { ids: string[]; columns: number } {
+      const shelf = document.querySelector("[data-shelf]");
+      if (!(shelf instanceof HTMLElement)) return { ids: [], columns: 1 };
+      const buttons = Array.from(shelf.querySelectorAll("[data-shelf-item]"));
+      const ids: string[] = [];
+      for (const button of buttons) {
+        const id = button.getAttribute("data-shelf-item");
+        if (id) ids.push(id);
       }
+      const firstTile = buttons[0];
+      const tileWidth = firstTile instanceof HTMLElement && firstTile.offsetWidth > 0 ? firstTile.offsetWidth + 8 : 108;
+      const columns = Math.max(1, Math.round(shelf.offsetWidth / tileWidth) || 1);
+      return { ids, columns };
+    }
+    function onKey(event: KeyboardEvent) {
       const target = event.target;
       const tag = target instanceof HTMLElement ? target.tagName : "";
-      const typing = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
-      if (event.key === "Escape") {
-        if (dropAsk) {
-          setDropAsk(null);
-          return;
-        }
-        if (helpOpen) return;
-        if (query) {
-          setQuery("");
-          return;
-        }
+      const command = interpretKey({
+        key: event.key,
+        code: event.code,
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+        alt: event.altKey,
+        shift: event.shiftKey,
+        view,
+        helpOpen,
+        typing: tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA",
+        tag,
+        separator: target instanceof HTMLElement && target.getAttribute("role") === "separator",
+        dropAsk: dropAsk !== null,
+        query: query !== "",
+        selectedId,
+        selectedHeld: selectedId !== null && held.includes(selectedId),
+        uiScale,
+        shelf: shelfSnapshot(),
+      });
+      if (command.kind === "ignore") return;
+      if (command.kind === "scale") {
+        event.preventDefault();
+        setUiScale((prev) => prev + command.delta);
+        return;
+      }
+      if (command.kind === "resetScale") {
+        event.preventDefault();
+        setUiScale(UI_SCALE_DEFAULT);
+        return;
+      }
+      if (command.kind === "clearDropAsk") {
+        setDropAsk(null);
+        return;
+      }
+      if (command.kind === "clearQuery") {
+        setQuery("");
+        return;
+      }
+      if (command.kind === "clearSelection") {
         setSelectedId(null);
         return;
       }
-      if (event.key === "?" && !typing) {
+      if (command.kind === "toggleHelp") {
         event.preventDefault();
-        if (helpOpen) setHelpOpen(false);
-        else {
-          setHelpTab(helpTabForView());
-          setHelpOpen(true);
-        }
+        if (command.open) setHelpTab(command.tab);
+        setHelpOpen(command.open);
         return;
       }
-      if (helpOpen || typing) return;
-      if (target instanceof HTMLElement && target.getAttribute("role") === "separator") return;
-      if (event.key === "/") {
+      if (command.kind === "focusFind") {
         event.preventDefault();
-        if (view === "home" && homeSearchRef.current) {
+        if (command.home && homeSearchRef.current) {
           homeSearchRef.current.focus();
           homeSearchRef.current.select();
           return;
@@ -412,34 +428,17 @@ function Page() {
         });
         return;
       }
-      if (event.key === "1") setFilter("all");
-      else if (event.key === "2") setFilter("balls");
-      else if (event.key === "3") setFilter("passives");
-      else if ((event.key === "h" || event.key === "H" || event.key === " ") && selectedId && !event.ctrlKey && !event.metaKey) {
-        if (event.key === " " && (tag === "BUTTON" || tag === "A" || tag === "SUMMARY")) return;
-        event.preventDefault();
-        toggleHeld(selectedId);
-      } else if (event.key === "Backspace" && query === "" && selectedId && held.includes(selectedId)) {
-        event.preventDefault();
-        toggleHeld(selectedId);
-      } else if (event.key === "Enter" && view === "lookup" && !selectedId) {
-        const first = document.querySelector("[data-shelf-item]");
-        const id = first instanceof HTMLElement ? first.getAttribute("data-shelf-item") : null;
-        if (id) setSelectedId(id);
-      } else if (view === "lookup" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
-        event.preventDefault();
-        const shelf = document.querySelector("[data-shelf]");
-        if (!(shelf instanceof HTMLElement)) return;
-        const buttons = Array.from(shelf.querySelectorAll("[data-shelf-item]"));
-        const firstTile = buttons[0];
-        const tileWidth = firstTile instanceof HTMLElement && firstTile.offsetWidth > 0 ? firstTile.offsetWidth + 8 : 108;
-        const columns = Math.max(1, Math.round(shelf.offsetWidth / tileWidth) || 1);
-        const index = buttons.findIndex((button) => button.getAttribute("data-shelf-item") === selectedId);
-        const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" ? -columns : columns;
-        const next = Math.max(0, Math.min(buttons.length - 1, (index < 0 ? 0 : index) + step));
-        const id = buttons[next]?.getAttribute("data-shelf-item");
-        if (id) setSelectedId(id);
+      if (command.kind === "setFilter") {
+        setFilter(command.filter);
+        return;
       }
+      if (command.kind === "toggleHeld") {
+        if (command.preventDefault) event.preventDefault();
+        if (selectedId) toggleHeld(selectedId);
+        return;
+      }
+      if (command.preventDefault) event.preventDefault();
+      if (command.id) setSelectedId(command.id);
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
